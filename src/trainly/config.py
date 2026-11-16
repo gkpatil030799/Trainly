@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+MAX_PDF_SIZE = 25 * 1024 * 1024
+
 
 @dataclass(frozen=True)
 class SourceDocument:
