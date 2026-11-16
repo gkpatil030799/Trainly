@@ -12,6 +12,12 @@ class SourceDocument:
 
 
 FDA_DOCUMENTS = {
+    "fda-food-code-2022": SourceDocument(
+        source_id="fda-food-code-2022",
+        title="FDA Food Code 2022",
+        edition="2022",
+        url="https://www.fda.gov/media/164194/download",
+    ),
     "fda-food-code-2026": SourceDocument(
         source_id="fda-food-code-2026",
         title="FDA Food Code 2026",

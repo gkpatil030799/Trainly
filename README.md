@@ -1,65 +1,60 @@
 # Trainly
 
-## Initial FDA ingestion
+## Download and version configured FDA documents
 
-The active product workflow is intentionally small:
+The active workflow downloads PDFs and records versions; it does not call Docling.
+`config.py` defines the official FDA Food Code 2022 and 2026 sources, their titles,
+editions, URLs and internal source IDs.
 
-```text
-Configured source → Docling URL conversion → source metadata + structured document
-```
+- `ingest_document(source_id)` returns configured metadata and downloaded bytes.
+  It uses httpx with a 20-second operation timeout, rejects redirects and responses
+  over 25 MiB, and checks the PDF header. That is not full PDF validation.
+- `record_version(source, content)` hashes the bytes, saves `<sha256>.pdf`, and
+  records source ID, title, edition, URL, hash, absolute path and a UTC timestamp
+  in `manifest.json`. The default directory is `.cache/trainly/documents`.
 
-`src/trainly/config.py` contains the official FDA title, edition and URL, plus
-an internal source ID. `SourceDocument` is frozen to prevent accidental metadata
-changes. The source ID is our label, not an FDA-issued identifier.
-
-`ingest_document(source_id)` looks up that configuration, passes its URL directly
-to Docling, and returns `(source, document)`. The unchanged native Docling document
-retains structure and available page/item provenance. The accompanying source
-metadata retains the identity, title, URL and declared edition for downstream use.
-Unknown IDs raise `KeyError`; Docling download/conversion errors propagate;
-incomplete conversions raise `RuntimeError`. There is no silent source fallback.
-
-Use Python 3.12+ and uv in the separate product environment:
+Same source ID/hash returns the original record and timestamp; changed bytes add a
+version without deleting the previous one. Identical bytes across source IDs share
+one PDF but retain separate records. Existing metadata remains unchanged for a
+previously recorded source ID/hash. No metadata correction API is provided.
 
 ```bash
 export UV_CACHE_DIR="$PWD/.cache/uv"
 export UV_PROJECT_ENVIRONMENT="$PWD/.venv-product"
-export XDG_CACHE_HOME="$PWD/.cache"
-export HF_HOME="$XDG_CACHE_HOME/huggingface"
 uv sync --locked
-uv run python -c 'from trainly.ingestion import ingest_document; source, document = ingest_document("fda-food-code-2026"); print(source); print(len(document.pages))'
 ```
 
-That last command performs a **full-document conversion**, which can take time.
-The first run may download Docling model artifacts. This workflow does not impose
-arbitrary PDF page boundaries. For application code:
+Process sequentially so only one downloaded PDF is retained at a time:
 
 ```python
+from trainly.config import FDA_DOCUMENTS
 from trainly.ingestion import ingest_document
+from trainly.versioning import record_version
 
-source, document = ingest_document("fda-food-code-2026")
-markdown = document.export_to_markdown()
+for source_id in FDA_DOCUMENTS:
+    source, content = ingest_document(source_id)
+    record = record_version(source, content)
+    print(record["source_id"], record["sha256"])
 ```
 
-The code delegates downloading and parsing to Docling. It adds no custom networking,
-independent download protections, persistent document storage, hashing, duplicate
-registration, or version tracking. These will be considered with change detection.
-Configured edition metadata is a declaration, not an automatic check of PDF content.
-Only project-maintained source IDs are accepted; this is not an arbitrary URL API.
-The former `registration.py` and `trainly-register` command have been removed.
-Previously generated files remain untouched, outside the active ingestion path.
-
-Essential checks use mocked conversions, not synthetic FDA source content:
+This intentionally simple workflow is for one local writer in a private directory.
+Files and manifest are written directly; a process crash can leave a partial file.
+It has no concurrency locks, corruption recovery, custom networking, or parsing.
+Hashing avoids duplicate registration/storage; checking for changes still downloads
+PDF bytes. A later parsing stage must also check whether a successful parse exists,
+not merely whether a version record exists. HTTP/network/filesystem errors propagate.
+The timeout is per network operation, not a total wall-clock limit.
 
 ```bash
-uv run pytest -q tests/test_ingestion.py
+uv run pytest -q -m "not integration"
+TRAINLY_RUN_INTEGRATION=1 uv run pytest -q -m integration
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy
 ```
 
-The four tests check metadata/document preservation, unknown sources, conversion
-errors and partial conversion rejection. They do not establish live PDF conversion
-quality. Artifacts stay ignored and Draft `AGENTS.md` stays locally excluded.
-FDA Food Codes are model regulatory references, not company SOPs or universally
-binding law.
+Unit tests use a blank technical PDF fixture, not fabricated regulatory content.
+The opt-in integration test downloads both real FDA PDFs twice, without parsing.
+Downloaded PDFs, manifests, caches and local Draft `AGENTS.md` stay out of Git.
+The FDA Food Code is a model regulatory reference, not a company's SOP or a claim
+of universally binding law. Older learning experiments below are separate.

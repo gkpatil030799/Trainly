@@ -1,47 +1,114 @@
-"""Test orchestration without downloading or fabricating FDA content."""
+"""Use a blank technical PDF fixture, never fabricated FDA content."""
 
+import hashlib
+import json
+import os
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import httpx
 import pytest
-from docling.datamodel.base_models import ConversionStatus
-from docling_core.types.doc.document import DoclingDocument
 
 from trainly.config import FDA_DOCUMENTS
 from trainly.ingestion import ingest_document
+from trainly.versioning import record_version
 
 
-@patch("trainly.ingestion.DocumentConverter")
-def test_preserves_source_metadata_and_document(converter_class: MagicMock) -> None:
-    document = MagicMock(spec=DoclingDocument)
-    converter = converter_class.return_value
-    converter.convert.return_value.status = ConversionStatus.SUCCESS
-    converter.convert.return_value.document = document
-
-    source, result = ingest_document("fda-food-code-2026")
-
-    assert source == FDA_DOCUMENTS["fda-food-code-2026"]
-    assert source.title == "FDA Food Code 2026"
-    assert source.edition == "2026"
-    assert result is document
-    converter.convert.assert_called_once_with(source.url)
+@pytest.fixture
+def pdf_bytes() -> bytes:
+    return (Path(__file__).parent / "fixtures" / "blank.pdf").read_bytes()
 
 
-@patch("trainly.ingestion.DocumentConverter")
-def test_unknown_source_does_not_start_conversion(converter_class: MagicMock) -> None:
+@pytest.mark.parametrize("source_id", ["fda-food-code-2022", "fda-food-code-2026"])
+@patch("trainly.ingestion.httpx.stream")
+def test_download_preserves_metadata(stream: MagicMock, source_id: str, pdf_bytes: bytes) -> None:
+    source = FDA_DOCUMENTS[source_id]
+    stream.return_value.__enter__.return_value = httpx.Response(
+        200, content=pdf_bytes, request=httpx.Request("GET", source.url)
+    )
+    metadata, content = ingest_document(source_id)
+    assert metadata is source
+    assert content == pdf_bytes
+    stream.assert_called_once_with("GET", source.url, timeout=20, follow_redirects=False)
+
+
+@pytest.mark.parametrize("status", [302, 404, 500])
+@patch("trainly.ingestion.httpx.stream")
+def test_http_failures_and_redirects(stream: MagicMock, status: int) -> None:
+    stream.return_value.__enter__.return_value = httpx.Response(
+        status, request=httpx.Request("GET", FDA_DOCUMENTS["fda-food-code-2026"].url)
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        ingest_document("fda-food-code-2026")
+
+
+@patch("trainly.ingestion.httpx.stream")
+def test_non_pdf_rejected(stream: MagicMock) -> None:
+    stream.return_value.__enter__.return_value = httpx.Response(
+        200, content=b"<html>Error</html>", request=httpx.Request("GET", "https://example.com")
+    )
+    with pytest.raises(ValueError, match="not a PDF"):
+        ingest_document("fda-food-code-2026")
+
+
+@patch("trainly.ingestion.httpx.stream")
+def test_download_limit(stream: MagicMock) -> None:
+    stream.return_value.__enter__.return_value = httpx.Response(
+        200,
+        content=b"x" * (25 * 1024 * 1024 + 1),
+        request=httpx.Request("GET", "https://example.com"),
+    )
+    with pytest.raises(ValueError, match="exceeds"):
+        ingest_document("fda-food-code-2026")
+
+
+@patch("trainly.ingestion.httpx.stream")
+def test_unknown_source_never_downloaded(stream: MagicMock) -> None:
     with pytest.raises(KeyError):
-        ingest_document("unknown-source")
-    converter_class.assert_not_called()
+        ingest_document("unknown")
+    stream.assert_not_called()
 
 
-@patch("trainly.ingestion.DocumentConverter")
-def test_conversion_error_is_not_hidden(converter_class: MagicMock) -> None:
-    converter_class.return_value.convert.side_effect = RuntimeError("Conversion failed")
-    with pytest.raises(RuntimeError, match="Conversion failed"):
-        ingest_document("fda-food-code-2026")
+def test_repeat_registration_preserves_record_and_timestamp(
+    pdf_bytes: bytes, tmp_path: Path
+) -> None:
+    source = FDA_DOCUMENTS["fda-food-code-2026"]
+    first = record_version(source, pdf_bytes, tmp_path)
+    original_manifest = (tmp_path / "manifest.json").read_bytes()
+    assert first["sha256"] == hashlib.sha256(pdf_bytes).hexdigest()
+    assert Path(first["local_path"]).read_bytes() == pdf_bytes
+    assert record_version(source, pdf_bytes, tmp_path) == first
+    assert (tmp_path / "manifest.json").read_bytes() == original_manifest
+    assert len(list(tmp_path.glob("*.pdf"))) == 1
 
 
-@patch("trainly.ingestion.DocumentConverter")
-def test_partial_conversion_is_rejected(converter_class: MagicMock) -> None:
-    converter_class.return_value.convert.return_value.status = ConversionStatus.PARTIAL_SUCCESS
-    with pytest.raises(RuntimeError, match="did not complete"):
-        ingest_document("fda-food-code-2026")
+def test_changed_content_retains_earlier_version(pdf_bytes: bytes, tmp_path: Path) -> None:
+    source = FDA_DOCUMENTS["fda-food-code-2026"]
+    first = record_version(source, pdf_bytes, tmp_path)
+    changed = pdf_bytes + b"\n% technical fixture revision\n"
+    second = record_version(source, changed, tmp_path)
+    assert first["sha256"] != second["sha256"]
+    assert Path(first["local_path"]).read_bytes() == pdf_bytes
+    assert Path(second["local_path"]).read_bytes() == changed
+    assert len(json.loads((tmp_path / "manifest.json").read_text())) == 2
+
+
+def test_identical_bytes_share_storage_without_losing_source_identity(
+    pdf_bytes: bytes, tmp_path: Path
+) -> None:
+    records = [record_version(source, pdf_bytes, tmp_path) for source in FDA_DOCUMENTS.values()]
+    assert {record["source_id"] for record in records} == set(FDA_DOCUMENTS)
+    assert len({record["local_path"] for record in records}) == 1
+    assert len(json.loads((tmp_path / "manifest.json").read_text())) == 2
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(os.environ.get("TRAINLY_RUN_INTEGRATION") != "1", reason="opt-in real download")
+def test_official_fda_downloads_and_repeat_ingestion(tmp_path: Path) -> None:
+    for source_id in FDA_DOCUMENTS:
+        source, content = ingest_document(source_id)
+        first = record_version(source, content, tmp_path)
+        source, repeated_content = ingest_document(source_id)
+        assert record_version(source, repeated_content, tmp_path) == first
+    assert len(json.loads((tmp_path / "manifest.json").read_text())) == 2
+    assert len(list(tmp_path.glob("*.pdf"))) == 2
