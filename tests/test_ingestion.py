@@ -29,12 +29,12 @@ def test_download_preserves_metadata(stream: MagicMock, source_id: str, pdf_byte
     metadata, content = ingest_document(source_id)
     assert metadata is source
     assert content == pdf_bytes
-    stream.assert_called_once_with("GET", source.url, timeout=20, follow_redirects=False)
+    stream.assert_called_once_with("GET", source.url, timeout=20, follow_redirects=True)
 
 
-@pytest.mark.parametrize("status", [302, 404, 500])
+@pytest.mark.parametrize("status", [404, 500])
 @patch("trainly.ingestion.httpx.stream")
-def test_http_failures_and_redirects(stream: MagicMock, status: int) -> None:
+def test_http_failures(stream: MagicMock, status: int) -> None:
     stream.return_value.__enter__.return_value = httpx.Response(
         status, request=httpx.Request("GET", FDA_DOCUMENTS["fda-food-code-2026"].url)
     )
@@ -52,14 +52,43 @@ def test_non_pdf_rejected(stream: MagicMock) -> None:
 
 
 @patch("trainly.ingestion.httpx.stream")
-def test_download_limit(stream: MagicMock) -> None:
+@pytest.mark.parametrize("headroom", [-1, 0, 1])
+def test_download_limit(
+    stream: MagicMock, monkeypatch: pytest.MonkeyPatch, pdf_bytes: bytes, headroom: int
+) -> None:
+    monkeypatch.setattr("trainly.ingestion.MAX_PDF_SIZE", len(pdf_bytes) + headroom)
     stream.return_value.__enter__.return_value = httpx.Response(
         200,
-        content=b"x" * (25 * 1024 * 1024 + 1),
+        content=iter((pdf_bytes[:5], pdf_bytes[5:])),
         request=httpx.Request("GET", "https://example.com"),
     )
-    with pytest.raises(ValueError, match="exceeds"):
-        ingest_document("fda-food-code-2026")
+    if headroom < 0:
+        with pytest.raises(ValueError, match="exceeds"):
+            ingest_document("fda-food-code-2026")
+    else:
+        assert ingest_document("fda-food-code-2026")[1] == pdf_bytes
+
+
+def test_follows_redirect_from_configured_source(pdf_bytes: bytes) -> None:
+    source = FDA_DOCUMENTS["fda-food-code-2026"]
+    requests = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if str(request.url) == source.url:
+            return httpx.Response(302, headers={"Location": "/redirected.pdf"})
+        return httpx.Response(200, content=pdf_bytes)
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        with patch("trainly.ingestion.httpx.stream", side_effect=client.stream):
+            metadata, content = ingest_document(source.source_id)
+
+    assert metadata is source
+    assert content == pdf_bytes
+    assert [str(request.url) for request in requests] == [
+        source.url,
+        "https://www.fda.gov/redirected.pdf",
+    ]
 
 
 @patch("trainly.ingestion.httpx.stream")

@@ -7,8 +7,9 @@ The active workflow downloads PDFs and records versions; it does not call Doclin
 editions, URLs and internal source IDs.
 
 - `ingest_document(source_id)` returns configured metadata and downloaded bytes.
-  It uses httpx with a 20-second operation timeout, rejects redirects and responses
-  over 25 MiB, and checks the PDF header. That is not full PDF validation.
+  It uses httpx with a 20-second operation timeout, follows redirects from the
+  predefined sources, enforces `MAX_PDF_SIZE` from `config.py` (25 MiB), and checks
+  the PDF header. That is not full PDF validation.
 - `record_version(source, content)` hashes the bytes, saves `<sha256>.pdf`, and
   records source ID, title, edition, URL, hash, absolute path and a UTC timestamp
   in `manifest.json`. The default directory is `.cache/trainly/documents`.
