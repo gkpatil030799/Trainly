@@ -59,3 +59,91 @@ The opt-in integration test downloads both real FDA PDFs twice, without parsing.
 Downloaded PDFs, manifests, caches and local Draft `AGENTS.md` stay out of Git.
 The FDA Food Code is a model regulatory reference, not a company's SOP or a claim
 of universally binding law. Older learning experiments below are separate.
+
+## Batched local parsing (Task 008C)
+
+`src/trainly/parsing.py` reads an existing version record (`local_path`, `sha256`)
+without downloading the PDF. In this checkout storage is `versioning.py`, not
+`storage.py`. Ingestion and versioning are unchanged.
+
+Four functions each have one responsibility:
+
+- `create_converter()` configures Docling: OCR off for selectable-text PDFs,
+  extracted picture images enabled, full-page image artifacts disabled.
+- `parse_batch()` converts one inclusive PDF page range and checks success and
+  original page numbering. Missing picture images are logged, without discarding
+  the detected figure or failing an otherwise successful batch.
+- `save_batch()` saves native Docling JSON to a temporary file, then renames it
+  so an interrupted write is not mistaken for a completed cache entry.
+- `parse_pdf()` coordinates sequential batches (25 pages by default), reuses one
+  converter, skips existing batch files, releases documents and yields saved paths.
+
+```python
+import json
+from pathlib import Path
+from trainly.parsing import parse_pdf
+
+records = json.loads(Path(".cache/trainly/documents/manifest.json").read_text())
+record = next(item for item in records if item["source_id"] == "fda-food-code-2026")
+for batch_path in parse_pdf(record):
+    print(batch_path)
+```
+
+The output layout is deliberately simple:
+
+```text
+.cache/trainly/parsed/<registered-pdf-sha256>/
+  pages-0001-0025.json
+  pages-0026-0050.json
+  ...
+```
+
+No separate metadata or warning files are generated. Native JSON retains available
+headings, text, tables, detected figures/images and provenance. Source identity,
+title, edition and URL remain in the original manifest, linked through its hash.
+Batches are physical page windows, not section boundaries. Cross-batch section and
+table continuity will be handled during chunking; no merging is performed here.
+
+This version trusts the registered hash and cached files; it does not rehash stored
+PDFs or validate existing cache JSON. Never edit registered PDF bytes in place.
+Changed source versions must have updated hash records from the versioning step.
+If Docling or parser settings change, clear the parsed cache or choose another
+output directory. OCR is off, so scanned text is not transcribed. Figure/table
+recognition and reading order still depend on Docling. One-batch processing limits
+retained results, but fixed models/native allocations still consume memory.
+
+Verify with the existing uv environment:
+
+```bash
+uv run pytest -q -m "not integration"
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy
+```
+
+The opt-in FDA test processes **only the first 25-page batch**, then closes the
+iterator to avoid a full-document run. It checks native content/provenance and
+cache reuse. Supply a JSON file containing one existing version record:
+
+```bash
+export XDG_CACHE_HOME="$PWD/.cache"
+export HF_HOME="$XDG_CACHE_HOME/huggingface"
+TRAINLY_PARSING_RECORD=/path/to/record.json uv run pytest -q tests/test_parsing_integration.py
+```
+
+The approved four-function implementation was tested on FDA Food Code 2026 pages
+1–25: 85.58 seconds, 2521.12 MiB peak process RSS on Linux (including imports/models),
+186 text items, 13 headings, 10 tables and 3 extracted figure images. Cache reuse
+was 0.0084 seconds with converter creation prohibited. Measurements are in
+`.cache/trainly/parsing_simple_report.json`; the sample output is under
+`.cache/trainly/parsed-simple/<pdf-sha256>/pages-0001-0025.json`. These are sample
+measurements, not a full-document memory guarantee.
+
+`TRAINLY_PARSING_CACHE` optionally selects the test output directory. Generated
+artifacts and local draft guidelines remain outside Git. There is no new download,
+concurrency, storage, merging, or cache-management framework.
+
+A three-consecutive-batch check processed pages 1–75 using exactly one converter.
+RSS after each batch was 2.04, 2.35 and 2.36 GiB, with a cumulative peak of
+2.90 GiB and no forced garbage collection. This supports the 25-page default but
+is not proof of memory stability across the entire PDF.
