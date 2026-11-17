@@ -208,3 +208,112 @@ prohibited reused the cache with zero calls and tokens. Source metadata and inpu
 records were unchanged. No PDF was downloaded or parsed again. Generated artifacts
 remain in ignored `.cache/`; the local verification report is
 `.cache/trainly/ten_chunk_embedding_verification.json`.
+
+## PostgreSQL and pgvector (Task 008F-A)
+
+`docker-compose.yml` runs only PostgreSQL, using `pgvector/pgvector:pg17`.
+A named `postgres_data` volume preserves data across container restarts and
+`docker compose down`. Port 5432 is bound to **127.0.0.1 only**. The Python
+application is not containerized. Docker Desktop works for local Windows/macOS;
+the commands below use Bash syntax. Python requires 3.12+.
+
+Set `POSTGRES_PASSWORD` in your shell to a local password you choose, then run:
+
+```bash
+uv sync --locked
+docker compose up -d --wait
+docker compose stop postgres       # stop; preserve container and volume
+docker compose start postgres      # start again
+docker compose down                # remove container; preserve the volume
+```
+
+Do not add `-v` to `down` unless you intend to delete the database volume.
+Optional environment variables are `POSTGRES_HOST` (default `127.0.0.1`),
+`POSTGRES_PORT` (`5432`), `POSTGRES_DB` (`trainly`) and `POSTGRES_USER` (`trainly`).
+Changing a password environment variable does not change a password already stored
+in an initialized database volume.
+
+`database.py` uses Psycopg 3 with parameterized SQL. The functions are:
+
+- `connect_database()`: open a connection using environment credentials.
+- `initialize_database()`: enable pgvector and apply the small packaged `schema.sql`.
+- `save_document()`: insert a document version, or return its existing database ID.
+- `save_chunk()`: insert one chunk/vector, returning 1 for insertion or 0 for a duplicate.
+- `load_document_chunks()`: load up to ten saved embedded chunks for one document,
+  check their source ID/edition/hash, and insert them in one transaction.
+
+Schema initialization is explicit Python SQL execution, not a container bind mount.
+It can also be run again safely; this is not a schema migration framework.
+`documents` is unique on `(source_id, sha256)`. `chunks` references its document and
+has a composite primary key `(document_id, chunk_id)`, so chunk IDs can recur in
+another document version. Existing records are preserved on conflict; no metadata
+or chunk content is overwritten. The schema stores headings, page references,
+missing-provenance flags, batch references, text hashes, token counts, model names
+and `vector(1536)`. It has no vector-search indexes or retrieval queries.
+
+Load existing JSON files, without calling ingestion, parsing, chunking or OpenAI:
+
+```python
+import json
+import os
+from pathlib import Path
+from trainly.database import connect_database, initialize_database, load_document_chunks
+
+record = json.loads(Path(os.environ["TRAINLY_DATABASE_RECORD"]).read_text())
+embeddings_path = Path(os.environ["TRAINLY_DATABASE_EMBEDDINGS"])
+with connect_database() as connection:
+    initialize_database(connection)
+    print(load_document_chunks(connection, record, embeddings_path, limit=10))
+```
+
+The connection context commits on success and rolls back on error. The record uses
+`versioning.py` keys: source ID, title, edition, URL, SHA-256, local path and original
+registration timestamp. Embedded JSON is the existing `embeddings.py` output.
+Files are trusted local inputs, and selecting the first ten records does not
+certify section completeness. Existing JSON files are not migrated or deleted.
+
+This workspace's test reuses the older source record in
+`.cache/trainly/sources/sources.json`, mapped to current field names in a new,
+ignored `.cache/trainly/database-record.json`. The original JSON is unchanged.
+Its registration timestamp is preserved; the source ID comes from the existing
+embedded chunks. To reproduce the integration here, first export the database
+password (the ignored local `.cache/trainly/postgres.env` holds this session's
+value; do not commit it), then:
+
+```bash
+export TRAINLY_DATABASE_RECORD="$PWD/.cache/trainly/database-record.json"
+export TRAINLY_DATABASE_EMBEDDINGS="$PWD/.cache/trainly/ten-chunk-check-84ti5ofr/embeddings.json"
+uv run pytest -q tests/test_database_integration.py
+uv run pytest -q -m "not integration"
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy
+```
+
+For pgAdmin on the same computer as Docker, connect to host `127.0.0.1`, port
+`5432`, database/user `trainly`, and your configured password. Codex Cloud's
+localhost is not your laptop's localhost; run Compose locally to use local pgAdmin,
+or use an explicitly configured secure port forward. No pgAdmin service is added.
+
+```sql
+SELECT document_id, source_id, edition, title, url, sha256, registered_at
+FROM documents ORDER BY document_id;
+
+SELECT c.chunk_id, d.source_id, d.edition, c.section_headings, c.source_pages,
+       c.token_count, c.embedding_model, vector_dims(c.embedding) AS dimensions
+FROM chunks c JOIN documents d USING (document_id)
+ORDER BY c.document_id, c.chunk_id;
+
+SELECT chunk_id, text FROM chunks ORDER BY document_id, chunk_id LIMIT 10;
+SELECT count(*) AS chunks, min(vector_dims(embedding)), max(vector_dims(embedding))
+FROM chunks;
+```
+
+Actual test: PostgreSQL 17.12 / pgvector 0.8.7, one FDA 2026 document and ten chunks
+from PDF pages 51–55. Repeated loading inserted zero rows. All 1,536 components
+were checked against saved OpenAI embeddings; pgvector stores float32, with a
+maximum observed round-trip difference of 3.75e-9. Text, headings, pages, source
+metadata, registration timestamp and document relationships were preserved.
+A real container restart retained all ten rows. Generated verification is in
+ignored `.cache/trainly/database-verification.json`. No new PDF or embedding
+processing was performed. Cross-batch continuity remains unresolved.
