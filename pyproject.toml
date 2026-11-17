@@ -11,6 +11,7 @@ dependencies = [
     "pypdfium2>=4.30,<6",
     "httpx>=0.28,<1",
     "openai>=2,<3",
+    "psycopg[binary]>=3.2,<4",
 ]
 
 [dependency-groups]
@@ -31,7 +32,10 @@ files = ["src/trainly"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: download both configured official FDA PDFs (opt-in)"]
+markers = [
+    "integration: opt-in tests using external services or real documents",
+    "database: requires PostgreSQL and existing embedded chunks",
+]
 
 [[tool.mypy.overrides]]
 module = "pypdfium2.*"
