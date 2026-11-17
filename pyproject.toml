@@ -10,6 +10,7 @@ dependencies = [
     "docling==2.150.1",
     "pypdfium2>=4.30,<6",
     "httpx>=0.28,<1",
+    "openai>=2,<3",
 ]
 
 [dependency-groups]

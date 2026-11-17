@@ -147,3 +147,64 @@ A three-consecutive-batch check processed pages 1–75 using exactly one convert
 RSS after each batch was 2.04, 2.35 and 2.36 GiB, with a cumulative peak of
 2.90 GiB and no forced garbage collection. This supports the 25-page default but
 is not proof of memory stability across the entire PDF.
+
+## Embeddings (Task 008E)
+
+`src/trainly/embeddings.py` reads saved chunk records and uses the official OpenAI
+SDK with `text-embedding-3-small`, requesting 1,536 dimensions. Set
+`OPENAI_API_KEY` in the environment before running; `OpenAI()` reads it directly.
+Do not put credentials in source files.
+
+```python
+from pathlib import Path
+from openai import OpenAI
+from trainly.embeddings import load_chunks, embed_chunks, save_embeddings
+
+# Five real chunks generated from cached FDA pages 51–75 in this workspace.
+chunks = load_chunks(Path(".cache/trainly/embedding-test/chunks.json"))[:5]
+with OpenAI(timeout=30, max_retries=0) as client:
+    result = embed_chunks(chunks, client)
+save_embeddings(result, Path(".cache/trainly/embedding-test/embeddings.json"))
+print({key: value for key, value in result.items() if key != "chunks"})
+```
+
+The workflow is split into focused functions: `prepare_chunks()` adds text hashes
+and provenance flags; `load_cached_embeddings()` reads existing vectors;
+`request_embeddings()` requests and checks one API batch; `embed_batches()`
+coordinates missing batches and saves their vectors. `embed_chunks()` coordinates
+the complete workflow and assembles the unchanged output structure.
+
+`load_chunks()` reads the existing JSON list. `embed_chunks()` preserves chunk
+metadata, hashes exact UTF-8 text, reuses cached vectors, and requests missing
+vectors in batches of 10. Identical text shares one vector even across different
+chunk IDs. Whitespace changes invalidate the text cache. `save_embeddings()` writes
+vectors or results through a temporary file before replacing the destination.
+
+Cache layout: `.cache/trainly/embeddings/text-embedding-3-small/<text-sha256>.json`.
+Each cache file contains only the vector; output records retain their own source
+metadata and text hashes. Changing metadata alone reuses the vector and preserves
+the supplied new metadata. The model name separates model caches; dimensions are
+fixed at 1,536. Cache files are trusted local artifacts; malformed JSON or an
+incorrect vector length raises an error. Delete an invalid entry before retrying.
+API/network/filesystem errors propagate. Completed earlier batches remain cached
+if a later batch fails. There is no concurrent-writer support.
+
+The output reports successful SDK calls, API-reported prompt/total tokens, cache
+hits per input chunk, and unique texts newly embedded. Cached runs use no API
+tokens. SDK retries, if enabled by the caller, can add network attempts; the example
+and measured integration disable retries. Long inputs rejected by the API are not
+silently truncated. There is no automatic refresh if a provider updates a model
+alias; clear the cache when intentionally regenerating embeddings.
+
+Missing page provenance is flagged on each output record. Cross-batch section
+continuity remains unresolved; embeddings make no completeness claim. Embeddings do not
+repair incomplete sections or omitted heading context. This is a limited test,
+not evidence that the corpus is ready for indexing or training generation.
+
+The final FDA integration used ten real chunks plus one duplicate: one API call,
+2,700 prompt/total tokens, and ten unique 1,536-dimensional vectors. The duplicate
+text was sent only once. Repeating all eleven input records with API calls
+prohibited reused the cache with zero calls and tokens. Source metadata and input
+records were unchanged. No PDF was downloaded or parsed again. Generated artifacts
+remain in ignored `.cache/`; the local verification report is
+`.cache/trainly/ten_chunk_embedding_verification.json`.
