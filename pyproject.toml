@@ -16,6 +16,7 @@ dependencies = [
     "langchain-openai>=1,<2",
     "langchain-core>=1,<2",
     "sqlalchemy>=2,<3",
+    "streamlit>=1.50,<2",
 ]
 
 [dependency-groups]
