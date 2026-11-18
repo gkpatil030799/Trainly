@@ -1,0 +1,113 @@
+"""Check tool restrictions without invoking an LLM or generation layer."""
+
+import json
+from unittest.mock import MagicMock
+
+import pytest
+from langchain_core.messages import ToolMessage
+from pydantic import ValidationError
+
+from trainly import training_tools
+from trainly.training_design import SourceVersion
+
+
+@pytest.fixture
+def selected():
+    return [SourceVersion(source_id="technical-a", edition="revision-a", pdf_sha256="a" * 64)]
+
+
+@pytest.fixture
+def chunks(selected):
+    return [
+        {
+            **selected[0].model_dump(),
+            "title": "Technical fixture",
+            "text": "Fixture evidence.",
+            "chunk_id": "technical:1",
+            "source_pages": [2],
+            "section_headings": ["Technical"],
+            "source_item_refs": ["#/texts/0"],
+            "batch_file": "technical/pages-0001-0025.json",
+            "context_uncertain": True,
+            "missing_page_references": False,
+        }
+    ]
+
+
+def test_tool_uses_existing_retrieval_and_preserves_all_citation_metadata(
+    monkeypatch, selected, chunks
+):
+    retrieve = MagicMock(return_value=chunks)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", retrieve)
+    store = MagicMock()
+    search = training_tools.create_retrieval_tool(store, selected)
+    assert set(search.args) == {"query", "top_k"}
+    assert search.invoke({"query": "Technical question?", "top_k": 3}) == chunks
+    retrieve.assert_called_once_with(
+        "Technical question?", store, top_k=3, source_versions=[selected[0].model_dump()]
+    )
+
+
+def test_tool_call_messages_keep_source_data_serializable(monkeypatch, selected, chunks):
+    monkeypatch.setattr(training_tools, "retrieve_chunks", MagicMock(return_value=chunks))
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    result = search.invoke(
+        {
+            "type": "tool_call",
+            "id": "technical-call",
+            "name": search.name,
+            "args": {"query": "Technical question?"},
+        }
+    )
+    assert isinstance(result, ToolMessage)
+    assert json.loads(result.content) == chunks
+    assert result.artifact == chunks
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"source_id": "another-document"},
+        {"edition": "revision-b"},
+        {"pdf_sha256": "b" * 64},
+    ],
+)
+def test_mismatched_backend_results_fail_closed(monkeypatch, selected, chunks, change):
+    monkeypatch.setattr(
+        training_tools, "retrieve_chunks", MagicMock(return_value=[{**chunks[0], **change}])
+    )
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    with pytest.raises(ValueError, match="unselected document version"):
+        search.invoke({"query": "Technical question?"})
+
+
+def test_mutating_original_selection_does_not_change_bound_restrictions(
+    monkeypatch, selected, chunks
+):
+    retrieve = MagicMock(return_value=chunks)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", retrieve)
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    expected = selected[0].model_dump()
+    selected.clear()
+    search.invoke({"query": "Technical question?"})
+    assert retrieve.call_args.kwargs["source_versions"] == [expected]
+
+
+def test_tool_arguments_cannot_override_document_selection(monkeypatch, selected, chunks):
+    retrieve = MagicMock(return_value=chunks)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", retrieve)
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    try:
+        search.invoke({"query": "Technical question?", "source_versions": []})
+    except ValidationError:
+        retrieve.assert_not_called()
+    else:
+        assert retrieve.call_args.kwargs["source_versions"] == [selected[0].model_dump()]
+
+
+def test_empty_selection_is_rejected_and_empty_results_remain_empty(monkeypatch, selected):
+    with pytest.raises(ValueError, match="at least one"):
+        training_tools.create_retrieval_tool(MagicMock(), [])
+    monkeypatch.setattr(training_tools, "retrieve_chunks", MagicMock(return_value=[]))
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    assert search.invoke({"query": "Technical question?"}) == []

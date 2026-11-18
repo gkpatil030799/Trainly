@@ -17,6 +17,8 @@ dependencies = [
     "langchain-core>=1,<2",
     "sqlalchemy>=2,<3",
     "streamlit>=1.50,<2",
+    "pydantic>=2,<3",
+    "langchain>=1,<2",
 ]
 
 [dependency-groups]

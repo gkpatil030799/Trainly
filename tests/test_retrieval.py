@@ -177,3 +177,29 @@ def test_empty_results_and_provider_errors_are_not_hidden():
     store.similarity_search_with_relevance_scores.side_effect = RuntimeError("Provider failed")
     with pytest.raises(RuntimeError, match="Provider failed"):
         retrieve_chunks("Technical question?", store)
+
+
+def test_exact_source_versions_are_filtered_before_top_k():
+    store = MagicMock()
+    store.similarity_search_with_relevance_scores.return_value = []
+    versions = [
+        {"source_id": "technical-a", "edition": "revision-a", "pdf_sha256": "a" * 64},
+        {"source_id": "technical-b", "edition": "revision-b", "pdf_sha256": "b" * 64},
+    ]
+    assert (
+        retrieve_chunks(
+            "Technical question?", store, top_k=2, edition="revision-a", source_versions=versions
+        )
+        == []
+    )
+    store.similarity_search_with_relevance_scores.assert_called_once_with(
+        "Technical question?",
+        k=2,
+        filter={"$and": [{"embedding_model": MODEL, "edition": "revision-a"}, {"$or": versions}]},
+    )
+
+
+def test_empty_explicit_selection_never_searches_all_documents():
+    store = MagicMock()
+    assert retrieve_chunks("Technical question?", store, source_versions=[]) == []
+    store.similarity_search_with_relevance_scores.assert_not_called()
