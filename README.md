@@ -1,8 +1,85 @@
 # Trainly
 
+## Reusable document pipeline
+
+`pipeline.py` coordinates the existing download, versioning, parsing, chunking,
+embedding and LangChain modules. Set `OPENAI_API_KEY` and the existing
+`POSTGRES_*` environment variables, then run:
+
+```bash
+export XDG_CACHE_HOME="$PWD/.cache"
+export HF_HOME="$XDG_CACHE_HOME/huggingface"
+uv run python -m trainly.pipeline fda-food-code-2026 --schema trainly_fda_2026_full
+# Omit the source ID to process all configured documents sequentially.
+uv run python -m trainly.pipeline --schema trainly_fda_2026_full
+```
+
+Schema selection is required: pass `--schema` on the CLI or `schema_name=` to
+`run_pipeline()`. This prevents silently creating another index in `public`.
+`setup_vector_store()` checks that the chosen schema exists and uses the official
+LangChain setup functions to create its vector table only when absent.
+The active pipeline stores versions in the JSON manifest and chunks, embeddings
+and source metadata in that LangChain-managed table. The older relational
+`documents`/`chunks` tables are legacy data; they remain unchanged and are not
+synchronized or used as the active pipeline's catalog. Inspect the selected
+LangChain table for current pipeline counts and relationships. Default caches use
+`.cache/trainly/documents`, `.cache/trainly/parsed` and `.cache/trainly/embeddings`.
+Pass the corresponding directory options to reuse caches in other locations.
+For this workspace's completed FDA run, use its approved embedding cache:
+
+```bash
+uv run python -m trainly.pipeline fda-food-code-2026 \
+  --schema trainly_fda_2026_full \
+  --document-directory .cache/trainly/sources \
+  --parsed-directory .cache/trainly/parsed-three-batches-l5t9_2vj \
+  --embedding-directory .cache/trainly/full-fda-2026/embedding-cache
+```
+
+`process_document()` coordinates the stages for one configured source using a
+supplied vector store and OpenAI client. It finishes sequential 25-page parsing,
+then passes the chunk stream to `embed_document_chunks()`, which yields source-aware
+embedding batches in groups of 50. The existing embedding function sends at most
+10 texts per API call. `index_document_chunks()` upserts those batches and totals
+their usage.
+Only saved batch paths and the current chunk/vector group are retained, not the
+whole parsed document or embedding set. `run_pipeline()` opens shared connections
+and clients, processes one source or all configured sources, and closes resources
+on success or failure. `parse_arguments()` handles CLI options; `main()` invokes
+the pipeline and prints totals.
+
+Reruns download again to check for changed bytes, reuse parsed batches and exact
+model/text-hash embedding caches, and upsert the same version-scoped vector IDs.
+Changed PDFs retain earlier versions and get distinct vector IDs. Chunking is
+recomputed from cached JSON, preserving order, neighbors, headings, source-item
+references, page numbers and uncertainty flags. The former `chunks_indexed`
+summary field is now `chunks_upserted`: it counts successful upserts, including
+existing rows on reruns, rather than claiming to count newly inserted vectors.
+Source metadata comes from the version manifest;
+upserts refresh metadata for the selected index. Historical caches are not merged
+or reconciled automatically.
+
+Failures propagate and stop subsequent documents. Completed caches and indexed
+groups remain reusable on retry. Indexing is incremental, so a failed run can
+leave a visible partial document until a successful rerun; this is not an atomic
+publication mechanism. Use one writer. Existing manifest/cache trust and parser
+invalidation limitations still apply: choose a fresh parsed directory if Docling
+or parser settings change. Cross-batch section context remains unresolved and
+flagged. No cleanup, retrieval queries or new embedding cost guard is added here.
+Missing embeddings use the API and are reported in the returned usage totals.
+
+```bash
+uv run pytest -q -m "not integration"
+# Requires the completed local FDA caches and existing PostgreSQL credentials.
+# Uses an isolated test schema and prohibits new parsing/embedding calls.
+TRAINLY_RUN_PIPELINE_DATABASE=1 uv run pytest -q tests/test_pipeline_integration.py
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy
+```
+
 ## Download and version configured FDA documents
 
-The active workflow downloads PDFs and records versions; it does not call Docling.
+The ingestion/versioning stages download PDFs and record versions without calling Docling.
 `config.py` defines the official FDA Food Code 2022 and 2026 sources, their titles,
 editions, URLs and internal source IDs.
 
