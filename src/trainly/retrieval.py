@@ -71,14 +71,29 @@ def retrieve_chunks(
     store: PGVectorStore,
     top_k: int = 5,
     edition: str | None = None,
+    *,
+    source_versions: list[dict[str, str]] | None = None,
 ) -> list[dict[str, object]]:
+    """Search with optional exact source/edition/PDF-hash restrictions before Top-K."""
     if not isinstance(top_k, int) or isinstance(top_k, bool) or top_k < 1:
         raise ValueError("Top-K must be a positive integer")
     if not question.strip():
         raise ValueError("Question must not be empty")
-    filters = {"embedding_model": MODEL}
+    filters: dict[str, object] = {"embedding_model": MODEL}
     if edition is not None:
         filters["edition"] = edition
+    if source_versions is not None:
+        if not source_versions:
+            return []
+        selected = [
+            {
+                "source_id": version["source_id"],
+                "edition": version["edition"],
+                "pdf_sha256": version["pdf_sha256"],
+            }
+            for version in source_versions
+        ]
+        filters = {"$and": [filters, {"$or": selected}]}
     matches = store.similarity_search_with_relevance_scores(question, k=top_k, filter=filters)
     return [
         {**document.metadata, "text": document.page_content, "similarity": score}
