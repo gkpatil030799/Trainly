@@ -49,6 +49,25 @@ def save_document(connection: Connection[tuple[object, ...]], document: dict[str
     return cast(int, row[0])
 
 
+def validate_chunk_relationships(chunks: list[dict[str, object]]) -> None:
+    """Accept a complete ordered chain, not a truncated slice with dangling links."""
+    ids = [chunk["chunk_id"] for chunk in chunks]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate chunk IDs in the document chain")
+    for index, chunk in enumerate(chunks):
+        required = {"chunk_order", "previous_chunk_id", "next_chunk_id", "context_uncertain"}
+        if not required <= chunk.keys():
+            raise ValueError("Chunks require verified relationship metadata before loading")
+        if type(chunk["chunk_order"]) is not int or chunk["chunk_order"] != index + 1:
+            raise ValueError("Chunk order must be sequential, starting at 1")
+        if not isinstance(chunk["context_uncertain"], bool):
+            raise ValueError("Context uncertainty must be a boolean")
+        previous_id = ids[index - 1] if index else None
+        next_id = ids[index + 1] if index + 1 < len(ids) else None
+        if chunk["previous_chunk_id"] != previous_id or chunk["next_chunk_id"] != next_id:
+            raise ValueError("Chunk links must match the supplied complete document chain")
+
+
 def save_chunk(
     connection: Connection[tuple[object, ...]],
     document_id: int,
@@ -62,9 +81,21 @@ def save_chunk(
         """INSERT INTO chunks
            (document_id, chunk_id, text, section_headings, source_pages,
             missing_page_references, batch_file, text_sha256, token_count,
-            embedding_model, embedding)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::vector)
-           ON CONFLICT (document_id, chunk_id) DO NOTHING""",
+            embedding_model, embedding, chunk_order, previous_chunk_id, next_chunk_id,
+            context_uncertain)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::vector, %s, %s, %s, %s)
+           ON CONFLICT (document_id, chunk_id) DO UPDATE SET
+               chunk_order = EXCLUDED.chunk_order,
+               previous_chunk_id = EXCLUDED.previous_chunk_id,
+               next_chunk_id = EXCLUDED.next_chunk_id,
+               context_uncertain = EXCLUDED.context_uncertain
+           WHERE (chunks.text, chunks.section_headings, chunks.source_pages,
+                  chunks.missing_page_references, chunks.batch_file, chunks.text_sha256,
+                  chunks.token_count, chunks.embedding_model)
+               IS NOT DISTINCT FROM
+                 (EXCLUDED.text, EXCLUDED.section_headings, EXCLUDED.source_pages,
+                  EXCLUDED.missing_page_references, EXCLUDED.batch_file, EXCLUDED.text_sha256,
+                  EXCLUDED.token_count, EXCLUDED.embedding_model)""",
         (
             document_id,
             chunk["chunk_id"],
@@ -77,8 +108,16 @@ def save_chunk(
             chunk["token_count"],
             model,
             json.dumps(embedding),
+            chunk["chunk_order"],
+            chunk["previous_chunk_id"],
+            chunk["next_chunk_id"],
+            chunk["context_uncertain"],
         ),
     )
+    if cursor.rowcount == 0:
+        raise ValueError(
+            f"Stored content, provenance or model differs for chunk {chunk['chunk_id']}"
+        )
     return cursor.rowcount
 
 
@@ -86,9 +125,9 @@ def load_document_chunks(
     connection: Connection[tuple[object, ...]],
     document: dict[str, str],
     embeddings_path: Path,
-    limit: int = 10,
+    limit: int | None = None,
 ) -> int:
-    if limit < 1:
+    if limit is not None and limit < 1:
         raise ValueError("Chunk limit must be positive")
     data = json.loads(embeddings_path.read_text(encoding="utf-8"))
     chunks = data["chunks"][:limit]
@@ -101,9 +140,20 @@ def load_document_chunks(
             document["sha256"],
         ):
             raise ValueError("Chunk source metadata does not match the document")
+    validate_chunk_relationships(chunks)
     with connection.transaction():
         document_id = save_document(connection, document)
-        inserted = 0
+        existing_ids = {
+            row[0]
+            for row in connection.execute(
+                "SELECT chunk_id FROM chunks WHERE document_id = %s", (document_id,)
+            ).fetchall()
+        }
+        if not existing_ids <= {chunk["chunk_id"] for chunk in chunks}:
+            raise ValueError(
+                "Provide verified relationships for every stored chunk in this version"
+            )
+        saved = 0
         for chunk in chunks:
-            inserted += save_chunk(connection, document_id, chunk, data["model"])
-        return inserted
+            saved += save_chunk(connection, document_id, chunk, data["model"])
+        return saved
