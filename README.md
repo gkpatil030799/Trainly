@@ -1,5 +1,63 @@
 # Trainly
 
+## RAG answer generation
+
+`generation.py` connects the existing LangChain retriever to a caller-configured
+`ChatOpenAI` model. Set the existing database environment variables and
+`OPENAI_API_KEY`, then use the existing FDA index:
+
+```python
+import asyncio
+from langchain_openai import ChatOpenAI
+from trainly.generation import answer_question
+from trainly.retrieval import create_engine, create_vector_store
+
+engine = create_engine()
+try:
+    store = create_vector_store(engine, "trainly_fda_2026_full")
+    model = ChatOpenAI(
+        model="gpt-4.1-mini-2025-04-14", temperature=0,
+        max_completion_tokens=600, timeout=30, max_retries=1,
+    )
+    result = answer_question(
+        "What are the cooling limits in section 3-501.14(A)?",
+        store, model, top_k=5, edition="2026",
+    )
+    print(result["answer"])
+    print(result["sources"])
+finally:
+    asyncio.run(engine.close())
+```
+
+`format_evidence()` assigns labels such as `[S1]` and preserves stored citation
+metadata. `generate_answer()` passes the question and excerpts to the configured
+model. `resolve_sources()` maps labels back to real metadata and rejects unknown
+labels. `answer_question()` coordinates those steps through `retrieve_chunks()`.
+
+The result contains `answer`, cited `sources`, `insufficient_evidence`, model
+settings, prompt version (`grounded-answer-v1`) and provider token usage. Empty
+retrieval skips the model call. A model-reported lack of information starts with
+the insufficient-evidence phrase; variations in the rest of that sentence are allowed.
+This flag reflects the model's acknowledgment, not an independent sufficiency check.
+Factual answers without citations,
+invented labels and empty model replies raise errors; provider errors propagate.
+Duplicate citations are resolved once. Existing context/page uncertainty flags
+are preserved and surfaced in the result.
+
+Citation validation checks source identity, not whether every generated statement
+is entailed by its citation. The prompt requests source-only answers and preserves
+conditions and exceptions, but unsupported interpretations can still occur. The
+index does not reliably label core requirements versus annex commentary, and
+cross-batch context remains unresolved. This is a functional prototype requiring
+review, not a formal RAG evaluation or verified training evidence.
+
+```bash
+uv run pytest -q tests/test_generation.py
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy
+```
+
 ## Reusable document pipeline
 
 `pipeline.py` coordinates the existing download, versioning, parsing, chunking,
