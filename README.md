@@ -1,5 +1,49 @@
 # Trainly
 
+## Local document chatbot
+
+The Streamlit app calls the existing `answer_question()` workflow and displays
+answers with their stored title, edition, PDF pages, section headings and chunk IDs.
+Chat history stays in `st.session_state` for the current browser session. Only the
+latest question is sent to RAG; earlier messages are not conversational memory.
+
+Set the existing `OPENAI_API_KEY` and `POSTGRES_*` environment variables, then run
+from the repository root:
+
+```bash
+uv sync --locked
+export TRAINLY_VECTOR_SCHEMA=trainly_fda_2026_full
+export TRAINLY_EDITION=2026
+uv run streamlit run src/trainly/chatbot.py
+```
+
+Open **http://localhost:8501**. The schema must contain the existing LangChain vector
+table; the app does not create or populate tables. `TRAINLY_VECTOR_SCHEMA` is
+required. `TRAINLY_EDITION` is optional; omit it to use the retriever's default
+edition behavior. `TRAINLY_CHAT_MODEL` optionally selects the chat model and
+defaults to `gpt-4.1-mini-2025-04-14`. Credentials stay in the server environment.
+
+`ask_question()` opens the existing vector store, calls RAG, and closes its engine
+after each request. `show_sources()` renders citation metadata. `show_message()`
+renders a chat bubble with any error, insufficient-evidence notice or provenance
+warning. `main()` manages session history and submissions. Failed requests remain
+visible in history, without exposing raw database or provider error details.
+Rerendering history does not repeat API calls. A browser reload/new session resets
+history; it is not written to PostgreSQL or disk.
+
+Tests use Streamlit's official `AppTest` API with mocked RAG responses, including
+history isolation, citation display, errors and insufficient evidence:
+
+```bash
+uv run pytest -q tests/test_chatbot.py
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy
+```
+
+Retrieval/generation limitations still apply. The interface displays source context
+and page uncertainty; it does not verify regulatory applicability or answer correctness.
+
 ## RAG answer generation
 
 `generation.py` connects the existing LangChain retriever to a caller-configured
