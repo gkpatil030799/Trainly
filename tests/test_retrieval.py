@@ -1,0 +1,179 @@
+"""Check use of public LangChain APIs without network or database calls."""
+
+from unittest.mock import MagicMock, patch
+
+import pytest
+from langchain_core.documents import Document
+from langchain_postgres.v2.indexes import DistanceStrategy
+
+from trainly.embeddings import DIMENSIONS, MODEL
+from trainly.retrieval import (
+    TABLE_NAME,
+    create_engine,
+    create_vector_store,
+    import_embeddings,
+    initialize_vector_table,
+    retrieve_chunks,
+)
+
+
+@pytest.fixture
+def records():
+    return [
+        {
+            "document_id": 1,
+            "source_id": "technical",
+            "pdf_sha256": "a" * 64,
+            "chunk_id": "shared-id",
+            "edition": "test",
+            "url": "https://example.com/technical.pdf",
+            "text": "Technical fixture text.",
+            "embedding": [0.25] * DIMENSIONS,
+            "embedding_model": MODEL,
+            "source_pages": [1],
+            "section_headings": ["Technical"],
+            "chunk_order": None,
+            "previous_chunk_id": None,
+            "next_chunk_id": None,
+            "context_uncertain": None,
+        }
+    ]
+
+
+def test_engine_uses_environment_credentials(monkeypatch):
+    for key, value in {
+        "POSTGRES_USER": "test-user",
+        "POSTGRES_PASSWORD": "test-only-password",
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5433",
+        "POSTGRES_DB": "test-db",
+    }.items():
+        monkeypatch.setenv(key, value)
+    with patch("trainly.retrieval.PGEngine.from_connection_string") as create:
+        assert create_engine() is create.return_value
+    url = create.call_args.kwargs["url"]
+    assert url.drivername == "postgresql+psycopg"
+    assert (url.username, url.password, url.host, url.port, url.database) == (
+        "test-user",
+        "test-only-password",
+        "localhost",
+        5433,
+        "test-db",
+    )
+
+
+def test_setup_uses_official_engine_and_store_apis():
+    engine, embedding_service = MagicMock(), MagicMock()
+    initialize_vector_table(engine, "isolated_test")
+    engine.init_vectorstore_table.assert_called_once_with(
+        table_name=TABLE_NAME, vector_size=DIMENSIONS, schema_name="isolated_test"
+    )
+    with patch("trainly.retrieval.PGVectorStore.create_sync") as create:
+        assert (
+            create_vector_store(engine, "isolated_test", embedding_service) is create.return_value
+        )
+        create.assert_called_once_with(
+            engine=engine,
+            table_name=TABLE_NAME,
+            schema_name="isolated_test",
+            embedding_service=embedding_service,
+            distance_strategy=DistanceStrategy.COSINE_DISTANCE,
+        )
+
+
+def test_default_query_embedding_model_matches_stored_vectors():
+    with (
+        patch("trainly.retrieval.OpenAIEmbeddings") as embedding,
+        patch("trainly.retrieval.PGVectorStore.create_sync"),
+    ):
+        create_vector_store(MagicMock(), "isolated_test")
+        embedding.assert_called_once_with(model=MODEL, dimensions=DIMENSIONS)
+
+
+def test_import_reuses_vectors_and_preserves_metadata_and_version_identity(records):
+    store = MagicMock()
+    records.append({**records[0], "document_id": 2, "pdf_sha256": "b" * 64})
+    import_embeddings(store, records)
+    arguments = store.add_embeddings.call_args.kwargs
+    assert arguments["texts"] == [record["text"] for record in records]
+    assert arguments["embeddings"] == [record["embedding"] for record in records]
+    assert arguments["metadatas"] == [
+        {key: value for key, value in record.items() if key not in ("text", "embedding")}
+        for record in records
+    ]
+    ids = arguments["ids"]
+    assert len(set(ids)) == 2
+    import_embeddings(store, records)
+    assert store.add_embeddings.call_args.kwargs["ids"] == ids
+    store.add_documents.assert_not_called()
+    store.add_texts.assert_not_called()
+
+
+def test_non_null_relationship_metadata_passes_through(records):
+    records[0].update(
+        {
+            "chunk_order": 2,
+            "previous_chunk_id": "technical-1",
+            "next_chunk_id": "technical-3",
+            "context_uncertain": False,
+        }
+    )
+    store = MagicMock()
+    import_embeddings(store, records)
+    metadata = store.add_embeddings.call_args.kwargs["metadatas"][0]
+    for field in ("chunk_order", "previous_chunk_id", "next_chunk_id", "context_uncertain"):
+        assert metadata[field] == records[0][field]
+
+
+@pytest.mark.parametrize("problem", ["model", "dimensions"])
+def test_invalid_stored_embedding_is_not_imported(records, problem):
+    if problem == "model":
+        records[0]["embedding_model"] = "different-model"
+    else:
+        records[0]["embedding"] = [0.0]
+    store = MagicMock()
+    with pytest.raises(ValueError):
+        import_embeddings(store, records)
+    store.add_embeddings.assert_not_called()
+
+
+@pytest.mark.parametrize("top_k", [0, -1, True, False, 1.5, "3", None])
+def test_invalid_top_k_does_not_search(top_k):
+    store = MagicMock()
+    with pytest.raises(ValueError, match="positive integer"):
+        retrieve_chunks("Technical question?", store, top_k=top_k)
+    store.similarity_search_with_relevance_scores.assert_not_called()
+
+
+@pytest.mark.parametrize("question", ["", " ", "\n\t"])
+def test_blank_question_does_not_search(question):
+    store = MagicMock()
+    with pytest.raises(ValueError, match="empty"):
+        retrieve_chunks(question, store)
+    store.similarity_search_with_relevance_scores.assert_not_called()
+
+
+@pytest.mark.parametrize("edition", [None, "test"])
+def test_search_uses_langchain_filters_and_retains_source_metadata(records, edition):
+    store = MagicMock()
+    metadata = {key: value for key, value in records[0].items() if key not in ("text", "embedding")}
+    document = Document(page_content=records[0]["text"], metadata=metadata)
+    store.similarity_search_with_relevance_scores.return_value = [(document, 0.9)]
+    assert retrieve_chunks("Technical question?", store, top_k=3, edition=edition) == [
+        {**metadata, "text": records[0]["text"], "similarity": 0.9}
+    ]
+    filters = {"embedding_model": MODEL}
+    if edition is not None:
+        filters["edition"] = edition
+    store.similarity_search_with_relevance_scores.assert_called_once_with(
+        "Technical question?", k=3, filter=filters
+    )
+
+
+def test_empty_results_and_provider_errors_are_not_hidden():
+    store = MagicMock()
+    store.similarity_search_with_relevance_scores.return_value = []
+    assert retrieve_chunks("Technical question?", store) == []
+    store.similarity_search_with_relevance_scores.side_effect = RuntimeError("Provider failed")
+    with pytest.raises(RuntimeError, match="Provider failed"):
+        retrieve_chunks("Technical question?", store)

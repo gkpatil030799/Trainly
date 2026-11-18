@@ -6,7 +6,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from trainly.database import connect_database, load_document_chunks, save_chunk, save_document
+from trainly.database import (
+    connect_database,
+    load_document_chunks,
+    save_chunk,
+    save_document,
+    validate_chunk_relationships,
+)
 
 
 @pytest.fixture
@@ -37,6 +43,10 @@ def chunk(document: dict[str, str]) -> dict[str, object]:
         "text_sha256": "b" * 64,
         "token_count": 5,
         "embedding": [0.25] * 1536,
+        "chunk_order": 1,
+        "previous_chunk_id": None,
+        "next_chunk_id": None,
+        "context_uncertain": True,
     }
 
 
@@ -79,11 +89,22 @@ def test_chunk_preserves_vector_and_metadata(chunk: dict[str, object]) -> None:
     assert save_chunk(connection, 7, chunk, "test-model") == 1
     sql, parameters = connection.execute.call_args.args
     assert parameters[:5] == (7, chunk["chunk_id"], chunk["text"], chunk["section_headings"], [1])
-    assert parameters[-2] == "test-model"
-    assert json.loads(parameters[-1]) == chunk["embedding"]
-    assert "ON CONFLICT (document_id, chunk_id) DO NOTHING" in sql
+    assert parameters[9] == "test-model"
+    assert json.loads(parameters[10]) == chunk["embedding"]
+    assert parameters[11:] == (1, None, None, True)
+    updates = sql.split("DO UPDATE SET")[1].split("WHERE")[0]
+    for field in ("text", "embedding", "section_headings", "source_pages", "text_sha256"):
+        assert f"{field} =" not in updates
+    assert "IS NOT DISTINCT FROM" in sql
+    for field in ("text", "text_sha256", "embedding_model", "section_headings", "source_pages"):
+        assert f"chunks.{field}" in sql and f"EXCLUDED.{field}" in sql
+
+
+def test_existing_content_mismatch_is_reported(chunk: dict[str, object]) -> None:
+    connection = MagicMock()
     connection.execute.return_value.rowcount = 0
-    assert save_chunk(connection, 7, chunk, "test-model") == 0
+    with pytest.raises(ValueError, match="Stored content"):
+        save_chunk(connection, 7, chunk, "test-model")
 
 
 @pytest.mark.parametrize("dimensions", [1535, 1537])
@@ -127,3 +148,56 @@ def test_wrong_document_relationship_rejected(
 def test_nonpositive_limit_rejected(document: dict[str, str], tmp_path: Path, limit: int) -> None:
     with pytest.raises(ValueError, match="positive"):
         load_document_chunks(MagicMock(), document, tmp_path / "unused.json", limit=limit)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("chunk_order", 0),
+        ("chunk_order", True),
+        ("chunk_order", 2),
+        ("context_uncertain", None),
+        ("context_uncertain", "false"),
+        ("previous_chunk_id", "different-version-chunk"),
+        ("next_chunk_id", "missing-chunk"),
+    ],
+)
+def test_invalid_relationships_rejected(
+    chunk: dict[str, object], field: str, value: object
+) -> None:
+    chunk[field] = value
+    with pytest.raises(ValueError):
+        validate_chunk_relationships([chunk])
+
+
+def test_duplicate_ids_rejected(chunk: dict[str, object]) -> None:
+    with pytest.raises(ValueError, match="Duplicate chunk IDs"):
+        validate_chunk_relationships([chunk, chunk])
+
+
+@pytest.mark.parametrize(
+    "field", ["chunk_order", "previous_chunk_id", "next_chunk_id", "context_uncertain"]
+)
+def test_missing_relationships_are_not_invented(chunk: dict[str, object], field: str) -> None:
+    del chunk[field]
+    with pytest.raises(ValueError, match="verified relationship metadata"):
+        validate_chunk_relationships([chunk])
+    assert field not in chunk
+
+
+def test_loader_rejects_truncating_a_linked_chain(
+    document: dict[str, str], chunk: dict[str, object], tmp_path: Path
+) -> None:
+    second = {
+        **chunk,
+        "chunk_id": "technical-2",
+        "chunk_order": 2,
+        "previous_chunk_id": chunk["chunk_id"],
+    }
+    chunk["next_chunk_id"] = second["chunk_id"]
+    path = tmp_path / "embeddings.json"
+    path.write_text(json.dumps({"model": "test-model", "chunks": [chunk, second]}))
+    connection = MagicMock()
+    with pytest.raises(ValueError, match="complete document chain"):
+        load_document_chunks(connection, document, path, limit=1)
+    connection.execute.assert_not_called()

@@ -24,5 +24,15 @@ CREATE TABLE IF NOT EXISTS chunks (
     token_count integer NOT NULL,
     embedding_model text NOT NULL,
     embedding vector(1536) NOT NULL,
-    PRIMARY KEY (document_id, chunk_id)
+    chunk_order integer NOT NULL,
+    previous_chunk_id text,
+    next_chunk_id text,
+    context_uncertain boolean NOT NULL,
+    PRIMARY KEY (document_id, chunk_id),
+    CONSTRAINT chunks_document_order_key UNIQUE (document_id, chunk_order)
+        DEFERRABLE INITIALLY DEFERRED,
+    CONSTRAINT chunks_previous_chunk_fk FOREIGN KEY (document_id, previous_chunk_id)
+        REFERENCES chunks(document_id, chunk_id) DEFERRABLE INITIALLY DEFERRED,
+    CONSTRAINT chunks_next_chunk_fk FOREIGN KEY (document_id, next_chunk_id)
+        REFERENCES chunks(document_id, chunk_id) DEFERRABLE INITIALLY DEFERRED
 );

@@ -1,6 +1,7 @@
 """Chunk cached Docling batches without downloading or parsing PDFs."""
 
 import json
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import cast
 
@@ -41,17 +42,49 @@ def chunk_batch(
                 "edition": record["edition"],
                 "pdf_sha256": record["sha256"],
                 "batch_file": f"{record['sha256']}/{batch_path.name}",
+                "batch_page_range": [min(document.pages), max(document.pages)],
+                "source_item_refs": [item.self_ref for item in chunk.meta.doc_items],
                 "text": text,
                 "section_headings": chunk.meta.headings or [],
                 "source_pages": sorted(pages),
                 "missing_page_references": any(not item.prov for item in chunk.meta.doc_items),
                 "token_count": chunker.tokenizer.count_tokens(text),
+                "context_uncertain": not bool(chunk.meta.headings),
             }
         )
 
     if not chunks:
         raise ValueError("Batch produced no text chunks; inspect the parsed JSON")
+    # Independent page windows do not establish section continuity at their edges.
+    chunks[0]["context_uncertain"] = True
+    chunks[-1]["context_uncertain"] = True
     return chunks
+
+
+def chunk_document(
+    record: dict[str, str], batch_paths: Iterable[Path], chunker: HybridChunker
+) -> Iterator[dict[str, object]]:
+    """Link consecutive batches using one-batch memory and one pending chunk."""
+    pending = None
+    previous_end = 0
+    order = 0
+    for batch_path in batch_paths:
+        for index, chunk in enumerate(chunk_batch(record, batch_path, chunker)):
+            if index == 0:
+                start, end = cast(list[int], chunk["batch_page_range"])
+                if start != previous_end + 1:
+                    raise ValueError("Provide consecutive batches starting at PDF page 1")
+                previous_end = end
+            order += 1
+            chunk["chunk_order"] = order
+            chunk["previous_chunk_id"] = pending["chunk_id"] if pending else None
+            chunk["next_chunk_id"] = None
+            if pending is not None:
+                pending["next_chunk_id"] = chunk["chunk_id"]
+                yield pending
+            pending = chunk
+    if pending is not None:
+        yield pending
 
 
 def save_chunks(chunks: list[dict[str, object]], output_path: Path) -> None:
