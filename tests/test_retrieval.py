@@ -9,12 +9,15 @@ from langchain_postgres.v2.indexes import DistanceStrategy
 from trainly.embeddings import DIMENSIONS, MODEL
 from trainly.retrieval import (
     TABLE_NAME,
+    chunk_vector_id,
     create_engine,
     create_vector_store,
     import_embeddings,
     initialize_vector_table,
     retrieve_chunks,
+    retrieve_cited_chunks,
 )
+from trainly.training_validation import source_citation
 
 
 @pytest.fixture
@@ -88,6 +91,62 @@ def test_default_query_embedding_model_matches_stored_vectors():
     ):
         create_vector_store(MagicMock(), "isolated_test")
         embedding.assert_called_once_with(model=MODEL, dimensions=DIMENSIONS)
+
+
+def test_exact_lookup_uses_imported_ids_preserves_order_and_never_searches(records):
+    records.append({**records[0], "pdf_sha256": "b" * 64, "edition": "next"})
+    store = MagicMock()
+    import_embeddings(store, records)
+    imported_ids = store.add_embeddings.call_args.kwargs["ids"]
+    store.get_by_ids.return_value = [
+        Document(page_content=record["text"], metadata=record) for record in reversed(records)
+    ]
+    citations = [source_citation(record) for record in records]
+
+    result = retrieve_cited_chunks(citations, store)
+
+    assert result == records
+    store.get_by_ids.assert_called_once_with(imported_ids)
+    store.similarity_search_with_relevance_scores.assert_not_called()
+    assert len(set(imported_ids)) == 2
+
+
+@pytest.mark.parametrize(
+    "problem", ["missing", "edition", "source_id", "pdf_sha256", "chunk_id", "duplicate", "empty"]
+)
+def test_exact_lookup_rejects_missing_or_mismatched_source_evidence(records, problem):
+    original = records[0]
+    changed = dict(original)
+    if problem in {"edition", "source_id", "pdf_sha256", "chunk_id"}:
+        changed[problem] = "b" * 64 if problem == "pdf_sha256" else "another"
+    document = Document(
+        page_content="" if problem == "empty" else original["text"], metadata=changed
+    )
+    store = MagicMock()
+    store.get_by_ids.return_value = (
+        []
+        if problem == "missing"
+        else [document, document]
+        if problem == "duplicate"
+        else [document]
+    )
+    with pytest.raises(ValueError):
+        retrieve_cited_chunks([source_citation(original)], store)
+    store.similarity_search_with_relevance_scores.assert_not_called()
+
+
+def test_exact_lookup_deduplicates_citations_and_empty_list_needs_no_query(records):
+    citation = source_citation(records[0])
+    store = MagicMock()
+    assert retrieve_cited_chunks([], store) == []
+    store.get_by_ids.assert_not_called()
+    store.get_by_ids.return_value = [Document(page_content=records[0]["text"], metadata=records[0])]
+    assert len(retrieve_cited_chunks([citation, citation], store)) == 1
+    store.get_by_ids.assert_called_once_with([chunk_vector_id(records[0])])
+
+
+def test_vector_identity_stays_compatible_with_existing_imported_records(records):
+    assert chunk_vector_id(records[0]) == "41639ec7-29bb-577f-9fd4-cfd3c5b1129c"
 
 
 def test_import_reuses_vectors_and_preserves_metadata_and_version_identity(records):
