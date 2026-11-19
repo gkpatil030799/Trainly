@@ -2,6 +2,7 @@
 
 import json
 import os
+from collections.abc import Mapping
 from typing import cast
 from uuid import NAMESPACE_URL, uuid5
 
@@ -12,8 +13,15 @@ from langchain_postgres.v2.indexes import DistanceStrategy
 from sqlalchemy import URL
 
 from trainly.embeddings import DIMENSIONS, MODEL
+from trainly.training_design import SourceCitation
+from trainly.training_validation import citation_key, source_citation
 
 TABLE_NAME = "trainly_vectors"
+
+
+def chunk_vector_id(chunk: Mapping[str, object]) -> str:
+    identity = [chunk["source_id"], chunk["pdf_sha256"], chunk["chunk_id"]]
+    return str(uuid5(NAMESPACE_URL, json.dumps(identity)))
 
 
 def create_engine() -> PGEngine:
@@ -56,14 +64,35 @@ def import_embeddings(store: PGVectorStore, chunks: list[dict[str, object]]) -> 
         vector = chunk["embedding"]
         if not isinstance(vector, list) or len(vector) != DIMENSIONS:
             raise ValueError("Stored embedding must contain 1,536 dimensions")
-        identity = [chunk["source_id"], chunk["pdf_sha256"], chunk["chunk_id"]]
-        ids.append(str(uuid5(NAMESPACE_URL, json.dumps(identity))))
+        ids.append(chunk_vector_id(chunk))
         texts.append(cast(str, chunk["text"]))
         vectors.append(cast(list[float], vector))
         metadata.append(
             {key: value for key, value in chunk.items() if key not in ("text", "embedding")}
         )
     return store.add_embeddings(texts=texts, embeddings=vectors, metadatas=metadata, ids=ids)
+
+
+def retrieve_cited_chunks(
+    citations: list[SourceCitation], store: PGVectorStore
+) -> list[dict[str, object]]:
+    """Fetch exact stored chunks and require every requested document-version identity."""
+    requested = {citation_key(citation): citation for citation in citations}
+    if not requested:
+        return []
+    ids = [chunk_vector_id(citation.model_dump()) for citation in requested.values()]
+    documents = store.get_by_ids(ids)
+    chunks = {}
+    for document in documents:
+        key = citation_key(source_citation(document.metadata))
+        if key not in requested or key in chunks:
+            raise ValueError("Stored chunk does not match the requested citation identities")
+        if not document.page_content.strip():
+            raise ValueError("The cited stored chunk has no source text")
+        chunks[key] = {**document.metadata, "text": document.page_content}
+    if set(chunks) != set(requested):
+        raise ValueError("One or more cited document-version chunks are missing from the index")
+    return [chunks[key] for key in requested]
 
 
 def retrieve_chunks(

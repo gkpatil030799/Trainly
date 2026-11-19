@@ -469,6 +469,29 @@ uv run ruff format --check src tests
 uv run mypy
 ```
 
+## Learning experience viewer
+
+Launch the lesson viewer from a local checkout:
+
+```bash
+uv sync --locked
+uv run streamlit run src/trainly/lesson_viewer.py
+```
+
+Open `http://localhost:8501` and upload an existing `Lesson` JSON file and its matching
+`PresentationPlan` JSON file. Original-content viewing needs no database or API key.
+Generated lesson files, source PDFs and database contents are deliberately not committed.
+
+Optional learner-friendly wording uses the existing populated LangChain/pgvector index
+and `OPENAI_API_KEY`. It retrieves exact cited chunks, proposes simpler wording, and
+accepts it only after meaning-preservation and source-grounding checks pass. Failures
+retain the original screen; session caching avoids repeated model calls on reruns.
+
+See [viewer setup and current limitations](docs/lesson-viewer.md) and
+[adaptation verification](docs/screen-adaptation.md). The lesson remains a draft for
+human review. Timeline, process and comparison layouts currently fall back to explanation
+because the presentation plan does not contain their required structured mappings.
+
 For pgAdmin on the same computer as Docker, connect to host `127.0.0.1`, port
 `5432`, database/user `trainly`, and your configured password. Codex Cloud's
 localhost is not your laptop's localhost; run Compose locally to use local pgAdmin,
