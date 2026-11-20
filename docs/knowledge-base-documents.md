@@ -1,4 +1,6 @@
-# Document membership
+# Knowledge-base documents
+
+## Document membership
 
 ```python
 from trainly.knowledge_base_documents import (
@@ -43,6 +45,52 @@ For tests or custom storage, both functions accept keyword-only `catalog_path`,
 restarts and preserve these files when clearing other caches. Generated mapping
 data stays ignored by Git. This follows the catalog's sequential local-write model;
 it does not coordinate concurrent writers. Read/write and JSON errors propagate.
+
+## Source resolution
+
+```python
+from trainly.knowledge_base_documents import resolve_knowledge_base_sources
+
+sources = resolve_knowledge_base_sources(knowledge_base_id)
+# list[SourceVersion], suitable for TrainingRequest.selected_sources
+```
+
+The helper reuses `list_documents_for_knowledge_base()` and selects each document's
+latest recorded version by its timezone-aware `registered_at` timestamp. It does
+not sort edition strings, trust list position, or choose a hash as a version order.
+Missing timestamps and tied latest versions are rejected rather than guessed.
+
+The existing `SourceVersion` model validates the selected source ID, edition and
+PDF SHA-256. The hash comes from the manifest's `sha256` field. Source IDs must
+match their associated document identities. Whitespace normalization that would
+change an exact retrieval-filter value is rejected, not silently applied.
+
+For nonempty knowledge bases, the helper uses `connect_database()` to check the
+existing LangChain `trainly_vectors` table in `TRAINLY_VECTOR_SCHEMA`. An explicit
+keyword-only `schema_name` can override that setting. Values are parameterized and
+schema/table identifiers are safely quoted. No schemas/tables are created or changed.
+
+The index check requires an existing chunk with the exact source ID, edition, PDF
+hash and current embedding model, matching the metadata used by retrieval. A newer
+recorded version with no matching chunks raises an error; the helper does not
+silently fall back to an older indexed version or skip an unavailable document.
+This is **index presence**, not proof that every page/chunk was successfully indexed.
+Current persistence has no durable full-document indexing-completion record, and
+partial writes may survive a failed pipeline run.
+
+An empty existing knowledge base returns `[]` without opening a database connection.
+Unknown knowledge bases, missing versions and invalid metadata raise clear errors.
+Missing schema configuration and database errors are reported rather than treated
+as an empty knowledge base. No metadata is filled in: uploads with an empty edition
+cannot resolve to a valid `SourceVersion` until real edition metadata is supplied.
+
+Tests use isolated catalogs, manifests and mappings with a mocked PostgreSQL
+boundary. No live database verification is claimed by these unit tests.
+
+There is no LangGraph node or workflow connection in this step. Agents, retrieval,
+NiceGUI and document versions are unchanged.
+
+## Checks
 
 ```bash
 uv run pytest tests/test_knowledge_base_documents.py tests/test_knowledge_bases.py \

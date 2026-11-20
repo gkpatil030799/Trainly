@@ -1,13 +1,22 @@
 """Dashboard presentation for existing capabilities; unavailable services stay explicit."""
 
+import asyncio
+import logging
+import os
 from collections.abc import Callable
 from json import JSONDecodeError
 
-from nicegui import ui
+from langchain_openai import ChatOpenAI
+from nicegui import run, ui
 
 from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.lesson import Lesson
+from trainly.retrieval import create_engine, create_vector_store
+from trainly.training_design import TrainingPlan
+from trainly.training_workflow import TrainingContext, build_training_workflow
 from trainly.upload_ui import show_upload_button
+
+logger = logging.getLogger(__name__)
 
 NAVIGATION = {
     "home": ("Home", "home", "/"),
@@ -202,6 +211,160 @@ def show_knowledge_base_selector(state: dict[str, str | None]) -> None:
         ).style("min-height:28px").mark("kb-open-create")
 
 
+def generate_training_plan(
+    knowledge_base_id: str, topic: str, target_audience: str, duration_minutes: int
+) -> TrainingPlan:
+    schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
+    if not schema_name:
+        raise ValueError("Set TRAINLY_VECTOR_SCHEMA before generating training")
+    engine = create_engine()
+    try:
+        store = create_vector_store(engine, schema_name)
+        model = ChatOpenAI(
+            model=os.getenv("TRAINLY_TRAINING_MODEL", "gpt-5.2"),
+            reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
+        )
+        result = build_training_workflow().invoke(
+            {
+                "knowledge_base_id": knowledge_base_id,
+                "topic": topic,
+                "target_audience": target_audience,
+                "duration_minutes": duration_minutes,
+            },
+            context=TrainingContext(store=store, model=model, schema_name=schema_name),
+        )
+        plan = result.get("training_plan")
+        if not isinstance(plan, TrainingPlan):
+            raise ValueError("The workflow did not return a validated TrainingPlan")
+        return plan
+    finally:
+        asyncio.run(engine.close())
+
+
+def show_training_fields() -> tuple[ui.input, ui.input, ui.number]:
+    topic = (
+        ui.input(
+            "Training Topic (required)",
+            validation={"Enter a training topic": lambda value: bool(value and value.strip())},
+        )
+        .classes("w-full")
+        .mark("training-topic")
+    )
+    audience = (
+        ui.input(
+            "Target Audience (required)",
+            validation={"Enter a target audience": lambda value: bool(value and value.strip())},
+        )
+        .classes("w-full")
+        .mark("training-audience")
+    )
+    duration = (
+        ui.number(
+            "Duration in minutes (required)",
+            value=None,
+            min=1,
+            step=1,
+            validation={
+                "Enter a positive whole number of minutes": lambda value: (
+                    value is not None
+                    and not isinstance(value, bool)
+                    and value > 0
+                    and float(value).is_integer()
+                )
+            },
+        )
+        .classes("w-full")
+        .mark("training-duration")
+    )
+    return topic, audience, duration
+
+
+def show_training_dialog(knowledge_base_id: str) -> None:
+    storage = ui.context.client.storage
+    with ui.dialog().props("persistent").mark("training-dialog") as dialog:
+        with ui.card().classes("w-full max-w-lg gap-4 p-6"):
+            ui.label("Generate Training").classes("text-xl font-bold")
+            topic, audience, duration = show_training_fields()
+            status = ui.label("The result will be a draft for human review.").mark(
+                "training-status"
+            )
+
+            async def submit() -> None:
+                if storage.get("training_running"):
+                    return
+                if not all([topic.validate(), audience.validate(), duration.validate()]):
+                    status.set_text("Failed: complete the required fields with valid values.")
+                    return
+                storage["training_running"] = True
+                storage.pop("training_plan", None)
+                storage.pop("training_plan_knowledge_base_id", None)
+                controls: list[ui.input | ui.number | ui.button] = [
+                    topic,
+                    audience,
+                    duration,
+                    generate,
+                    cancel,
+                ]
+                for control in controls:
+                    control.disable()
+                status.set_text("Running")
+                try:
+                    plan = await run.io_bound(
+                        generate_training_plan,
+                        knowledge_base_id,
+                        topic.value,
+                        audience.value,
+                        int(duration.value),
+                    )
+                    if plan is None:
+                        raise RuntimeError("Training generation was interrupted")
+                    storage["training_plan"] = plan
+                    storage["training_plan_knowledge_base_id"] = knowledge_base_id
+                    status.set_text("Completed: draft training plan available for review.")
+                except Exception as error:
+                    logger.exception(
+                        "Training generation failed for knowledge base %s", knowledge_base_id
+                    )
+                    detail = (
+                        str(error)
+                        if isinstance(error, ValueError)
+                        else f"{type(error).__name__}. Check service configuration and server logs."
+                    )
+                    status.set_text(f"Failed: {detail}")
+                finally:
+                    storage["training_running"] = False
+                    for control in controls:
+                        control.enable()
+
+            with ui.row().classes("w-full justify-end"):
+                cancel = (
+                    ui.button("Close", on_click=dialog.close)
+                    .props("flat no-caps")
+                    .mark("training-close")
+                )
+                generate = (
+                    ui.button("Generate", on_click=submit).props("no-caps").mark("training-submit")
+                )
+    dialog.open()
+
+
+def show_generate_training_button(state: dict[str, str | None]) -> None:
+    storage = ui.context.client.storage
+
+    def open_dialog() -> None:
+        knowledge_base_id = state["selected_knowledge_base_id"]
+        if knowledge_base_id and not storage.get("training_running"):
+            show_training_dialog(knowledge_base_id)
+
+    ui.button("Generate Training", icon="play_arrow", on_click=open_dialog).props(
+        "no-caps"
+    ).bind_enabled_from(
+        state,
+        "selected_knowledge_base_id",
+        backward=lambda selected: bool(selected) and not storage.get("training_running"),
+    ).mark("generate-training")
+
+
 def show_training_action(
     state: dict[str, str | None], on_progress: Callable[[dict[str, str | None]], None]
 ) -> None:
@@ -216,12 +379,10 @@ def show_training_action(
                 with ui.element("div").classes("hero-controls"):
                     show_knowledge_base_selector(state)
                     show_upload_button(state, on_progress)
-                    ui.button("Generate Training", icon="play_arrow").props(
-                        "no-caps"
-                    ).disable().mark("generate-training")
+                    show_generate_training_button(state)
                 with ui.row().classes("items-center no-wrap gap-2"):
                     ui.icon("info_outline", color="primary", size="18px")
-                    ui.label("Training generation is not available yet.").classes(
+                    ui.label("Generated training is a draft for human review.").classes(
                         "text-sm text-slate-500"
                     )
             with ui.row().classes("hero-art no-wrap").props("aria-hidden=true"):

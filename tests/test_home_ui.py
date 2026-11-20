@@ -1,14 +1,16 @@
 """Dashboard capabilities stay accurate when backend services are unavailable."""
 
 import asyncio
+import threading
 from functools import partial
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from nicegui import ui
 from nicegui.testing.user import User
 from nicegui.testing.user_simulation import user_simulation
 
-from trainly import home_ui
+from trainly import home_ui, training_workflow
 from trainly.home_ui import (
     NAVIGATION,
     show_homepage,
@@ -18,7 +20,7 @@ from trainly.home_ui import (
 from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.learner_ui import training_modules_page
 from trainly.lesson import Lesson
-from trainly.training_design import SlideOutline
+from trainly.training_design import SlideOutline, SourceVersion, TrainingModule, TrainingPlan
 
 
 @pytest.fixture(autouse=True)
@@ -31,6 +33,242 @@ def catalog_path(tmp_path, monkeypatch):
         home_ui, "create_knowledge_base", partial(create_knowledge_base, catalog_path=path)
     )
     return path
+
+
+@pytest.fixture
+def generation_setup(catalog_path, monkeypatch):
+    kb = create_knowledge_base("Technical guides", catalog_path=catalog_path)
+    plan = TrainingPlan(
+        title="Technical preparation draft",
+        overview="Draft for review",
+        learning_objectives=["Read the supplied procedure."],
+        modules=[
+            TrainingModule(
+                title="Preparation",
+                estimated_duration_minutes=10,
+                slides=[
+                    SlideOutline(
+                        title="Procedure", key_teaching_points=["Read the supplied procedure."]
+                    )
+                ],
+            )
+        ],
+        evidence_gaps=["No maintenance guidance supplied."],
+    )
+    engine = MagicMock()
+    engine.close = AsyncMock()
+    create_engine = MagicMock(return_value=engine)
+    store = MagicMock()
+    model = MagicMock()
+    graph = MagicMock()
+    graph.invoke.return_value = {"training_plan": plan}
+    monkeypatch.setattr(home_ui, "create_engine", create_engine)
+    monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
+    monkeypatch.setattr(home_ui, "ChatOpenAI", MagicMock(return_value=model))
+    monkeypatch.setattr(home_ui, "build_training_workflow", MagicMock(return_value=graph))
+    monkeypatch.setenv("TRAINLY_VECTOR_SCHEMA", "technical_training_schema")
+    monkeypatch.setenv("TRAINLY_TRAINING_MODEL", "technical-model")
+    monkeypatch.setenv("TRAINLY_TRAINING_REASONING_EFFORT", "low")
+    return kb["knowledge_base_id"], plan, engine, store, model, graph, create_engine
+
+
+def complete_training_form(
+    user, topic="Technical preparation", audience="New technicians", duration=10
+):
+    user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
+    user.find(marker="generate-training").click()
+    user.find(marker="training-topic").type(topic)
+    user.find(marker="training-audience").type(audience)
+    next(iter(user.find(marker="training-duration").elements)).set_value(duration)
+
+
+def test_generate_training_runs_workflow_and_preserves_client_plan(generation_setup):
+    kb_id, plan, engine, store, model, graph, _ = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as first:
+            await first.open("/")
+            assert not next(iter(first.find(marker="generate-training").elements)).enabled
+            complete_training_form(first)
+            first.find(marker="training-submit").click()
+            await first.should_see("Completed: draft training plan available for review.")
+            assert first.client.storage["training_plan"] is plan
+            assert first.client.storage["training_plan_knowledge_base_id"] == kb_id
+            first.find(marker="training-close").click()
+            assert first.client.storage["training_plan"] is plan
+            second = User(first.http_client)
+            await second.open("/")
+            assert "training_plan" not in second.client.storage
+
+    asyncio.run(scenario())
+    graph.invoke.assert_called_once()
+    inputs = graph.invoke.call_args.args[0]
+    assert inputs == {
+        "knowledge_base_id": kb_id,
+        "topic": "Technical preparation",
+        "target_audience": "New technicians",
+        "duration_minutes": 10,
+    }
+    assert type(inputs["duration_minutes"]) is int
+    context = graph.invoke.call_args.kwargs["context"]
+    assert context.store is store and context.model is model
+    assert context.schema_name == "technical_training_schema"
+    home_ui.create_vector_store.assert_called_once_with(engine, "technical_training_schema")
+    home_ui.ChatOpenAI.assert_called_once_with(model="technical-model", reasoning_effort="low")
+    engine.close.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "topic,audience,duration",
+    [("", "Staff", 10), ("Topic", "  ", 10), ("Topic", "Staff", None), ("Topic", "Staff", 1.5)],
+)
+def test_training_form_rejects_invalid_values_before_services(
+    generation_setup, topic, audience, duration
+):
+    *_, create_engine = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user, topic, audience, duration)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed: complete the required fields with valid values.")
+            assert "training_plan" not in user.client.storage
+
+    asyncio.run(scenario())
+    create_engine.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        ValueError("Document needs valid edition metadata"),
+        RuntimeError("Private technical provider details"),
+    ],
+)
+def test_training_errors_do_not_store_a_plan(generation_setup, error):
+    _, _, engine, _, _, graph, _ = generation_setup
+    graph.invoke.side_effect = error
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed:")
+            if isinstance(error, ValueError):
+                await user.should_see("Document needs valid edition metadata")
+            else:
+                await user.should_see("RuntimeError. Check service configuration and server logs.")
+                await user.should_not_see("Private technical provider details")
+            assert "training_plan" not in user.client.storage
+            assert not user.client.storage["training_running"]
+
+    asyncio.run(scenario())
+    engine.close.assert_awaited_once()
+
+
+def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
+    _, plan, _, _, _, graph, _ = generation_setup
+    finish = threading.Event()
+
+    def generate(*args, **kwargs):
+        assert threading.current_thread() is not threading.main_thread()
+        if not finish.wait(timeout=5):
+            raise RuntimeError("Technical test timed out")
+        return {"training_plan": plan}
+
+    graph.invoke.side_effect = generate
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            try:
+                await user.should_see("Running")
+                assert not next(iter(user.find(marker="training-submit").elements)).enabled
+                assert "training_plan" not in user.client.storage
+                await asyncio.sleep(0)
+            finally:
+                finish.set()
+            await user.should_see("Completed: draft training plan available for review.")
+
+    asyncio.run(scenario())
+    graph.invoke.assert_called_once()
+
+
+def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, monkeypatch):
+    kb_id, plan, _, store, model, _, _ = generation_setup
+    source = SourceVersion(source_id="technical-guide", edition="1", pdf_sha256="a" * 64)
+    resolver = MagicMock(return_value=[source])
+    agent = MagicMock(return_value=plan)
+    monkeypatch.setattr(
+        home_ui, "build_training_workflow", training_workflow.build_training_workflow
+    )
+    monkeypatch.setattr(training_workflow, "resolve_knowledge_base_sources", resolver)
+    monkeypatch.setattr(training_workflow, "design_training", agent)
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Completed: draft training plan available for review.")
+            assert user.client.storage["training_plan"] is plan
+
+    asyncio.run(scenario())
+    resolver.assert_called_once_with(kb_id, schema_name="technical_training_schema")
+    request, actual_store, actual_model = agent.call_args.args
+    assert request.selected_sources == [source]
+    assert actual_store is store and actual_model is model
+
+
+def test_training_dialog_can_close_without_starting_generation(generation_setup):
+    *_, create_engine = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-close").click()
+            assert not next(iter(user.find(marker="training-dialog").elements)).value
+
+    asyncio.run(scenario())
+    create_engine.assert_not_called()
+
+
+@pytest.mark.parametrize("response", [{}, {"training_plan": {}}])
+def test_missing_workflow_plan_is_reported_as_failure(generation_setup, response):
+    _, _, engine, _, _, graph, _ = generation_setup
+    graph.invoke.return_value = response
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed: The workflow did not return a validated TrainingPlan")
+            assert "training_plan" not in user.client.storage
+
+    asyncio.run(scenario())
+    engine.close.assert_awaited_once()
+
+
+def test_missing_training_schema_is_shown_before_service_creation(generation_setup, monkeypatch):
+    *_, create_engine = generation_setup
+    monkeypatch.delenv("TRAINLY_VECTOR_SCHEMA")
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed: Set TRAINLY_VECTOR_SCHEMA before generating training")
+            assert "training_plan" not in user.client.storage
+
+    asyncio.run(scenario())
+    create_engine.assert_not_called()
 
 
 def test_create_dialog_saves_refreshes_and_selects_new_uuid(catalog_path):
@@ -57,7 +295,7 @@ def test_create_dialog_saves_refreshes_and_selects_new_uuid(catalog_path):
             assert "hint" not in selector.props
             assert not next(iter(first.find(ui.dialog).elements)).value
             assert next(iter(first.find(marker="upload-documents").elements)).enabled
-            assert not next(iter(first.find(marker="generate-training").elements)).enabled
+            assert next(iter(first.find(marker="generate-training").elements)).enabled
             second_selector = next(iter(second.find(marker="knowledge-base-selector").elements))
             assert second_selector.value is None
             assert not next(iter(second.find(ui.dialog).elements)).value
@@ -170,7 +408,7 @@ def test_home_has_three_unavailable_counts_and_disabled_actions():
             assert not search.enabled
             selector = next(iter(user.find(marker="knowledge-base-selector").elements))
             assert selector.props["hint"] == "No knowledge bases exist yet."
-            await user.should_see("Training generation is not available yet.")
+            await user.should_see("Generated training is a draft for human review.")
             await user.should_see("No ingestion started on this page.")
             await user.should_not_see("indexed and ready")
             await user.should_not_see("In Progress")
@@ -197,7 +435,7 @@ def test_home_loads_real_catalog_names_with_uuid_values(catalog_path):
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 1})
             assert selector.value == records[1]["knowledge_base_id"]
             assert next(iter(user.find(marker="upload-documents").elements)).enabled
-            assert not next(iter(user.find(marker="generate-training").elements)).enabled
+            assert next(iter(user.find(marker="generate-training").elements)).enabled
 
     asyncio.run(scenario())
     assert catalog_path.read_bytes() == original
