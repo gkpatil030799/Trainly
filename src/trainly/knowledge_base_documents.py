@@ -118,11 +118,12 @@ def _latest_source_version(document: dict[str, object]) -> SourceVersion:
     try:
         source = SourceVersion.model_validate(metadata)
     except ValidationError as error:
-        raise ValueError(
-            f"Document {document_id} needs valid source_id, edition and SHA-256 metadata"
-        ) from error
+        fields = ", ".join(str(issue["loc"][0]) for issue in error.errors())
+        raise ValueError(f"Document {document_id} has invalid metadata fields: {fields}") from error
     if source.source_id != document_id or source.model_dump() != metadata:
-        raise ValueError(f"Document {document_id} has inconsistent or noncanonical source metadata")
+        raise ValueError(
+            f"Document {document_id} has inconsistent or noncanonical source_id metadata"
+        )
     return source
 
 

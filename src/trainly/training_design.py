@@ -12,7 +12,8 @@ class SourceVersion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     source_id: Text
-    edition: Text
+    # An empty edition is explicitly unknown; exact-match metadata must not be normalized.
+    edition: Annotated[str, StringConstraints(strict=True, pattern=r"^(?:\S(?:.*\S)?)?$")]
     pdf_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 

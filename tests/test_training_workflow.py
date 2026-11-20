@@ -457,13 +457,6 @@ def test_graph_uses_real_kb_mapping_and_metadata_validation(
         store=dependencies.store, model=dependencies.model, schema_name="selected_schema"
     )
 
-    if not edition:
-        with pytest.raises(ValueError, match="edition"):
-            build_training_workflow().invoke(inputs, context=context)
-        agent.assert_not_called()
-        connector.assert_not_called()
-        return
-
     result = build_training_workflow().invoke(inputs, context=context)
     assert result["training_request"].selected_sources == [
         SourceVersion(source_id=source.source_id, edition=edition, pdf_sha256=record["sha256"])

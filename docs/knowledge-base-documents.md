@@ -81,8 +81,11 @@ partial writes may survive a failed pipeline run.
 An empty existing knowledge base returns `[]` without opening a database connection.
 Unknown knowledge bases, missing versions and invalid metadata raise clear errors.
 Missing schema configuration and database errors are reported rather than treated
-as an empty knowledge base. No metadata is filled in: uploads with an empty edition
-cannot resolve to a valid `SourceVersion` until real edition metadata is supplied.
+as an empty knowledge base. An explicitly empty edition (`""`) means unknown and
+is preserved exactly in source versions, SQL checks, retrieval filters and citations.
+It is never replaced with a display label. Missing/null or whitespace-only editions
+are invalid. Source IDs and SHA-256 validation remain unchanged; validation errors
+name the invalid field. Existing indexed uploads need no re-upload or reindexing.
 
 Tests use isolated catalogs, manifests and mappings with a mocked PostgreSQL
 boundary. No live database verification is claimed by these unit tests.
