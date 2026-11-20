@@ -96,6 +96,24 @@ def test_evidence_is_request_local_and_ignores_error_or_other_tools(training_req
     assert len(first) == 1
 
 
+@pytest.mark.parametrize("url", ["", " \t"])
+def test_uploaded_evidence_with_blank_url_can_be_reviewed(training_request, chunk, plan, url):
+    uploaded_source = training_request.selected_sources[0].model_copy(update={"edition": ""})
+    request = training_request.model_copy(update={"selected_sources": [uploaded_source]})
+    uploaded_chunk = {**chunk, "edition": "", "url": url}
+    slide = plan.modules[0].slides[0]
+    slide.citations = [
+        SourceCitation(**uploaded_source.model_dump(), chunk_id=chunk["chunk_id"], url=url)
+    ]
+
+    evidence = collect_evidence([message([uploaded_chunk])], request)
+    prepare_review(plan, evidence)
+
+    assert list(evidence.values()) == [uploaded_chunk]
+    assert slide.citations[0].url is None
+    assert slide.citations[0].source_pages == [2]
+
+
 def test_repeat_search_scores_can_change_but_source_content_cannot(training_request, chunk):
     assert (
         len(
