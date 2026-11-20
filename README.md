@@ -1,5 +1,23 @@
 # Trainly
 
+## NiceGUI homepage and learner interface
+
+```bash
+uv sync --locked
+uv run python -m trainly.learner_ui
+```
+
+Open `http://localhost:8503`. The homepage uses Trainly's blue/navy theme.
+Training Modules links to the Lesson JSON configured by `TRAINLY_LESSON_PATH`
+(default: `output/lesson.json`); the read-only learner is available at `/learn`.
+
+Knowledge-base selection, uploads, training generation, search, notifications,
+counts and run tracking are unavailable in this dashboard until their backing
+services exist. Existing Python pipelines and the Streamlit viewer are unchanged.
+No example counts, knowledge bases or job progress are simulated.
+
+See [NiceGUI setup and current limitations](docs/learner-ui.md).
+
 ## Local document chatbot
 
 The Streamlit app calls the existing `answer_question()` workflow and displays
