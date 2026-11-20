@@ -115,21 +115,29 @@ client's generation runs. Other clients and the UI event loop remain responsive.
 No model call is made merely by opening the dialog. Actual generation can incur
 OpenAI query-embedding and LLM charges.
 
-Completed means the workflow returned a validated **draft TrainingPlan**, not that
+Completed means the workflow returned a validated **draft TrainingPlan and adapted Lesson**, not that
 training is approved, complete in coverage, or published. Source restrictions,
 grounding verification and revision are still owned by the existing agent. Empty
 KBs, missing editions and resolver/validation errors are displayed without invented
 metadata or fallback sources. Other provider failures show their exception type;
 details are logged rather than exposed in the interface.
 
-The plan is available in `ui.context.client.storage["training_plan"]`, with its
-KB ID in `training_plan_knowledge_base_id`. A new valid generation clears the prior
-in-memory result so failure cannot expose it as a new successful plan. Storage is
-isolated per client and survives closing the dialog, but resets on reload/navigation.
-The existing agent's latest-run audit remains unchanged and contains the final plan
-when successful; no new persistent plan catalog is added. Training Modules still
-opens the configured Lesson JSON, not these new plans. Plan rendering/learning
-experience integration is a later step. Ingestion Current Run remains unchanged.
+After completion, click **Preview Training** to view the adapted lesson in a
+client-local dialog. The preview reuses the existing screen and citation renderer,
+with Previous/Next navigation, objectives, audience, DRAFT status and evidence gaps.
+It remains a draft for human review; previewing does not approve or publish it.
+Presentation formats are not rendered as new graphics; teaching content remains in
+explanation cards. Opening a preview does not invoke models or retrieval.
+
+The plan is available in `ui.context.client.storage["training_plan"]`, the lesson
+in `adapted_lesson`, and its KB ID in `training_plan_knowledge_base_id`. A new valid
+generation clears both results and removes the previous preview before work begins,
+so a failed run cannot expose stale success. Preview requests check the KB identity
+and running state. Missing/invalid adapted lesson output fails explicitly.
+Storage is isolated per client and survives closing dialogs, but resets on
+reload/navigation. No shared lesson file is written. The existing agent's latest-run
+audit remains unchanged; no persistent plan catalog is added. Training Modules and
+`/learn` still open the configured Lesson JSON. Ingestion Current Run is unchanged.
 
 ## Current Run
 
@@ -162,7 +170,7 @@ Training Modules shows the actual file selected by `TRAINLY_LESSON_PATH`, includ
 its DRAFT status, and distinguishes missing files from invalid files. This is a
 configured lesson preview, not a persistent training catalog. Existing Python
 ingestion and training workflows are reused; no custom backend endpoints were added.
-Approval, publishing and rendering generated plans are outside this interface.
+Approval, publishing and a persistent catalog of generated lessons remain outside this interface.
 
 The learner view at `/learn` retains:
 
