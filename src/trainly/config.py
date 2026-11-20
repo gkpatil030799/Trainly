@@ -1,8 +1,13 @@
 """Official source documents maintained by the project."""
 
 from dataclasses import dataclass
+from pathlib import Path
 
 MAX_PDF_SIZE = 25 * 1024 * 1024
+KNOWLEDGE_BASE_CATALOG_PATH = Path(".cache/trainly/knowledge_bases.json")
+KNOWLEDGE_BASE_DOCUMENTS_PATH = Path(".cache/trainly/knowledge_base_documents.json")
+DOCUMENT_MANIFEST_PATH = Path(".cache/trainly/documents/manifest.json")
+UPLOADED_SOURCES_DIRECTORY = Path(".cache/trainly/uploaded_sources")
 
 
 @dataclass(frozen=True)

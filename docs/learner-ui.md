@@ -1,8 +1,8 @@
 # NiceGUI dashboard and learner interface
 
 The dashboard links to a read-only interface for the existing `Lesson` schema.
-It has no AI, retrieval, database, narration, quiz or PowerPoint calls.
-The Streamlit viewer is unchanged.
+PDF uploads call the existing ingestion/indexing workflow; lesson viewing itself
+does not need a database or API key. The Streamlit viewer is unchanged.
 
 ## Launch
 
@@ -37,18 +37,95 @@ uv run python -m trainly.learner_ui
 
 The homepage uses Trainly's existing blue/navy theme and branding with a desktop
 sidebar, three linked summary cards, one training action area and one Current Run card.
-The current project has no knowledge-base catalog, upload endpoint, job tracking,
-approval service, account service, global search or notifications. Counts and run
-status therefore display **unavailable**, rather than sample numbers or simulated
-progress. Knowledge-base selection, upload, generation, search and notifications
-are disabled. Navigation opens dedicated pages explaining these limitations.
+The Knowledge Base selector calls `list_knowledge_bases()` from the local catalog.
+It displays names and binds UUID values to page-local `selected_knowledge_base_id`
+state. Selection remains during interactions on that page and is isolated between
+clients; reloading or leaving the homepage resets it. Empty catalogs show
+"No knowledge bases exist yet."; unreadable catalogs show a loading error and
+disable the selector. Catalog files are never read or parsed directly by the UI.
+
+The compact **Create Knowledge Base** button opens a name/optional-description
+dialog. Create uses the existing catalog function, reloads the dropdown, and
+selects the new UUID. Empty and duplicate names show validation messages; save
+errors keep the dialog open. Cancel closes it without saving or changing selection.
+If saving succeeds but refreshing fails, the dialog reports that distinction and
+asks for a page reload, rather than encouraging a duplicate creation attempt.
+
+The current project has no persistent jobs catalog, approval service, account
+service, global search or notifications. Summary counts remain **unavailable**.
+Current Run tracks the latest ingestion attempt on this page using real workflow
+callbacks. Generation, search and notifications remain disabled. Navigation opens
+dedicated pages explaining these limitations.
+
+## Upload a document
+
+Select a knowledge base, then choose **Upload Documents**. The native NiceGUI
+dialog accepts one PDF at a time, bounded by `MAX_PDF_SIZE`. Processing happens
+in a background thread, preserving the homepage layout and keeping the event loop
+responsive. The selected knowledge base is captured at the start of each upload.
+
+For uploads, configure the existing `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`,
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, `OPENAI_API_KEY` and `TRAINLY_VECTOR_SCHEMA`
+environment variables. The schema must already exist. The existing
+`setup_vector_store()` opens or initializes its LangChain vector table. Processing
+may download Docling models and make billable embedding API calls when caches
+are missing. No external services are called merely by viewing the page.
+
+The UI saves the upload in a temporary directory, calls `register_uploaded_document()`,
+and removes that temporary file after registration. The registered UUID-named copy
+remains. It calls `process_uploaded_document()` through the existing PostgreSQL and
+OpenAI setup, then `assign_document_to_knowledge_base()` only after processing
+succeeds. Registration validates the PDF's actual contents, not just its suffix.
+Client and server-side handler checks enforce the configured file-size limit.
+
+The dialog shows Processing, Success or Failed. Success requires both indexing
+and association. Failures show a retained source UUID when registration succeeded;
+provider details are logged rather than exposed in the UI. Existing caches/partial
+index writes may remain for later recovery. There is no automatic retry or rollback.
+Re-uploading is a new logical-source registration; the UI does not infer that it
+replaces an earlier document. Existing UUIDs can be reused through the Python API.
+
+The upload button is disabled without a selection, while its dialog is open, and
+while processing. The dialog can be closed without stopping its current work, so
+Current Run remains visible while processing. The uploader is disabled while its
+file processes. This remains a local MVP using
+the catalogs' sequential-writer storage conventions, not coordinated multi-worker
+ingestion. Uploaded PDFs have no recorded edition or original URL. These fields
+stay empty; the existing training schemas still require an edition before training
+can use them. **Generate Training remains disabled.**
+
+## Current Run
+
+The existing card shows the filename, knowledge-base name captured at upload start,
+current operation, and observed stage states:
+
+- **Uploaded:** `register_uploaded_document()` returned a persisted source.
+- **Processing:** the existing processing/association call is being executed in
+  the background. No parsing, chunking or embedding milestones are exposed.
+- **Indexed:** processing and knowledge-base association both returned successfully.
+- **Failed:** registration, processing or association failed. Only stages whose
+  completion was observed remain marked complete; Indexed stays pending on failure.
+
+Before registration completes, the card reports Registering PDF and leaves all
+stages pending. Uploaded is a short-lived milestone before Processing, with its
+completed marker retained. No artificial delay, percentage, or training stage is
+added. The callback runs on the UI event loop and refreshes only the Current Run
+card, preserving selections and the approved page layout.
+Files rejected by the picker show a dialog error without starting an ingestion run.
+
+Run state is isolated per NiceGUI page/client. It resets on reload and is not a
+global or persistent job history; a fresh page says "No ingestion started on this
+page." The Jobs destination remains unavailable. Closing the dialog does not
+cancel processing. Reload/disconnect recovery and cross-client monitoring are not
+implemented.
+
+## Existing learner
 
 Training Modules shows the actual file selected by `TRAINLY_LESSON_PATH`, including
 its DRAFT status, and distinguishes missing files from invalid files. This is a
 configured lesson preview, not a persistent training catalog. Existing Python
-ingestion and training workflows are unchanged; no new backend endpoints were added.
-Ingestion readiness, pipeline stage transitions and live job error/success states
-cannot be tested through this UI until those services exist.
+ingestion and training workflows are reused; no custom backend endpoints were added.
+Training-generation readiness, approval and publishing are outside this interface.
 
 The learner view at `/learn` retains:
 
@@ -71,12 +148,14 @@ Desktop layout is the target for this stage.
 ## Checks
 
 ```bash
-uv run pytest tests/test_home_ui.py tests/test_learner_ui.py -q
+uv run pytest tests/test_document_upload.py tests/test_home_ui.py tests/test_learner_ui.py -q
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy
 ```
 
-Tests use NiceGUI's native user simulation and technical fixtures, plus local
-read-only browser validation against the existing FDA lesson. No API key or database
-is needed for this interface.
+Upload tests use isolated catalogs and real registration, versioning and association
+functions with mocked processing/provider boundaries. They use NiceGUI's native
+user simulation, not a live OpenAI/PostgreSQL end-to-end run. Earlier read-only
+browser validation used the existing FDA lesson. Automated tests need no API key
+or database.

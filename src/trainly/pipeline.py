@@ -1,4 +1,4 @@
-"""Run configured documents through the existing ingestion and indexing modules."""
+"""Process configured URL sources and registered PDFs through the same pipeline."""
 
 import argparse
 import asyncio
@@ -13,7 +13,7 @@ from langchain_postgres import PGEngine, PGVectorStore
 from openai import OpenAI
 
 from trainly.chunking import chunk_document, create_chunker
-from trainly.config import FDA_DOCUMENTS
+from trainly.config import FDA_DOCUMENTS, UPLOADED_SOURCES_DIRECTORY, SourceDocument
 from trainly.database import connect_database
 from trainly.embeddings import MODEL, embed_chunks
 from trainly.ingestion import ingest_document
@@ -25,6 +25,7 @@ from trainly.retrieval import (
     import_embeddings,
     initialize_vector_table,
 )
+from trainly.uploaded_sources import get_uploaded_document
 from trainly.versioning import record_version
 
 logger = logging.getLogger(__name__)
@@ -84,6 +85,53 @@ def process_document(
     source, content = ingest_document(source_id)
     record = record_version(source, content, directory=document_directory)
     del content
+    return process_registered_document(
+        record,
+        store,
+        client,
+        parsed_directory=parsed_directory,
+        embedding_directory=embedding_directory,
+    )
+
+
+def process_uploaded_document(
+    source_id: str,
+    store: PGVectorStore,
+    client: OpenAI,
+    *,
+    uploaded_directory: Path = UPLOADED_SOURCES_DIRECTORY,
+    document_directory: Path = Path(".cache/trainly/documents"),
+    parsed_directory: Path = Path(".cache/trainly/parsed"),
+    embedding_directory: Path = Path(".cache/trainly/embeddings"),
+) -> dict[str, object]:
+    """Process a registered upload without downloading or replacing its source identity."""
+    registration = get_uploaded_document(source_id, directory=uploaded_directory)
+    try:
+        content = Path(registration["local_path"]).read_bytes()
+    except FileNotFoundError as error:
+        raise FileNotFoundError(f"Registered PDF is missing for source {source_id}") from error
+    # The upload registry does not supply an edition or original source URL.
+    source = SourceDocument(source_id, registration["original_filename"], edition="", url="")
+    record = record_version(source, content, directory=document_directory)
+    del content
+    return process_registered_document(
+        record,
+        store,
+        client,
+        parsed_directory=parsed_directory,
+        embedding_directory=embedding_directory,
+    )
+
+
+def process_registered_document(
+    record: dict[str, str],
+    store: PGVectorStore,
+    client: OpenAI,
+    *,
+    parsed_directory: Path = Path(".cache/trainly/parsed"),
+    embedding_directory: Path = Path(".cache/trainly/embeddings"),
+) -> dict[str, object]:
+    """Reuse parsing caches and stream chunk embeddings into the selected vector store."""
 
     # Finish parsing before embedding so the converter is no longer retained.
     batch_paths = list(parse_pdf(record, directory=parsed_directory, batch_size=25))
@@ -92,7 +140,7 @@ def process_document(
     totals = index_document_chunks(embeddings, store)
 
     return {
-        "source_id": source_id,
+        "source_id": record["source_id"],
         "pdf_sha256": record["sha256"],
         "parsed_batches": len(batch_paths),
         **totals,

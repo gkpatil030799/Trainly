@@ -1,8 +1,13 @@
 """Dashboard presentation for existing capabilities; unavailable services stay explicit."""
 
+from collections.abc import Callable
+from json import JSONDecodeError
+
 from nicegui import ui
 
+from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.lesson import Lesson
+from trainly.upload_ui import show_upload_button
 
 NAVIGATION = {
     "home": ("Home", "home", "/"),
@@ -35,7 +40,7 @@ body {background:#F6F8FC;color:#14213D;font-family:Arial,sans-serif;}
 .hero-title {font-size:29px;font-weight:700;line-height:1.25;}
 .hero-copy {flex:1;min-width:0;gap:18px;}
 .hero-controls {display:grid;grid-template-columns:minmax(200px,1.25fr) 1fr 1.1fr;
-  gap:12px;width:100%;}
+  gap:12px;width:100%;align-items:start;}
 .hero-controls .q-btn {border-radius:11px;text-transform:none;min-height:52px;}
 .hero-art {width:190px;min-height:180px;justify-content:center;align-items:center;gap:12px;}
 .hero-art .q-icon {background:white;border:1px solid #DEE9FC;border-radius:18px;padding:18px;
@@ -124,7 +129,82 @@ def show_summary_cards() -> None:
                             ui.label("Count unavailable").classes("text-xs text-slate-500")
 
 
-def show_training_action() -> None:
+def refresh_knowledge_base_selector(selector: ui.select) -> bool:
+    try:
+        options = {record["knowledge_base_id"]: record["name"] for record in list_knowledge_bases()}
+    except (OSError, ValueError, KeyError, TypeError):
+        selector.disable()
+        selector.error = "Knowledge bases could not be loaded."
+        return False
+    selector.error = None
+    selector.props(remove="hint persistent-hint")
+    selector.set_options(options)
+    selector.set_enabled(bool(options))
+    if not options:
+        selector.props('hint="No knowledge bases exist yet." persistent-hint')
+    return True
+
+
+def create_knowledge_base_dialog(selector: ui.select) -> ui.dialog:
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-md gap-4 p-6"):
+        ui.label("Create Knowledge Base").classes("text-xl font-bold")
+        name = ui.input("Knowledge Base Name (required)").classes("w-full").mark("kb-name")
+        description = ui.textarea("Description (optional)").classes("w-full").mark("kb-description")
+        message = ui.label("").classes("text-red-700 text-sm").mark("kb-create-error")
+
+        def submit() -> None:
+            try:
+                record = create_knowledge_base(name.value, description.value or None)
+            except (OSError, JSONDecodeError, KeyError, TypeError):
+                message.set_text("Knowledge base could not be saved. Please check the catalog.")
+                return
+            except ValueError as error:
+                message.set_text(str(error))
+                return
+            if not refresh_knowledge_base_selector(selector):
+                message.set_text(
+                    "Knowledge base was saved, but the list could not reload. Reload the page."
+                )
+                create_button.disable()
+                return
+            selector.set_value(record["knowledge_base_id"])
+            name.set_value("")
+            description.set_value("")
+            message.set_text("")
+            dialog.close()
+
+        with ui.row().classes("w-full justify-end"):
+            ui.button("Cancel", on_click=dialog.close).props("flat no-caps").mark("kb-cancel")
+            create_button = ui.button("Create", on_click=submit).props("no-caps").mark("kb-create")
+    return dialog
+
+
+def show_knowledge_base_selector(state: dict[str, str | None]) -> None:
+    with ui.column().classes("w-full gap-1"):
+        selector = (
+            ui.select({}, label="Select a knowledge base")
+            .props("outlined dense")
+            .classes("w-full")
+            .bind_value(state, "selected_knowledge_base_id")
+            .mark("knowledge-base-selector")
+        )
+        refresh_knowledge_base_selector(selector)
+        selector.on_value_change(
+            lambda event: state.update(
+                selected_knowledge_base_name=selector.options[event.value]
+                if event.value is not None
+                else None
+            )
+        )
+        dialog = create_knowledge_base_dialog(selector)
+        ui.button("Create Knowledge Base", icon="add", on_click=dialog.open).props(
+            "flat dense no-caps size=sm"
+        ).style("min-height:28px").mark("kb-open-create")
+
+
+def show_training_action(
+    state: dict[str, str | None], on_progress: Callable[[dict[str, str | None]], None]
+) -> None:
     with ui.card().classes("dashboard-card hero-card"):
         with ui.row().classes("w-full no-wrap items-center gap-6"):
             with ui.column().classes("hero-copy"):
@@ -134,18 +214,14 @@ def show_training_action() -> None:
                     "with agentic AI."
                 ).classes("dashboard-subtitle")
                 with ui.element("div").classes("hero-controls"):
-                    ui.select([], label="Select a knowledge base").props(
-                        "outlined dense"
-                    ).disable().mark("knowledge-base-selector")
-                    ui.button("Upload Documents", icon="upload_file").props(
-                        "outline no-caps"
-                    ).disable().mark("upload-documents")
+                    show_knowledge_base_selector(state)
+                    show_upload_button(state, on_progress)
                     ui.button("Generate Training", icon="play_arrow").props(
                         "no-caps"
                     ).disable().mark("generate-training")
                 with ui.row().classes("items-center no-wrap gap-2"):
                     ui.icon("info_outline", color="primary", size="18px")
-                    ui.label("Knowledge-base services are not available yet.").classes(
+                    ui.label("Training generation is not available yet.").classes(
                         "text-sm text-slate-500"
                     )
             with ui.row().classes("hero-art no-wrap").props("aria-hidden=true"):
@@ -153,26 +229,82 @@ def show_training_action() -> None:
                 ui.icon("play_circle_outline", size="48px", color="primary")
 
 
-def show_current_run() -> None:
+def show_ingestion_stages(run: dict[str, str | None]) -> None:
+    status = run["status"]
+    registered = bool(run.get("source_id"))
+    stages = [
+        ("Uploaded", registered, False, status == "Failed" and not registered),
+        (
+            "Processing",
+            status == "Indexed",
+            status == "Processing",
+            status == "Failed" and registered,
+        ),
+        ("Indexed", status == "Indexed", False, False),
+    ]
+    with ui.row().classes("w-full items-center justify-between gap-3"):
+        for index, (label, completed, active, failed) in enumerate(stages):
+            if index:
+                ui.icon("chevron_right", color="grey-5")
+            with ui.column().classes("items-center gap-1"):
+                if failed:
+                    icon, color, detail = "error_outline", "red-7", "Failed"
+                elif completed:
+                    icon, color, detail = "check_circle", "primary", "Completed"
+                elif active:
+                    icon, color, detail = "radio_button_checked", "primary", "Active"
+                else:
+                    icon, color, detail = "radio_button_unchecked", "grey-5", "Pending"
+                ui.icon(icon, color=color, size="28px")
+                ui.label(label).classes("font-semibold")
+                ui.label(detail).classes("text-xs text-slate-500").mark(
+                    f"ingestion-stage-{label.lower()}"
+                )
+
+
+def show_current_run(run: dict[str, str | None]) -> None:
     with ui.card().classes("dashboard-card run-card"):
         with ui.row().classes("w-full justify-between items-center"):
             ui.label("Current Run").classes("text-2xl font-bold")
             ui.link("View Details →", "/jobs").classes("text-primary font-semibold")
         ui.separator()
-        with ui.row().classes("empty-run no-wrap items-center gap-4"):
-            ui.icon("work_outline", color="blue-4", size="32px")
+        if not run:
+            ui.label("No ingestion started on this page.").classes("text-slate-500")
+            return
+        with ui.row().classes("w-full items-center justify-between gap-3"):
             with ui.column().classes("gap-1"):
-                ui.label("Run status unavailable").classes("text-base font-semibold")
-                ui.label("No reliable run tracking is connected to this dashboard yet.").classes(
+                ui.label(run["filename"] or "PDF document").classes("text-lg font-semibold")
+                ui.label(f"Knowledge Base: {run['knowledge_base_name'] or 'Not selected'}").classes(
                     "text-sm text-slate-500"
                 )
+            ui.badge(
+                run["status"] or "Registering PDF",
+                color="red-7" if run["status"] == "Failed" else "primary",
+            ).mark("current-run-status")
+        ui.label(run["operation"] or "").classes("text-sm").mark("current-run-operation")
+        show_ingestion_stages(run)
+        error = run.get("error")
+        if error:
+            ui.label(error).classes("text-sm text-red-700").mark("current-run-error")
 
 
 def show_homepage() -> None:
+    state: dict[str, str | None] = {"selected_knowledge_base_id": None}
+    current_run: dict[str, str | None] = {}
+
+    @ui.refreshable
+    def render_current_run() -> None:
+        show_current_run(current_run)
+
+    def update_current_run(progress: dict[str, str | None]) -> None:
+        current_run.clear()
+        current_run.update(progress)
+        render_current_run.refresh()
+
     with dashboard_frame("home", "Home", "Your knowledge, transformed into engaging training."):
         show_summary_cards()
-        show_training_action()
-        show_current_run()
+        show_training_action(state, update_current_run)
+        render_current_run()
 
 
 def show_service_page(section: str) -> None:
