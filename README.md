@@ -11,10 +11,15 @@ Open `http://localhost:8503`. The homepage uses Trainly's blue/navy theme.
 Training Modules links to the Lesson JSON configured by `TRAINLY_LESSON_PATH`
 (default: `output/lesson.json`); the read-only learner is available at `/learn`.
 
-Knowledge-base selection, uploads, training generation, search, notifications,
-counts and run tracking are unavailable in this dashboard until their backing
-services exist. Existing Python pipelines and the Streamlit viewer are unchanged.
-No example counts, knowledge bases or job progress are simulated.
+Create/select a knowledge base and upload one PDF from the homepage. Registration
+assigns a persistent source UUID; the existing processing pipeline indexes the PDF
+before associating it with the selected knowledge base. Current Run shows observed
+Uploaded, Processing, Indexed or Failed states, isolated to the current page.
+
+Uploads require PostgreSQL/OpenAI configuration and `TRAINLY_VECTOR_SCHEMA` pointing
+to an existing schema. Training generation, search, notifications and summary counts
+remain unavailable. Uploaded edition metadata is not invented; training integration
+still requires an edition. No sample knowledge bases or job progress are simulated.
 
 See [NiceGUI setup and current limitations](docs/learner-ui.md).
 

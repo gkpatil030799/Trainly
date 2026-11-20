@@ -12,6 +12,7 @@ from openai.types import CreateEmbeddingResponse
 from trainly import pipeline
 from trainly.config import SourceDocument
 from trainly.embeddings import DIMENSIONS, MODEL
+from trainly.uploaded_sources import register_uploaded_document
 
 
 @pytest.fixture
@@ -124,6 +125,115 @@ def test_one_document_streams_batches_preserves_metadata_and_reruns_without_api_
     client.embeddings.create.assert_not_called()
     assert rows == before
     assert len(json.loads((directories["document_directory"] / "manifest.json").read_text())) == 1
+
+
+def test_uploaded_document_reuses_pipeline_and_keeps_uuid_and_caches(stages, tmp_path):
+    _, download, parsed, client, store, rows, directories, _ = stages
+    upload = tmp_path / "guide.pdf"
+    upload.write_bytes(Path("tests/fixtures/blank.pdf").read_bytes())
+    uploaded_directory = tmp_path / "uploaded"
+    registration = register_uploaded_document(upload, directory=uploaded_directory)
+    source_id = registration["source_id"]
+    upload.unlink()
+    registry_before = (uploaded_directory / "registry.json").read_bytes()
+    arguments = {"uploaded_directory": uploaded_directory, **directories}
+
+    result = pipeline.process_uploaded_document(source_id, store, client, **arguments)
+
+    assert result["source_id"] == source_id
+    assert result["chunks_upserted"] == len(rows) == 101
+    assert result["parsed_batches"] == 2
+    download.assert_not_called()
+    record = parsed.call_args.args[0]
+    assert record["source_id"] == source_id
+    assert record["title"] == registration["original_filename"]
+    assert record["edition"] == record["url"] == ""
+    assert record["sha256"] == result["pdf_sha256"]
+    assert parsed.call_args.kwargs["batch_size"] == 25
+    for _, metadata, vector in rows.values():
+        assert metadata["source_id"] == source_id
+        assert metadata["pdf_sha256"] == result["pdf_sha256"]
+        assert metadata["title"] == "guide.pdf"
+        assert metadata["edition"] == metadata["url"] == ""
+        assert metadata["chunk_id"].startswith(source_id + ":")
+        assert metadata["source_pages"] == [1]
+        assert len(vector) == DIMENSIONS
+
+    manifest = directories["document_directory"] / "manifest.json"
+    manifest_before = manifest.read_bytes()
+    indexed_before = copy.deepcopy(rows)
+    client.reset_mock()
+    repeated = pipeline.process_uploaded_document(source_id, store, client, **arguments)
+    assert repeated["api_calls"] == repeated["embedded_texts"] == 0
+    assert repeated["pdf_sha256"] == result["pdf_sha256"]
+    assert repeated["cache_hits"] == 101
+    client.embeddings.create.assert_not_called()
+    assert rows == indexed_before
+    assert manifest.read_bytes() == manifest_before
+    assert len(json.loads(manifest.read_text())) == 1
+    assert (uploaded_directory / "registry.json").read_bytes() == registry_before
+
+
+def test_unknown_uploaded_source_fails_before_processing(stages, tmp_path):
+    _, download, parsed, client, store, _, directories, _ = stages
+    with pytest.raises(ValueError, match="Unknown uploaded source ID"):
+        pipeline.process_uploaded_document(
+            "missing", store, client, uploaded_directory=tmp_path / "uploaded", **directories
+        )
+    download.assert_not_called()
+    parsed.assert_not_called()
+    client.embeddings.create.assert_not_called()
+    store.add_embeddings.assert_not_called()
+    assert not directories["document_directory"].exists()
+
+
+def test_missing_registered_pdf_fails_before_versioning_or_processing(stages, tmp_path):
+    _, download, parsed, client, store, _, directories, _ = stages
+    uploaded_directory = tmp_path / "uploaded"
+    registration = register_uploaded_document(
+        Path("tests/fixtures/blank.pdf"), directory=uploaded_directory
+    )
+    Path(registration["local_path"]).unlink()
+    with pytest.raises(FileNotFoundError, match="Registered PDF is missing"):
+        pipeline.process_uploaded_document(
+            registration["source_id"],
+            store,
+            client,
+            uploaded_directory=uploaded_directory,
+            **directories,
+        )
+    download.assert_not_called()
+    parsed.assert_not_called()
+    assert not directories["document_directory"].exists()
+
+
+@pytest.mark.parametrize(
+    "stage", ["parse_pdf", "chunk_document", "embed_document_chunks", "index_document_chunks"]
+)
+def test_uploaded_processing_failure_is_propagated_and_version_is_retained(
+    stage, stages, tmp_path, monkeypatch
+):
+    _, download, _, client, store, _, directories, _ = stages
+    uploaded_directory = tmp_path / "uploaded"
+    registration = register_uploaded_document(
+        Path("tests/fixtures/blank.pdf"), directory=uploaded_directory
+    )
+    monkeypatch.setattr(
+        pipeline, stage, MagicMock(side_effect=RuntimeError("Processing interrupted"))
+    )
+    with pytest.raises(RuntimeError, match="Processing interrupted"):
+        pipeline.process_uploaded_document(
+            registration["source_id"],
+            store,
+            client,
+            uploaded_directory=uploaded_directory,
+            **directories,
+        )
+    download.assert_not_called()
+    records = json.loads((directories["document_directory"] / "manifest.json").read_text())
+    assert len(records) == 1
+    assert records[0]["source_id"] == registration["source_id"]
+    assert Path(registration["local_path"]).is_file()
 
 
 def test_failed_embedding_request_keeps_completed_vectors_for_retry(stages):
