@@ -54,7 +54,7 @@ asks for a page reload, rather than encouraging a duplicate creation attempt.
 The current project has no persistent jobs catalog, approval service, account
 service, global search or notifications. Summary counts remain **unavailable**.
 Current Run tracks the latest ingestion attempt on this page using real workflow
-callbacks. Generation, search and notifications remain disabled. Navigation opens
+callbacks. Search and notifications remain disabled. Navigation opens
 dedicated pages explaining these limitations.
 
 ## Upload a document
@@ -92,7 +92,44 @@ file processes. This remains a local MVP using
 the catalogs' sequential-writer storage conventions, not coordinated multi-worker
 ingestion. Uploaded PDFs have no recorded edition or original URL. These fields
 stay empty; the existing training schemas still require an edition before training
-can use them. **Generate Training remains disabled.**
+can use them. Generate Training enables for any selected KB; metadata/readiness
+errors are reported when its existing workflow resolves that KB's sources.
+
+## Generate a draft training plan
+
+Select a knowledge base and click **Generate Training**. The dialog requires a
+topic, target audience and a positive whole-number duration in minutes. Native
+NiceGUI validation checks the fields before starting services. The worker passes
+the four KB input values to the existing LangGraph workflow using its injected
+vector store/model and matching schema. Model and database clients are initialized
+outside the graph node using the existing connection helpers.
+
+Use the same PostgreSQL/OpenAI variables as uploads, plus these optional settings:
+
+- `TRAINLY_TRAINING_MODEL`: default `gpt-5.2`.
+- `TRAINLY_TRAINING_REASONING_EFFORT`: default `medium`; must suit the selected model.
+
+The dialog displays actual Running, Completed or Failed status. Generation runs
+through NiceGUI's `run.io_bound()`; fields, submit and Close are disabled while that
+client's generation runs. Other clients and the UI event loop remain responsive.
+No model call is made merely by opening the dialog. Actual generation can incur
+OpenAI query-embedding and LLM charges.
+
+Completed means the workflow returned a validated **draft TrainingPlan**, not that
+training is approved, complete in coverage, or published. Source restrictions,
+grounding verification and revision are still owned by the existing agent. Empty
+KBs, missing editions and resolver/validation errors are displayed without invented
+metadata or fallback sources. Other provider failures show their exception type;
+details are logged rather than exposed in the interface.
+
+The plan is available in `ui.context.client.storage["training_plan"]`, with its
+KB ID in `training_plan_knowledge_base_id`. A new valid generation clears the prior
+in-memory result so failure cannot expose it as a new successful plan. Storage is
+isolated per client and survives closing the dialog, but resets on reload/navigation.
+The existing agent's latest-run audit remains unchanged and contains the final plan
+when successful; no new persistent plan catalog is added. Training Modules still
+opens the configured Lesson JSON, not these new plans. Plan rendering/learning
+experience integration is a later step. Ingestion Current Run remains unchanged.
 
 ## Current Run
 
@@ -125,7 +162,7 @@ Training Modules shows the actual file selected by `TRAINLY_LESSON_PATH`, includ
 its DRAFT status, and distinguishes missing files from invalid files. This is a
 configured lesson preview, not a persistent training catalog. Existing Python
 ingestion and training workflows are reused; no custom backend endpoints were added.
-Training-generation readiness, approval and publishing are outside this interface.
+Approval, publishing and rendering generated plans are outside this interface.
 
 The learner view at `/learn` retains:
 
@@ -159,3 +196,7 @@ functions with mocked processing/provider boundaries. They use NiceGUI's native
 user simulation, not a live OpenAI/PostgreSQL end-to-end run. Earlier read-only
 browser validation used the existing FDA lesson. Automated tests need no API key
 or database.
+Generation tests cover validation, dependency setup, workflow invocation, result
+storage, client isolation, failures and event-loop responsiveness. One test executes
+the real compiled graph with mocked source resolution/agent execution; provider and
+database boundaries are mocked, not live end-to-end verification.

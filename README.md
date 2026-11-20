@@ -16,10 +16,16 @@ assigns a persistent source UUID; the existing processing pipeline indexes the P
 before associating it with the selected knowledge base. Current Run shows observed
 Uploaded, Processing, Indexed or Failed states, isolated to the current page.
 
-Uploads require PostgreSQL/OpenAI configuration and `TRAINLY_VECTOR_SCHEMA` pointing
-to an existing schema. Training generation, search, notifications and summary counts
-remain unavailable. Uploaded edition metadata is not invented; training integration
-still requires an edition. No sample knowledge bases or job progress are simulated.
+Uploads and training generation require PostgreSQL/OpenAI configuration and
+`TRAINLY_VECTOR_SCHEMA` pointing to an existing schema. Generate Training accepts
+a topic, audience and duration, then runs the existing Training Design Agent through
+a single-node LangGraph workflow using the selected knowledge base's recorded,
+index-present source versions. It displays Running, Completed or Failed and keeps
+the draft plan in current-client storage for later UI integration.
+
+Uploaded edition metadata is not invented: a missing edition still prevents training
+generation. Search, notifications, summary counts and generated-plan rendering remain
+unavailable. No sample knowledge bases, plans or job progress are simulated.
 
 See [NiceGUI setup and current limitations](docs/learner-ui.md).
 

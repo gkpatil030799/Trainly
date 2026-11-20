@@ -99,7 +99,7 @@ def test_ui_registers_processes_and_associates_in_worker_thread(upload_setup):
                 next(iter(user.find(marker="ingestion-stage-indexed").elements)).text == "Completed"
             )
             await user.should_see("Knowledge Base: Technical guides")
-            assert not next(iter(user.find(marker="generate-training").elements)).enabled
+            assert next(iter(user.find(marker="generate-training").elements)).enabled
 
     asyncio.run(scenario())
     documents = list_documents_for_knowledge_base(kb_id, **paths)

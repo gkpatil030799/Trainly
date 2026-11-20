@@ -19,6 +19,7 @@ dependencies = [
     "streamlit>=1.50,<2",
     "pydantic>=2,<3",
     "langchain>=1,<2",
+    "langgraph>=1,<2",
     "nicegui>=3,<4",
 ]
 
