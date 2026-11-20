@@ -5,21 +5,27 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from langchain_core.documents import Document
 from langchain_core.messages import ToolMessage
 from langchain_openai import ChatOpenAI
 from langchain_postgres import PGVectorStore
 from langgraph.graph import END, START
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
+from openai import OpenAIError
 from pydantic import ValidationError
 
 from trainly import knowledge_base_documents, training_agent, training_workflow
+from trainly.adaptation import AdaptedContent, MeaningReview
 from trainly.config import SourceDocument
 from trainly.knowledge_base_documents import (
     assign_document_to_knowledge_base,
     list_documents_for_knowledge_base,
 )
 from trainly.knowledge_bases import create_knowledge_base
+from trainly.lesson import training_plan_to_lesson
+from trainly.presentation import PresentationPlan, ScreenPresentation, plan_presentation
+from trainly.retrieval import chunk_vector_id
 from trainly.training_design import (
     SlideOutline,
     SourceCitation,
@@ -31,7 +37,10 @@ from trainly.training_design import (
 from trainly.training_validation import GroundingReview, PointReview
 from trainly.training_workflow import (
     TrainingContext,
+    adapt_learning_screen,
     build_training_workflow,
+    content_adaptation_node,
+    learning_experience_node,
     training_design_node,
 )
 from trainly.versioning import record_version
@@ -77,14 +86,40 @@ def dependencies():
     return TrainingContext(store=MagicMock(spec=PGVectorStore), model=MagicMock(spec=ChatOpenAI))
 
 
-def test_graph_compiles_with_only_the_training_node_and_required_edges():
+@pytest.fixture(autouse=True)
+def presentation_planner(monkeypatch):
+    planner = MagicMock(
+        return_value=PresentationPlan(
+            screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+        )
+    )
+    monkeypatch.setattr(training_workflow, "plan_presentation", planner)
+    return planner
+
+
+@pytest.fixture(autouse=True)
+def screen_adapter(monkeypatch):
+    adapter = MagicMock(side_effect=lambda screen, audience, context: screen.model_copy(deep=True))
+    monkeypatch.setattr(training_workflow, "adapt_learning_screen", adapter)
+    return adapter
+
+
+def test_graph_compiles_with_training_and_learning_experience_nodes():
     workflow = build_training_workflow()
     assert isinstance(workflow, CompiledStateGraph)
     graph = workflow.get_graph()
-    assert set(graph.nodes) == {START, "training_design", END}
+    assert set(graph.nodes) == {
+        START,
+        "training_design",
+        "learning_experience",
+        "content_adaptation",
+        END,
+    }
     assert {(edge.source, edge.target) for edge in graph.edges} == {
         (START, "training_design"),
-        ("training_design", END),
+        ("training_design", "learning_experience"),
+        ("learning_experience", "content_adaptation"),
+        ("content_adaptation", END),
     }
     assert workflow.checkpointer is None
 
@@ -117,7 +152,13 @@ def test_graph_executes_existing_entry_point_and_preserves_models(
 
     result = build_training_workflow().invoke({"training_request": request}, context=dependencies)
 
-    assert set(result) == {"training_request", "training_plan"}
+    assert set(result) == {
+        "training_request",
+        "training_plan",
+        "lesson",
+        "presentation_plan",
+        "adapted_lesson",
+    }
     assert result["training_request"] is request
     assert result["training_plan"] is plan
     assert result["training_plan"].model_dump() == plan.model_dump()
@@ -430,3 +471,251 @@ def test_graph_uses_real_kb_mapping_and_metadata_validation(
     assert agent.call_args.args[0] == result["training_request"]
     assert connection.execute.call_args.args[1][:3] == (source.source_id, edition, record["sha256"])
     assert '"selected_schema"' in connection.execute.call_args.args[0].as_string()
+
+
+@pytest.mark.parametrize(
+    "presentation_type", ["explanation", "timeline", "step_by_step_process", "comparison"]
+)
+def test_learning_experience_uses_real_conversion_and_structured_planner(
+    request_and_plan, dependencies, monkeypatch, presentation_type
+):
+    request, plan = request_and_plan
+    plan.modules[0].estimated_duration_minutes = None
+    citation_data = plan.modules[0].slides[0].citations[0].model_dump()
+    citation_data.update(
+        url="https://example.com/technical.pdf",
+        section_headings=["Preparation"],
+        source_item_refs=["#/texts/1"],
+    )
+    citation = SourceCitation.model_validate(citation_data)
+    plan.modules[0].slides[0].citations = [citation]
+    second = plan.modules[0].slides[0].model_copy(deep=True)
+    second.title = "Second screen"
+    second.key_teaching_points = ["Retain this separate technical fixture point."]
+    plan.modules[0].slides.append(second)
+    before = plan.model_dump()
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=index, presentation_type=presentation_type)
+            for index in (1, 2)
+        ]
+    )
+    dependencies.model.with_structured_output.return_value.invoke.return_value = expected
+    monkeypatch.setattr(training_workflow, "plan_presentation", plan_presentation)
+    agent = MagicMock(return_value=plan)
+    monkeypatch.setattr(training_workflow, "design_training", agent)
+
+    result = build_training_workflow().invoke({"training_request": request}, context=dependencies)
+
+    lesson = result["lesson"]
+    assert lesson == training_plan_to_lesson(plan, request.target_audience)
+    assert lesson.status == "incomplete"
+    assert lesson.estimated_duration_minutes is None
+    assert lesson.evidence_gaps == plan.evidence_gaps
+    assert lesson.learning_objectives == plan.learning_objectives
+    assert lesson.screens == plan.modules[0].slides
+    assert lesson.screens[0].citations[0].model_dump() == citation.model_dump()
+    assert result["presentation_plan"] is expected
+    assert plan.model_dump() == before
+    agent.assert_called_once_with(request, dependencies.store, dependencies.model)
+    dependencies.model.with_structured_output.assert_called_once_with(
+        PresentationPlan, method="json_schema", strict=True
+    )
+    dependencies.model.with_structured_output.return_value.invoke.assert_called_once()
+
+
+@pytest.mark.parametrize("missing_key", ["training_request", "training_plan"])
+def test_learning_experience_missing_inputs_fail_before_planning(
+    request_and_plan, dependencies, presentation_planner, missing_key
+):
+    request, plan = request_and_plan
+    state = {"training_request": request, "training_plan": plan}
+    del state[missing_key]
+    with pytest.raises(ValueError, match="requires a training_request and training_plan"):
+        learning_experience_node(state, Runtime(context=dependencies))
+    presentation_planner.assert_not_called()
+
+
+def test_learning_experience_requires_injected_dependencies(request_and_plan, presentation_planner):
+    request, plan = request_and_plan
+    with pytest.raises(ValueError, match="Provide TrainingContext"):
+        learning_experience_node({"training_request": request, "training_plan": plan}, Runtime())
+    presentation_planner.assert_not_called()
+
+
+def test_presentation_failure_propagates_without_rerunning_training(
+    request_and_plan, dependencies, monkeypatch, presentation_planner
+):
+    request, plan = request_and_plan
+    agent = MagicMock(return_value=plan)
+    monkeypatch.setattr(training_workflow, "design_training", agent)
+    failure = RuntimeError("Presentation provider unavailable")
+    presentation_planner.side_effect = failure
+
+    with pytest.raises(RuntimeError, match="Presentation provider unavailable") as error:
+        build_training_workflow().invoke({"training_request": request}, context=dependencies)
+
+    assert error.value is failure
+    agent.assert_called_once()
+    presentation_planner.assert_called_once_with(
+        training_plan_to_lesson(plan, request.target_audience), dependencies.model
+    )
+
+
+def test_invalid_presentation_order_propagates_from_existing_planner(
+    request_and_plan, dependencies, monkeypatch
+):
+    request, plan = request_and_plan
+    monkeypatch.setattr(training_workflow, "design_training", MagicMock(return_value=plan))
+    monkeypatch.setattr(training_workflow, "plan_presentation", plan_presentation)
+    dependencies.model.with_structured_output.return_value.invoke.return_value = PresentationPlan(
+        screens=[ScreenPresentation(screen_number=2, presentation_type="explanation")]
+    )
+    with pytest.raises(ValueError, match="reference every lesson screen once, in order"):
+        build_training_workflow().invoke({"training_request": request}, context=dependencies)
+
+
+@pytest.mark.parametrize("outcome", ["accepted", "meaning_rejected", "grounding_rejected"])
+def test_graph_adapts_only_verified_wording_and_preserves_originals(
+    request_and_plan, dependencies, monkeypatch, presentation_planner, outcome
+):
+    request, plan = request_and_plan
+    original = training_plan_to_lesson(plan, request.target_audience)
+    screen = original.screens[0]
+    citation = screen.citations[0]
+    dependencies.store.get_by_ids.return_value = [
+        Document(page_content=screen.key_teaching_points[0], metadata=citation.model_dump())
+    ]
+    proposal = AdaptedContent(key_teaching_points=["Review the procedure supplied to you."])
+    meaning = MeaningReview(
+        meaning_preserved=outcome != "meaning_rejected",
+        omitted_facts=[],
+        altered_facts=[],
+        added_claims=[],
+        reason="Technical mock review.",
+    )
+    grounding = GroundingReview(
+        points=[
+            PointReview(
+                point_id="0",
+                source_conditions=[],
+                missing_conditions=[],
+                evidence_sufficient=True,
+                supported=outcome != "grounding_rejected",
+                reason="Technical mock grounding.",
+            )
+        ]
+    )
+    dependencies.model.with_structured_output.return_value.invoke.side_effect = [
+        proposal,
+        meaning,
+        grounding,
+    ]
+    monkeypatch.setattr(training_workflow, "adapt_learning_screen", adapt_learning_screen)
+    monkeypatch.setattr(training_workflow, "design_training", MagicMock(return_value=plan))
+    before = plan.model_dump()
+
+    result = build_training_workflow().invoke({"training_request": request}, context=dependencies)
+
+    assert result["training_plan"].model_dump() == before
+    assert result["lesson"] == original
+    adapted = result["adapted_lesson"]
+    assert adapted is not result["lesson"]
+    assert adapted.model_dump(exclude={"screens"}) == original.model_dump(exclude={"screens"})
+    expected_points = (
+        proposal.key_teaching_points if outcome == "accepted" else screen.key_teaching_points
+    )
+    assert adapted.screens[0].key_teaching_points == expected_points
+    assert adapted.screens[0].citations == screen.citations
+    assert adapted.screens[0].title == screen.title
+    assert result["presentation_plan"] is presentation_planner.return_value
+    dependencies.store.get_by_ids.assert_called_once_with([chunk_vector_id(citation.model_dump())])
+    dependencies.store.similarity_search_with_relevance_scores.assert_not_called()
+    assert dependencies.model.with_structured_output.return_value.invoke.call_count == (
+        2 if outcome == "meaning_rejected" else 3
+    )
+
+
+@pytest.mark.parametrize("problem", ["missing", "wrong_version", "blank", "no_citations"])
+def test_adaptation_missing_exact_evidence_keeps_original_without_model_calls(
+    request_and_plan, dependencies, problem
+):
+    _, plan = request_and_plan
+    screen = plan.modules[0].slides[0].model_copy(deep=True)
+    metadata = screen.citations[0].model_dump()
+    if problem == "wrong_version":
+        metadata["pdf_sha256"] = "b" * 64
+    if problem == "no_citations":
+        screen.citations = []
+    dependencies.store.get_by_ids.return_value = (
+        []
+        if problem == "missing"
+        else [
+            Document(
+                page_content=" " if problem == "blank" else "Technical evidence.", metadata=metadata
+            )
+        ]
+    )
+    before = screen.model_dump()
+
+    result = adapt_learning_screen(screen, "New technicians", dependencies)
+
+    assert result.model_dump() == before
+    assert result is not screen
+    dependencies.model.with_structured_output.assert_not_called()
+    if problem == "no_citations":
+        dependencies.store.get_by_ids.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "failure", [OpenAIError("Provider unavailable"), ValueError("Bad proposal")]
+)
+def test_proposal_failure_keeps_original(request_and_plan, dependencies, failure):
+    _, plan = request_and_plan
+    screen = plan.modules[0].slides[0]
+    dependencies.store.get_by_ids.return_value = [
+        Document(page_content="Technical evidence.", metadata=screen.citations[0].model_dump())
+    ]
+    dependencies.model.with_structured_output.return_value.invoke.side_effect = failure
+    assert adapt_learning_screen(screen, "New technicians", dependencies) == screen
+
+
+def test_database_failure_propagates_instead_of_reporting_adaptation_success(
+    request_and_plan, dependencies
+):
+    _, plan = request_and_plan
+    failure = RuntimeError("Database unavailable")
+    dependencies.store.get_by_ids.side_effect = failure
+    with pytest.raises(RuntimeError, match="Database unavailable") as error:
+        adapt_learning_screen(plan.modules[0].slides[0], "New technicians", dependencies)
+    assert error.value is failure
+    dependencies.model.with_structured_output.assert_not_called()
+
+
+def test_adaptation_node_preserves_screen_order_and_isolates_results(
+    request_and_plan, dependencies, screen_adapter
+):
+    request, plan = request_and_plan
+    lesson = training_plan_to_lesson(plan, request.target_audience)
+    second = lesson.screens[0].model_copy(deep=True)
+    second.title = "Second screen"
+    lesson.screens.append(second)
+    before = lesson.model_dump()
+
+    result = content_adaptation_node({"lesson": lesson}, Runtime(context=dependencies))
+
+    assert set(result) == {"adapted_lesson"}
+    assert result["adapted_lesson"] == lesson
+    assert [call.args for call in screen_adapter.call_args_list] == [
+        (screen, lesson.target_audience, dependencies) for screen in lesson.screens
+    ]
+    result["adapted_lesson"].screens[0].key_teaching_points.append("Local edit.")
+    assert lesson.model_dump() == before
+
+
+def test_adaptation_node_requires_lesson_and_dependencies(dependencies, screen_adapter):
+    with pytest.raises(ValueError, match="requires a lesson"):
+        content_adaptation_node({}, Runtime(context=dependencies))
+    with pytest.raises(ValueError, match="Provide TrainingContext"):
+        content_adaptation_node({}, Runtime())
+    screen_adapter.assert_not_called()

@@ -147,6 +147,49 @@ def show_learning_area(lesson: Lesson, index: int, select_screen: Callable[[int]
                     following.disable()
 
 
+def show_lesson_preview(lesson: Lesson) -> ui.dialog:
+    """Render a client-specific draft in place without replacing the configured lesson."""
+    lesson = lesson.model_copy(deep=True)
+    index = 0
+
+    def select_screen(position: int) -> None:
+        nonlocal index
+        if not 0 <= position < len(lesson.screens):
+            raise ValueError("Screen position is outside this lesson")
+        index = position
+        render_screen.refresh()
+
+    with ui.dialog().props("maximized").mark("training-preview") as dialog:
+        ui.add_head_html(f"<style>{STYLES}</style>")
+        with ui.card().classes("w-full min-h-full bg-slate-50 gap-4 p-6"):
+            with ui.row().classes("w-full items-center justify-between"):
+                ui.label(lesson.title).classes("text-2xl font-bold")
+                ui.badge("DRAFT", color="amber-2", text_color="brown-9")
+                ui.button("Close Preview", on_click=dialog.close).props("flat no-caps").mark(
+                    "close-preview"
+                )
+            ui.label("Preview only · human review required · not approved or published.")
+            ui.label(f"Audience: {lesson.target_audience}")
+            with ui.expansion("Learning Objectives", value=True).classes("w-full"):
+                for objective in lesson.learning_objectives:
+                    ui.label(objective)
+            if lesson.status == "incomplete" or lesson.evidence_gaps:
+                ui.label("Incomplete lesson · human review required").classes("text-amber-900")
+            with ui.expansion("Evidence Gaps", value=bool(lesson.evidence_gaps)).classes("w-full"):
+                for gap in lesson.evidence_gaps:
+                    ui.label(gap)
+                if not lesson.evidence_gaps:
+                    ui.label("No evidence gaps recorded.")
+
+            @ui.refreshable
+            def render_screen() -> None:
+                show_learning_area(lesson, index, select_screen)
+
+            render_screen()
+    dialog.open()
+    return dialog
+
+
 @ui.page("/learn")
 def learner_page() -> None:
     try:

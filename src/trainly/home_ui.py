@@ -213,7 +213,7 @@ def show_knowledge_base_selector(state: dict[str, str | None]) -> None:
 
 def generate_training_plan(
     knowledge_base_id: str, topic: str, target_audience: str, duration_minutes: int
-) -> TrainingPlan:
+) -> tuple[TrainingPlan, Lesson]:
     schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
     if not schema_name:
         raise ValueError("Set TRAINLY_VECTOR_SCHEMA before generating training")
@@ -236,9 +236,31 @@ def generate_training_plan(
         plan = result.get("training_plan")
         if not isinstance(plan, TrainingPlan):
             raise ValueError("The workflow did not return a validated TrainingPlan")
-        return plan
+        lesson = result.get("adapted_lesson")
+        if not isinstance(lesson, Lesson):
+            raise ValueError("The workflow did not return a validated adapted Lesson")
+        return plan, lesson
     finally:
         asyncio.run(engine.close())
+
+
+def preview_training(knowledge_base_id: str) -> None:
+    storage = ui.context.client.storage
+    lesson = storage.get("adapted_lesson")
+    if (
+        storage.get("training_running")
+        or storage.get("training_plan_knowledge_base_id") != knowledge_base_id
+        or not isinstance(lesson, Lesson)
+    ):
+        ui.notify("No completed lesson is available for this knowledge base.", type="warning")
+        return
+    # The renderer imports this homepage module to register its existing routes.
+    from trainly.learner_ui import show_lesson_preview
+
+    previous = storage.pop("training_preview", None)
+    if isinstance(previous, ui.dialog):
+        previous.delete()
+    storage["training_preview"] = show_lesson_preview(lesson)
 
 
 def show_training_fields() -> tuple[ui.input, ui.input, ui.number]:
@@ -298,6 +320,11 @@ def show_training_dialog(knowledge_base_id: str) -> None:
                 storage["training_running"] = True
                 storage.pop("training_plan", None)
                 storage.pop("training_plan_knowledge_base_id", None)
+                storage.pop("adapted_lesson", None)
+                previous = storage.pop("training_preview", None)
+                if isinstance(previous, ui.dialog):
+                    previous.delete()
+                preview.set_visibility(False)
                 controls: list[ui.input | ui.number | ui.button] = [
                     topic,
                     audience,
@@ -309,18 +336,21 @@ def show_training_dialog(knowledge_base_id: str) -> None:
                     control.disable()
                 status.set_text("Running")
                 try:
-                    plan = await run.io_bound(
+                    result = await run.io_bound(
                         generate_training_plan,
                         knowledge_base_id,
                         topic.value,
                         audience.value,
                         int(duration.value),
                     )
-                    if plan is None:
+                    if result is None:
                         raise RuntimeError("Training generation was interrupted")
+                    plan, lesson = result
                     storage["training_plan"] = plan
+                    storage["adapted_lesson"] = lesson
                     storage["training_plan_knowledge_base_id"] = knowledge_base_id
                     status.set_text("Completed: draft training plan available for review.")
+                    preview.set_visibility(True)
                 except Exception as error:
                     logger.exception(
                         "Training generation failed for knowledge base %s", knowledge_base_id
@@ -337,6 +367,20 @@ def show_training_dialog(knowledge_base_id: str) -> None:
                         control.enable()
 
             with ui.row().classes("w-full justify-end"):
+                preview = (
+                    ui.button(
+                        "Preview Training",
+                        icon="visibility",
+                        on_click=lambda: preview_training(knowledge_base_id),
+                    )
+                    .props("outline no-caps")
+                    .mark("preview-training")
+                )
+                preview.set_visibility(
+                    isinstance(storage.get("adapted_lesson"), Lesson)
+                    and storage.get("training_plan_knowledge_base_id") == knowledge_base_id
+                    and not storage.get("training_running")
+                )
                 cancel = (
                     ui.button("Close", on_click=dialog.close)
                     .props("flat no-caps")

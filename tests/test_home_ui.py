@@ -19,8 +19,15 @@ from trainly.home_ui import (
 )
 from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.learner_ui import training_modules_page
-from trainly.lesson import Lesson
-from trainly.training_design import SlideOutline, SourceVersion, TrainingModule, TrainingPlan
+from trainly.lesson import Lesson, training_plan_to_lesson
+from trainly.presentation import PresentationPlan, ScreenPresentation
+from trainly.training_design import (
+    SlideOutline,
+    SourceCitation,
+    SourceVersion,
+    TrainingModule,
+    TrainingPlan,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -61,7 +68,10 @@ def generation_setup(catalog_path, monkeypatch):
     store = MagicMock()
     model = MagicMock()
     graph = MagicMock()
-    graph.invoke.return_value = {"training_plan": plan}
+    graph.invoke.return_value = {
+        "training_plan": plan,
+        "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
+    }
     monkeypatch.setattr(home_ui, "create_engine", create_engine)
     monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
     monkeypatch.setattr(home_ui, "ChatOpenAI", MagicMock(return_value=model))
@@ -176,7 +186,10 @@ def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
         assert threading.current_thread() is not threading.main_thread()
         if not finish.wait(timeout=5):
             raise RuntimeError("Technical test timed out")
-        return {"training_plan": plan}
+        return {
+            "training_plan": plan,
+            "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
+        }
 
     graph.invoke.side_effect = generate
 
@@ -200,6 +213,9 @@ def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
 
 def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, monkeypatch):
     kb_id, plan, _, store, model, _, _ = generation_setup
+    model.with_structured_output.return_value.invoke.return_value = PresentationPlan(
+        screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+    )
     source = SourceVersion(source_id="technical-guide", edition="1", pdf_sha256="a" * 64)
     resolver = MagicMock(return_value=[source])
     agent = MagicMock(return_value=plan)
@@ -222,6 +238,10 @@ def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, mon
     request, actual_store, actual_model = agent.call_args.args
     assert request.selected_sources == [source]
     assert actual_store is store and actual_model is model
+    model.with_structured_output.assert_called_once_with(
+        PresentationPlan, method="json_schema", strict=True
+    )
+    model.with_structured_output.return_value.invoke.assert_called_once()
 
 
 def test_training_dialog_can_close_without_starting_generation(generation_setup):
@@ -562,5 +582,137 @@ def test_training_modules_distinguishes_missing_and_invalid_files(content, tmp_p
                 else "The configured lesson could not be loaded."
             )
             await user.should_not_see("Open lesson")
+
+    asyncio.run(scenario())
+
+
+def test_generated_adapted_lesson_preview_navigation_and_client_isolation(generation_setup):
+    kb_id, plan, _, _, _, graph, _ = generation_setup
+    lesson = graph.invoke.return_value["adapted_lesson"]
+    citation = SourceCitation(
+        source_id="technical-guide",
+        edition="1",
+        pdf_sha256="a" * 64,
+        chunk_id="technical:1",
+        title="Technical guide",
+        source_pages=[2, 3],
+        source_item_refs=["#/texts/1"],
+        url="https://example.com/technical.pdf",
+    )
+    lesson.screens[0].key_teaching_points = ["Learner-friendly technical fixture wording."]
+    lesson.screens[0].citations = [citation]
+    second_screen = lesson.screens[0].model_copy(deep=True)
+    second_screen.title = "Second screen"
+    second_screen.key_teaching_points = ["Second technical fixture point."]
+    lesson.screens.append(second_screen)
+    before = lesson.model_dump()
+    plan_before = plan.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as first:
+            await first.open("/")
+            complete_training_form(first)
+            await first.should_not_see("Preview Training")
+            first.find(marker="training-submit").click()
+            await first.should_see("Completed: draft training plan available for review.")
+            assert first.client.storage["adapted_lesson"] is lesson
+            first.find(marker="preview-training").click()
+            await first.should_see(
+                "Preview only · human review required · not approved or published."
+            )
+            await first.should_see("DRAFT")
+            await first.should_see("Incomplete lesson · human review required")
+            await first.should_see(lesson.learning_objectives[0])
+            await first.should_see(lesson.evidence_gaps[0])
+            await first.should_see("Screen 1 of 2")
+            await first.should_see(lesson.screens[0].key_teaching_points[0])
+            await first.should_see("Source: Technical guide · PDF pages 2, 3")
+            first.find("Source: Technical guide · PDF pages 2, 3").click()
+            await first.should_see('"chunk_id": "technical:1"')
+            await first.should_see('"source_item_refs"')
+            assert not next(iter(first.find(marker="previous").elements)).enabled
+            first.find(marker="next").click()
+            await first.should_see("Screen 2 of 2")
+            await first.should_see(lesson.screens[1].key_teaching_points[0])
+            assert not next(iter(first.find(marker="next").elements)).enabled
+            first.find(marker="previous").click()
+            await first.should_see("Screen 1 of 2")
+            second = User(first.http_client)
+            await second.open("/")
+            assert "adapted_lesson" not in second.client.storage
+            assert "training_preview" not in second.client.storage
+            complete_training_form(second)
+            await second.should_not_see("Preview Training")
+            await second.should_not_see(lesson.screens[0].key_teaching_points[0])
+            first.find(marker="close-preview").click()
+            first.find(marker="preview-training").click()
+            await first.should_see("Screen 1 of 2")
+            assert first.client.storage["training_plan_knowledge_base_id"] == kb_id
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+    assert plan.model_dump() == plan_before
+    graph.invoke.assert_called_once()
+
+
+@pytest.mark.parametrize("adapted_lesson", [None, {}, {"title": "Unvalidated"}])
+def test_missing_or_invalid_adapted_lesson_is_not_previewable(generation_setup, adapted_lesson):
+    _, plan, engine, _, _, graph, _ = generation_setup
+    graph.invoke.return_value = {"training_plan": plan, "adapted_lesson": adapted_lesson}
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed: The workflow did not return a validated adapted Lesson")
+            await user.should_not_see("Preview Training")
+            assert "adapted_lesson" not in user.client.storage
+            assert "training_plan" not in user.client.storage
+
+    asyncio.run(scenario())
+    engine.close.assert_awaited_once()
+
+
+def test_new_run_discards_previous_preview_even_when_generation_fails(generation_setup):
+    kb_id, _, _, _, _, graph, _ = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Completed: draft training plan available for review.")
+            user.find(marker="preview-training").click()
+            user.find(marker="close-preview").click()
+            graph.invoke.side_effect = ValueError("Technical generation failed")
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed: Technical generation failed")
+            await user.should_not_see("Preview Training")
+            assert "adapted_lesson" not in user.client.storage
+            assert "training_preview" not in user.client.storage
+            assert "training_plan" not in user.client.storage
+            with user.client:
+                home_ui.preview_training(kb_id)
+            await user.should_see("No completed lesson is available for this knowledge base.")
+
+    asyncio.run(scenario())
+
+
+def test_preview_rejects_another_knowledge_base_and_running_results(generation_setup):
+    kb_id, _, _, _, _, _, _ = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Completed: draft training plan available for review.")
+            with user.client:
+                home_ui.preview_training("other-kb")
+                user.client.storage["training_running"] = True
+                home_ui.preview_training(kb_id)
+            assert "training_preview" not in user.client.storage
+            await user.should_see("No completed lesson is available for this knowledge base.")
 
     asyncio.run(scenario())

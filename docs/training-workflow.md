@@ -1,16 +1,17 @@
-# Knowledge-base Training Design workflow
+# Knowledge-base training and learning-experience workflow
 
-`training_workflow.py` adds exactly one executable node:
+`training_workflow.py` connects the existing design, planning and adaptation functions:
 
 ```text
-START → training_design → END
+START → training_design → learning_experience → content_adaptation → END
 ```
 
 `TrainlyState` is a `TypedDict` supporting either knowledge-base inputs
 (`knowledge_base_id`, `topic`, `target_audience`, `duration_minutes`) or the existing
-`training_request: TrainingRequest` input. `training_request` and `training_plan`
-hold the existing Pydantic models after execution. Keys are optional at the type
-level because the workflow supports two input forms; the existing Pydantic model
+`training_request: TrainingRequest` input. `training_request`, `training_plan`,
+`lesson`, `presentation_plan`, and `adapted_lesson` hold the existing Pydantic models
+after execution.
+Keys are optional at the type level because the workflow supports two input forms; the existing Pydantic model
 validates the required training fields at runtime.
 
 The documented runtime-context mechanism injects an existing vector store and
@@ -37,6 +38,8 @@ result = workflow.invoke(
 )
 request = result["training_request"]
 plan = result["training_plan"]
+lesson = result["lesson"]
+presentation = result["presentation_plan"]
 ```
 
 `resolve_training_request()` reuses `resolve_knowledge_base_sources()` and builds
@@ -62,10 +65,40 @@ finalization and auditing remain owned by that existing function. Its errors
 propagate without a wrapper retry or substitute plan. Its existing default audit
 file behavior is unchanged: the latest run replaces the previous default audit.
 
+`learning_experience_node()` converts the plan with `training_plan_to_lesson()`,
+using the resolved request's target audience, then calls `plan_presentation()`
+with the same injected model. Conversion preserves ordered teaching content,
+citations, evidence gaps, incomplete status and unknown duration. Presentation
+planning makes one structured model call and returns screen references and format
+choices; it does not rewrite content. Missing inputs, conversion failures and
+planner errors propagate without placeholder results or rerunning training.
+
+`adapt_learning_screen()` retrieves only the exact cited chunks with
+`retrieve_cited_chunks()`, proposes wording with `propose_screen_adaptation()`,
+and delegates both checks to the unchanged `verify_adapted_screen()`. Missing,
+blank or mismatched cited evidence, invalid proposals and OpenAI errors retain
+original wording. These fallbacks are logged; unexpected database/runtime errors
+propagate instead of being reported as successful adaptation.
+
+`content_adaptation_node()` processes screens sequentially on a deep lesson copy
+and returns only `adapted_lesson`. The original `lesson` and `training_plan` remain
+unchanged, as do citations, screen order, presentation formats, objectives, evidence
+gaps, status and duration. It uses the same injected store and model, creates no
+clients, and performs no similarity search. A successfully adapted screen normally
+uses three structured calls: proposal, meaning verification and source grounding.
+Rejected meaning skips grounding. This node adds no persistent adaptation cache;
+invoking a new workflow run can repeat these calls. All results remain drafts for
+human review; automated verification is fallible.
+
 `build_training_workflow()` only wires and compiles the graph. There is no
-checkpointing, persistent graph state, background worker, additional node/agent,
-UI integration or learning-experience generation. Required edition and PDF-hash
-metadata must already exist; this workflow does not fill missing upload metadata.
+checkpointing, persistent graph state, rendering or additional agent.
+Required edition and PDF-hash metadata must already exist; this workflow does not
+fill missing upload metadata. The NiceGUI caller reads `training_plan` and `adapted_lesson` and retains them in
+client-local storage. Its Preview Training action renders the adapted draft with
+the existing lesson renderer; it writes no shared lesson file. Workflow presentation
+formats remain in graph state and are not rendered as new visual layouts.
+A planner failure fails the overall workflow and is shown through existing UI error
+handling, even if Training Design already completed its audit.
 
 The tests execute the real LangGraph runtime with technical fixtures. They cover
 both input paths, KB source isolation, empty KBs, metadata failures, validation and
