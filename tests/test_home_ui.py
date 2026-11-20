@@ -71,6 +71,9 @@ def generation_setup(catalog_path, monkeypatch):
     graph.invoke.return_value = {
         "training_plan": plan,
         "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
+        "presentation_plan": PresentationPlan(
+            screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+        ),
     }
     monkeypatch.setattr(home_ui, "create_engine", create_engine)
     monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
@@ -103,6 +106,10 @@ def test_generate_training_runs_workflow_and_preserves_client_plan(generation_se
             first.find(marker="training-submit").click()
             await first.should_see("Completed: draft training plan available for review.")
             assert first.client.storage["training_plan"] is plan
+            assert (
+                first.client.storage["presentation_plan"]
+                is graph.invoke.return_value["presentation_plan"]
+            )
             assert first.client.storage["training_plan_knowledge_base_id"] == kb_id
             first.find(marker="training-close").click()
             assert first.client.storage["training_plan"] is plan
@@ -599,12 +606,26 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
         source_item_refs=["#/texts/1"],
         url="https://example.com/technical.pdf",
     )
-    lesson.screens[0].key_teaching_points = ["Learner-friendly technical fixture wording."]
+    lesson.screens[0].key_teaching_points = [
+        "Learner-friendly technical fixture wording.",
+        "Then inspect the technical fixture label.",
+    ]
     lesson.screens[0].citations = [citation]
     second_screen = lesson.screens[0].model_copy(deep=True)
     second_screen.title = "Second screen"
-    second_screen.key_teaching_points = ["Second technical fixture point."]
+    second_screen.key_teaching_points = [
+        "Second technical fixture point.",
+        "A separate complete fixture point.",
+    ]
     lesson.screens.append(second_screen)
+    graph.invoke.return_value["presentation_plan"] = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="timeline", point_indices=[1, 2]),
+            ScreenPresentation(
+                screen_number=2, presentation_type="comparison", comparison_groups=[[1], [2]]
+            ),
+        ]
+    )
     before = lesson.model_dump()
     plan_before = plan.model_dump()
 
@@ -625,6 +646,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             await first.should_see(lesson.learning_objectives[0])
             await first.should_see(lesson.evidence_gaps[0])
             await first.should_see("Screen 1 of 2")
+            await first.should_see("Presentation: timeline")
             await first.should_see(lesson.screens[0].key_teaching_points[0])
             await first.should_see("Source: Technical guide · PDF pages 2, 3")
             first.find("Source: Technical guide · PDF pages 2, 3").click()
@@ -633,6 +655,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             assert not next(iter(first.find(marker="previous").elements)).enabled
             first.find(marker="next").click()
             await first.should_see("Screen 2 of 2")
+            await first.should_see("Presentation: comparison")
             await first.should_see(lesson.screens[1].key_teaching_points[0])
             assert not next(iter(first.find(marker="next").elements)).enabled
             first.find(marker="previous").click()
@@ -640,6 +663,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             second = User(first.http_client)
             await second.open("/")
             assert "adapted_lesson" not in second.client.storage
+            assert "presentation_plan" not in second.client.storage
             assert "training_preview" not in second.client.storage
             complete_training_form(second)
             await second.should_not_see("Preview Training")
@@ -691,6 +715,7 @@ def test_new_run_discards_previous_preview_even_when_generation_fails(generation
             await user.should_not_see("Preview Training")
             assert "adapted_lesson" not in user.client.storage
             assert "training_preview" not in user.client.storage
+            assert "presentation_plan" not in user.client.storage
             assert "training_plan" not in user.client.storage
             with user.client:
                 home_ui.preview_training(kb_id)
@@ -716,3 +741,75 @@ def test_preview_rejects_another_knowledge_base_and_running_results(generation_s
             await user.should_see("No completed lesson is available for this knowledge base.")
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("presentation", [None, {}])
+def test_generation_missing_or_invalid_presentation_keeps_text_preview(
+    generation_setup, presentation
+):
+    *_, graph, _ = generation_setup
+    graph.invoke.return_value["presentation_plan"] = presentation
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Completed: draft training plan available for review.")
+            user.find(marker="preview-training").click()
+            await user.should_see(
+                "Presentation plan unavailable or invalid. Showing text-only content."
+            )
+            await user.should_see("Read the supplied procedure.")
+            assert user.client.storage["presentation_plan"] is None
+
+    asyncio.run(scenario())
+    graph.invoke.assert_called_once()
+
+
+def test_subsequent_generation_replaces_presentation_in_client_storage(generation_setup):
+    *_, graph, _ = generation_setup
+    graph.invoke.return_value["adapted_lesson"].screens[0].key_teaching_points.append(
+        "Second complete fixture point."
+    )
+    finish = threading.Event()
+
+    def subsequent_run(*args, **kwargs):
+        if not finish.wait(timeout=5):
+            raise RuntimeError("Technical test timed out")
+        return graph.invoke.return_value
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Completed: draft training plan available for review.")
+            user.find(marker="preview-training").click()
+            await user.should_see("Presentation: explanation")
+            user.find(marker="close-preview").click()
+            replacement = PresentationPlan(
+                screens=[
+                    ScreenPresentation(
+                        screen_number=1,
+                        presentation_type="comparison",
+                        comparison_groups=[[1], [2]],
+                    )
+                ]
+            )
+            graph.invoke.return_value["presentation_plan"] = replacement
+            graph.invoke.side_effect = subsequent_run
+            user.find(marker="training-submit").click()
+            try:
+                await user.should_see("Running")
+                assert "presentation_plan" not in user.client.storage
+            finally:
+                finish.set()
+            await user.should_see("Completed: draft training plan available for review.")
+            assert user.client.storage["presentation_plan"] is replacement
+            user.find(marker="preview-training").click()
+            await user.should_see("Presentation: comparison")
+            await user.should_not_see("Presentation: explanation")
+
+    asyncio.run(scenario())
+    assert graph.invoke.call_count == 2

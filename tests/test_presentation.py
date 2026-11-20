@@ -14,6 +14,7 @@ from trainly.presentation import (
     PresentationPlan,
     ScreenPresentation,
     plan_presentation,
+    resolve_screen_presentation,
 )
 from trainly.training_design import SlideOutline, SourceCitation
 
@@ -56,9 +57,7 @@ def test_one_structured_call_references_screens_without_changing_lesson(lesson, 
     expected = PresentationPlan(
         screens=[
             ScreenPresentation(screen_number=index, presentation_type=presentation_type)
-            for index, presentation_type in enumerate(
-                ["explanation", "timeline", "step_by_step_process", "comparison"], start=1
-            )
+            for index, presentation_type in enumerate(["explanation"] * 4, start=1)
         ]
     )
     model.with_structured_output.return_value.invoke.return_value = expected
@@ -78,7 +77,13 @@ def test_one_structured_call_references_screens_without_changing_lesson(lesson, 
     assert PresentationPlan.model_validate_json(result.model_dump_json()) == result
     for reference, screen in zip(result.screens, lesson.screens, strict=True):
         assert lesson.screens[reference.screen_number - 1] is screen
-        assert set(reference.model_dump()) == {"screen_number", "presentation_type"}
+        assert set(reference.model_dump()) == {
+            "screen_number",
+            "presentation_type",
+            "point_indices",
+            "comparison_groups",
+            "shared_point_indices",
+        }
 
 
 @pytest.mark.parametrize("references", [[1, 2, 3], [1, 2, 3, 4, 5], [1, 2, 2, 4], [2, 1, 3, 4]])
@@ -131,3 +136,103 @@ def test_provider_failure_propagates_without_custom_retry(lesson, model):
     with pytest.raises(RuntimeError, match="Provider failure"):
         plan_presentation(lesson, model)
     model.with_structured_output.return_value.invoke.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "kind,indices,groups,shared,count,valid",
+    [
+        ("timeline", [1, 2], [], [], 2, True),
+        ("step_by_step_process", [1, 2], [], [], 2, True),
+        ("comparison", [], [[1], [2]], [], 2, True),
+        ("comparison", [], [[1], [3]], [2], 3, True),
+        ("timeline", [], [], [], 2, False),
+        ("timeline", [2, 1], [], [], 2, False),
+        ("timeline", [1, 1], [], [], 2, False),
+        ("timeline", [1, 3], [], [], 2, False),
+        ("timeline", [1], [], [], 1, False),
+        ("step_by_step_process", [1], [], [], 2, False),
+        ("step_by_step_process", [2, 1], [], [], 2, False),
+        ("comparison", [], [[1], [2]], [2], 3, False),
+        ("comparison", [], [[1]], [2], 2, False),
+        ("comparison", [], [[1], []], [2], 2, False),
+        ("comparison", [], [[1], [3]], [], 3, False),
+        ("comparison", [], [[1], [2]], [4, 3], 4, False),
+        ("comparison", [], [[2, 1], [3]], [], 3, False),
+        ("comparison", [1, 2], [[1], [2]], [], 2, False),
+    ],
+)
+def test_complete_structures_or_explanation_fallback(kind, indices, groups, shared, count, valid):
+    reference = ScreenPresentation(
+        screen_number=1,
+        presentation_type=kind,
+        point_indices=indices,
+        comparison_groups=groups,
+        shared_point_indices=shared,
+    )
+    before = reference.model_dump()
+    result = resolve_screen_presentation(reference, 1, count)
+    assert result.presentation_type == (kind if valid else "explanation")
+    if valid:
+        assert result == reference
+    else:
+        assert result.point_indices == result.comparison_groups == result.shared_point_indices == []
+    assert reference.model_dump() == before
+
+
+def test_existing_plans_load_but_do_not_invent_specialized_structures():
+    plan = PresentationPlan.model_validate_json(
+        '{"screens":[{"screen_number":1,"presentation_type":"timeline"}]}'
+    )
+    assert resolve_screen_presentation(plan.screens[0], 1, 2).presentation_type == "explanation"
+    assert resolve_screen_presentation(None, 1, 2).presentation_type == "explanation"
+
+
+def test_same_planning_call_returns_valid_groups_and_order_without_content_changes(lesson, model):
+    lesson.screens = [lesson.screens[0].model_copy(deep=True) for _ in range(3)]
+    lesson.screens[0].key_teaching_points = [
+        "At 09:00 inspect the label.",
+        "At 12:00 inspect the connector.",
+    ]
+    lesson.screens[1].key_teaching_points = [
+        "First disconnect the fixture.",
+        "Then inspect its label.",
+    ]
+    lesson.screens[2].key_teaching_points = [
+        "Connector A is round.",
+        "Connector B is square.",
+        "Keep both dry.",
+    ]
+    before = lesson.model_dump()
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="timeline", point_indices=[1, 2]),
+            ScreenPresentation(
+                screen_number=2, presentation_type="step_by_step_process", point_indices=[1, 2]
+            ),
+            ScreenPresentation(
+                screen_number=3,
+                presentation_type="comparison",
+                comparison_groups=[[1], [2]],
+                shared_point_indices=[3],
+            ),
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = expected
+    assert plan_presentation(lesson, model) == expected
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    assert lesson.model_dump() == before
+
+
+def test_incomplete_ai_layout_falls_back_without_retry_or_content_loss(lesson, model):
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=i, presentation_type="timeline", point_indices=[2])
+            for i in range(1, 5)
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = expected
+    before = lesson.model_dump()
+    result = plan_presentation(lesson, model)
+    assert all(screen.presentation_type == "explanation" for screen in result.screens)
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    assert lesson.model_dump() == before

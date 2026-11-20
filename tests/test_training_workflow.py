@@ -508,7 +508,10 @@ def test_learning_experience_uses_real_conversion_and_structured_planner(
     assert lesson.learning_objectives == plan.learning_objectives
     assert lesson.screens == plan.modules[0].slides
     assert lesson.screens[0].citations[0].model_dump() == citation.model_dump()
-    assert result["presentation_plan"] is expected
+    assert [reference.presentation_type for reference in result["presentation_plan"].screens] == [
+        "explanation",
+        "explanation",
+    ]
     assert plan.model_dump() == before
     agent.assert_called_once_with(request, dependencies.store, dependencies.model)
     dependencies.model.with_structured_output.assert_called_once_with(

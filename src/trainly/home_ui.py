@@ -11,6 +11,7 @@ from nicegui import run, ui
 
 from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.lesson import Lesson
+from trainly.presentation import PresentationPlan
 from trainly.retrieval import create_engine, create_vector_store
 from trainly.training_design import TrainingPlan
 from trainly.training_workflow import TrainingContext, build_training_workflow
@@ -213,7 +214,7 @@ def show_knowledge_base_selector(state: dict[str, str | None]) -> None:
 
 def generate_training_plan(
     knowledge_base_id: str, topic: str, target_audience: str, duration_minutes: int
-) -> tuple[TrainingPlan, Lesson]:
+) -> tuple[TrainingPlan, Lesson, PresentationPlan | None]:
     schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
     if not schema_name:
         raise ValueError("Set TRAINLY_VECTOR_SCHEMA before generating training")
@@ -239,7 +240,8 @@ def generate_training_plan(
         lesson = result.get("adapted_lesson")
         if not isinstance(lesson, Lesson):
             raise ValueError("The workflow did not return a validated adapted Lesson")
-        return plan, lesson
+        presentation = result.get("presentation_plan")
+        return plan, lesson, presentation if isinstance(presentation, PresentationPlan) else None
     finally:
         asyncio.run(engine.close())
 
@@ -260,7 +262,7 @@ def preview_training(knowledge_base_id: str) -> None:
     previous = storage.pop("training_preview", None)
     if isinstance(previous, ui.dialog):
         previous.delete()
-    storage["training_preview"] = show_lesson_preview(lesson)
+    storage["training_preview"] = show_lesson_preview(lesson, storage.get("presentation_plan"))
 
 
 def show_training_fields() -> tuple[ui.input, ui.input, ui.number]:
@@ -321,6 +323,7 @@ def show_training_dialog(knowledge_base_id: str) -> None:
                 storage.pop("training_plan", None)
                 storage.pop("training_plan_knowledge_base_id", None)
                 storage.pop("adapted_lesson", None)
+                storage.pop("presentation_plan", None)
                 previous = storage.pop("training_preview", None)
                 if isinstance(previous, ui.dialog):
                     previous.delete()
@@ -345,9 +348,10 @@ def show_training_dialog(knowledge_base_id: str) -> None:
                     )
                     if result is None:
                         raise RuntimeError("Training generation was interrupted")
-                    plan, lesson = result
+                    plan, lesson, presentation = result
                     storage["training_plan"] = plan
                     storage["adapted_lesson"] = lesson
+                    storage["presentation_plan"] = presentation
                     storage["training_plan_knowledge_base_id"] = knowledge_base_id
                     status.set_text("Completed: draft training plan available for review.")
                     preview.set_visibility(True)
