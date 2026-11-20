@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 PositiveInteger = Annotated[int, Field(strict=True, gt=0)]
@@ -36,6 +36,14 @@ class SourceCitation(SourceVersion):
     missing_page_references: bool | None = None
     source_item_refs: list[Text] = Field(default_factory=list)
     batch_file: Text | None = None
+
+    @field_validator("url", mode="before")
+    @classmethod
+    def normalize_missing_url(cls, value: object) -> object:
+        # Existing locally uploaded PDFs store an empty URL in their index metadata.
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 class SlideOutline(BaseModel):
