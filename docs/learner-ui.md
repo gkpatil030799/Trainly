@@ -126,12 +126,53 @@ After completion, click **Preview Training** to view the adapted lesson in a
 client-local dialog. The preview reuses the existing screen and citation renderer,
 with Previous/Next navigation, objectives, audience, DRAFT status and evidence gaps.
 It remains a draft for human review; previewing does not approve or publish it.
-Presentation formats are not rendered as new graphics; teaching content remains in
-explanation cards. Opening a preview does not invoke models or retrieval.
+The existing workflow's `PresentationPlan` is passed with the adapted lesson.
+The preview reuses `validate_screen_order()` and maps presentation types by their
+one-based `screen_number`. A caption shows the effective presentation type.
+
+- Explanation preserves the existing teaching-point cards.
+- Comparison uses two responsive columns plus an optional shared-information card.
+  Group labels are generic; all factual wording comes from complete lesson points.
+- Step-by-step uses NiceGUI's native vertical stepper, with numbered headers and
+  Previous step/Next step controls separate from lesson navigation.
+- Timeline uses native timeline entries with generic stage numbers, no invented
+  dates, durations or event titles.
+
+All formats preserve citations in the existing collapsible source section.
+`ScreenPresentation` now optionally holds one-based `point_indices`,
+`comparison_groups` (exactly two nonempty index lists for comparison), and
+`shared_point_indices`. The existing structured planning call fills these fields;
+no extra model calls are added. It returns references only, never new teaching text.
+The planner prompt is versioned as `presentation-planning-v2`.
+
+`resolve_screen_presentation()` validates coverage of every point exactly once,
+index bounds, group count and original order within each group. Timeline and
+process references must be the full original point order, with at least two points.
+A single point containing several events is never split into new events/steps.
+Comparison may group points into columns, keeping original order inside each group
+and the shared section. No criteria, advantages or disadvantages are generated.
+
+Legacy plans still load because the new fields default to empty lists. Missing,
+invalid or incomplete specialized structures fall back to Explanation. Missing or
+invalid screen-level plans also render the complete lesson through Explanation,
+with a visible notice. Rendering never calls models or retrieval.
+
+Index validation proves complete text coverage, not semantic suitability. Whether
+points genuinely describe chronology, an ordered process or independent comparison
+groups remains a judgment made by the existing LLM call. Its instructions require
+Explanation when qualifications or relationships are ambiguous. Human review is
+still required; this is not a guarantee of factual or instructional correctness.
+
+Built-in components follow the official documentation:
+[NiceGUI stepper](https://nicegui.io/documentation/stepper),
+[NiceGUI timeline](https://nicegui.io/documentation/timeline),
+[Quasar cards](https://quasar.dev/vue-components/card/),
+[Quasar stepper](https://quasar.dev/vue-components/stepper/) and
+[Quasar timeline](https://quasar.dev/vue-components/timeline/).
 
 The plan is available in `ui.context.client.storage["training_plan"]`, the lesson
-in `adapted_lesson`, and its KB ID in `training_plan_knowledge_base_id`. A new valid
-generation clears both results and removes the previous preview before work begins,
+in `adapted_lesson`, the presentation plan in `presentation_plan`, and its KB ID in
+`training_plan_knowledge_base_id`. A new valid generation clears all three results and removes the previous preview before work begins,
 so a failed run cannot expose stale success. Preview requests check the KB identity
 and running state. Missing/invalid adapted lesson output fails explicitly.
 Storage is isolated per client and survives closing dialogs, but resets on

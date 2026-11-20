@@ -10,6 +10,12 @@ from nicegui import ui
 
 from trainly.home_ui import NAVIGATION, show_homepage, show_service_page, show_training_modules
 from trainly.lesson import Lesson
+from trainly.presentation import (
+    PresentationPlan,
+    ScreenPresentation,
+    resolve_screen_presentation,
+    validate_screen_order,
+)
 from trainly.training_design import SourceCitation
 
 STYLES = """
@@ -35,6 +41,9 @@ body {background:#F6F8FC;color:#14213D;font-family:Arial,sans-serif;}
 .screen-icon {background:#E6F1FF;border-radius:14px;padding:14px;}
 .teaching-point {width:100%;padding:20px 22px;background:#F5F9FF;border-radius:14px;
   border-left:3px solid #2463EB;font-size:18px;line-height:1.75;white-space:pre-wrap;}
+.explanation-card {padding:clamp(18px,3vw,28px);border:1px solid #E4E9F2;
+  border-radius:16px;box-shadow:0 3px 12px rgba(26,49,91,.04);background:white;}
+.explanation-copy {font-size:18px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;}
 .source-section {width:100%;background:#F5F7FB;border-radius:12px;}
 .source-section .q-item {min-height:52px;font-size:13px;}
 .learner-nav .q-btn {border-radius:12px;min-height:46px;padding:0 22px;font-weight:600;}
@@ -106,7 +115,77 @@ def show_sources(citations: list[SourceCitation]) -> None:
             ).classes("w-full text-xs")
 
 
-def show_learning_area(lesson: Lesson, index: int, select_screen: Callable[[int], None]) -> None:
+def show_explanation(teaching_points: list[str]) -> None:
+    with ui.column().classes("w-full gap-4").mark("explanation-layout"):
+        for point in teaching_points:
+            with ui.card().classes("explanation-card w-full"):
+                with ui.row().classes("w-full items-start no-wrap gap-4"):
+                    ui.icon("info_outline", color="primary", size="22px").classes(
+                        "shrink-0 mt-1"
+                    ).props('aria-hidden="true"')
+                    ui.label(point).classes("explanation-copy flex-1 min-w-0").mark(
+                        "explanation-point"
+                    )
+
+
+def show_comparison(teaching_points: list[str], presentation: ScreenPresentation) -> None:
+    with ui.column().classes("w-full gap-4").mark("comparison-layout"):
+        with ui.element("div").classes("grid grid-cols-1 md:grid-cols-2 gap-4 w-full"):
+            for number, group in enumerate(presentation.comparison_groups, start=1):
+                with (
+                    ui.card().classes("explanation-card w-full").mark(f"comparison-group-{number}")
+                ):
+                    ui.label(f"Group {number}").classes("text-lg font-semibold")
+                    for index in group:
+                        ui.label(teaching_points[index - 1]).classes("explanation-copy").mark(
+                            "comparison-point"
+                        )
+        if presentation.shared_point_indices:
+            with ui.card().classes("explanation-card w-full").mark("comparison-shared"):
+                ui.label("Shared information").classes("text-lg font-semibold")
+                for index in presentation.shared_point_indices:
+                    ui.label(teaching_points[index - 1]).classes("explanation-copy").mark(
+                        "comparison-point"
+                    )
+
+
+def show_process(teaching_points: list[str], presentation: ScreenPresentation) -> None:
+    with (
+        ui.stepper()
+        .props("vertical flat header-nav")
+        .classes("w-full")
+        .mark("process-layout") as stepper
+    ):
+        for number, index in enumerate(presentation.point_indices, start=1):
+            with ui.step(str(number), title=f"Step {number}"):
+                ui.label(teaching_points[index - 1]).classes("explanation-copy").mark(
+                    "process-point"
+                )
+                with ui.stepper_navigation():
+                    ui.button(
+                        "Previous step", on_click=partial(stepper.set_value, str(number - 1))
+                    ).props("flat no-caps").set_enabled(number > 1)
+                    ui.button(
+                        "Next step", on_click=partial(stepper.set_value, str(number + 1))
+                    ).props("no-caps").set_enabled(number < len(presentation.point_indices))
+
+
+def show_timeline(teaching_points: list[str], presentation: ScreenPresentation) -> None:
+    with ui.timeline(color="primary").classes("w-full").mark("timeline-layout"):
+        for number, index in enumerate(presentation.point_indices, start=1):
+            with ui.timeline_entry(title=f"Stage {number}"):
+                ui.label(teaching_points[index - 1]).classes("explanation-copy").mark(
+                    "timeline-point"
+                )
+
+
+def show_learning_area(
+    lesson: Lesson,
+    index: int,
+    select_screen: Callable[[int], None],
+    *,
+    presentation: ScreenPresentation | None = None,
+) -> None:
     screen = lesson.screens[index]
     progress = (index + 1) / len(lesson.screens)
     with ui.element("main").classes("learner-main"):
@@ -124,8 +203,29 @@ def show_learning_area(lesson: Lesson, index: int, select_screen: Callable[[int]
                 ui.label(screen.title).classes("screen-title").props(
                     "role=heading aria-level=1"
                 ).mark("screen-title")
-            for point in screen.key_teaching_points:
-                ui.label(point).classes("teaching-point")
+            layout = resolve_screen_presentation(
+                presentation, index + 1, len(screen.key_teaching_points)
+            )
+            if presentation is not None:
+                kind = layout.presentation_type.replace("_", " ")
+                ui.label(f"Presentation: {kind}").classes("text-sm text-slate-500").mark(
+                    "presentation-type"
+                )
+            if (
+                presentation is not None
+                and layout.presentation_type != presentation.presentation_type
+            ):
+                ui.label(
+                    "Using Explanation: presentation structure is incomplete or invalid."
+                ).classes("text-sm text-slate-500")
+            if layout.presentation_type == "comparison":
+                show_comparison(screen.key_teaching_points, layout)
+            elif layout.presentation_type == "step_by_step_process":
+                show_process(screen.key_teaching_points, layout)
+            elif layout.presentation_type == "timeline":
+                show_timeline(screen.key_teaching_points, layout)
+            else:
+                show_explanation(screen.key_teaching_points)
             with ui.column().classes("w-full gap-3 mt-auto"):
                 show_sources(screen.citations)
             with ui.row().classes("learner-nav w-full justify-between pt-1"):
@@ -147,9 +247,21 @@ def show_learning_area(lesson: Lesson, index: int, select_screen: Callable[[int]
                     following.disable()
 
 
-def show_lesson_preview(lesson: Lesson) -> ui.dialog:
+def show_lesson_preview(
+    lesson: Lesson, presentation_plan: PresentationPlan | None = None
+) -> ui.dialog:
     """Render a client-specific draft in place without replacing the configured lesson."""
     lesson = lesson.model_copy(deep=True)
+    try:
+        presentation_plan = PresentationPlan.model_validate(presentation_plan)
+        validate_screen_order(presentation_plan, len(lesson.screens))
+    except ValueError:
+        presentation_plan = None
+    presentations = (
+        {screen.screen_number: screen for screen in presentation_plan.screens}
+        if presentation_plan is not None
+        else {}
+    )
     index = 0
 
     def select_screen(position: int) -> None:
@@ -170,6 +282,10 @@ def show_lesson_preview(lesson: Lesson) -> ui.dialog:
                 )
             ui.label("Preview only · human review required · not approved or published.")
             ui.label(f"Audience: {lesson.target_audience}")
+            if not presentations:
+                ui.label(
+                    "Presentation plan unavailable or invalid. Showing text-only content."
+                ).classes("text-sm text-slate-500").mark("presentation-unavailable")
             with ui.expansion("Learning Objectives", value=True).classes("w-full"):
                 for objective in lesson.learning_objectives:
                     ui.label(objective)
@@ -183,7 +299,9 @@ def show_lesson_preview(lesson: Lesson) -> ui.dialog:
 
             @ui.refreshable
             def render_screen() -> None:
-                show_learning_area(lesson, index, select_screen)
+                show_learning_area(
+                    lesson, index, select_screen, presentation=presentations.get(index + 1)
+                )
 
             render_screen()
     dialog.open()

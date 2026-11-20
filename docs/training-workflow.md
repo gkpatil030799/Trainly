@@ -93,10 +93,14 @@ human review; automated verification is fallible.
 `build_training_workflow()` only wires and compiles the graph. There is no
 checkpointing, persistent graph state, rendering or additional agent.
 Required edition and PDF-hash metadata must already exist; this workflow does not
-fill missing upload metadata. The NiceGUI caller reads `training_plan` and `adapted_lesson` and retains them in
-client-local storage. Its Preview Training action renders the adapted draft with
+fill missing upload metadata. The NiceGUI caller reads `training_plan`, `adapted_lesson` and `presentation_plan`
+and retains them in client-local storage. Its Preview Training action renders the adapted draft with
 the existing lesson renderer; it writes no shared lesson file. Workflow presentation
-formats remain in graph state and are not rendered as new visual layouts.
+formats are associated with screens by `screen_number`. Validated point references
+select Explanation cards, comparison columns, a stepper or a timeline. Missing or
+incomplete structures fall back to Explanation while preserving every point and
+citation. The existing planning call now supplies point-index structures; no extra
+planner calls or workflow nodes are added.
 A planner failure fails the overall workflow and is shown through existing UI error
 handling, even if Training Design already completed its audit.
 
