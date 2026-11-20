@@ -62,8 +62,10 @@ no download on the uploaded path, and the upload registry remains unchanged.
 
 The original filename is a display title only. Edition and original URL are stored
 as empty strings because registration does not supply them; no values are inferred.
-The existing training schemas require a nonempty edition, so these records are not
-yet ready for that downstream workflow. No training or retrieval schema was changed.
+Training source versions and citations accept the explicitly empty edition as
+unknown. Resolution and retrieval match that exact stored value, so existing indexed
+uploads can be used without changing metadata, re-uploading or reindexing. A missing
+or null edition remains invalid; no placeholder edition is invented.
 
 Unchanged bytes reuse the same source/hash version record and the existing parsing
 and embedding caches. Chunking and vector upserts still run, matching configured

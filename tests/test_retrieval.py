@@ -212,7 +212,7 @@ def test_blank_question_does_not_search(question):
     store.similarity_search_with_relevance_scores.assert_not_called()
 
 
-@pytest.mark.parametrize("edition", [None, "test"])
+@pytest.mark.parametrize("edition", [None, "test", ""])
 def test_search_uses_langchain_filters_and_retains_source_metadata(records, edition):
     store = MagicMock()
     metadata = {key: value for key, value in records[0].items() if key not in ("text", "embedding")}
@@ -262,3 +262,36 @@ def test_empty_explicit_selection_never_searches_all_documents():
     store = MagicMock()
     assert retrieve_chunks("Technical question?", store, source_versions=[]) == []
     store.similarity_search_with_relevance_scores.assert_not_called()
+
+
+def test_empty_edition_survives_source_filter_and_exact_citation_lookup(records):
+    record = {**records[0], "edition": ""}
+    citation = source_citation(record)
+    version = {field: record[field] for field in ("source_id", "edition", "pdf_sha256")}
+    store = MagicMock()
+    document = Document(page_content=record["text"], metadata=record)
+    store.similarity_search_with_relevance_scores.return_value = [(document, 0.9)]
+    store.get_by_ids.return_value = [document]
+    before = dict(record)
+
+    results = retrieve_chunks("Technical question?", store, source_versions=[version])
+    assert source_citation(results[0]) == citation
+    store.similarity_search_with_relevance_scores.assert_called_once_with(
+        "Technical question?",
+        k=5,
+        filter={"$and": [{"embedding_model": MODEL}, {"$or": [version]}]},
+    )
+    assert retrieve_cited_chunks([citation], store) == [record]
+    store.get_by_ids.assert_called_once_with([chunk_vector_id(record)])
+    assert citation.edition == ""
+    assert record == before
+
+
+def test_unknown_edition_does_not_match_a_replacement_label(records):
+    record = {**records[0], "edition": ""}
+    store = MagicMock()
+    store.get_by_ids.return_value = [
+        Document(page_content=record["text"], metadata={**record, "edition": "Unspecified"})
+    ]
+    with pytest.raises(ValueError, match="requested citation identities"):
+        retrieve_cited_chunks([source_citation(record)], store)

@@ -203,20 +203,21 @@ def register_source(source_id, edition, content, directory):
     )
 
 
-def test_resolves_exact_recorded_metadata_and_parameterizes_index_check(sources_setup):
+@pytest.mark.parametrize("edition", ["1", ""])
+def test_resolves_exact_recorded_metadata_and_parameterizes_index_check(sources_setup, edition):
     kb_id, _, directory, paths, connection, _ = sources_setup
-    record = register_source("technical-a", "1", b"technical fixture bytes", directory)
+    record = register_source("technical-a", edition, b"technical fixture bytes", directory)
     assign_document_to_knowledge_base(kb_id, record["source_id"], **paths)
     before = paths["manifest_path"].read_bytes()
 
     result = resolve_knowledge_base_sources(kb_id)
 
     assert result == [
-        SourceVersion(source_id="technical-a", edition="1", pdf_sha256=record["sha256"])
+        SourceVersion(source_id="technical-a", edition=edition, pdf_sha256=record["sha256"])
     ]
     query, parameters = connection.execute.call_args.args
     assert '"isolated_source_test"."trainly_vectors"' in query.as_string()
-    assert parameters == ("technical-a", "1", record["sha256"], MODEL)
+    assert parameters == ("technical-a", edition, record["sha256"], MODEL)
     assert "SELECT EXISTS" in query.as_string()
     assert paths["manifest_path"].read_bytes() == before
 
@@ -275,7 +276,6 @@ def test_unindexed_latest_version_is_not_replaced_by_an_older_version(sources_se
 @pytest.mark.parametrize(
     "field,value",
     [
-        ("edition", ""),
         ("edition", None),
         ("sha256", "invalid"),
         ("source_id", "another-source"),
@@ -296,7 +296,7 @@ def test_missing_invalid_or_changed_metadata_is_rejected(field, value, sources_s
         "list_documents_for_knowledge_base",
         lambda kb: [{"document_id": "technical-a", "versions": [record]}],
     )
-    with pytest.raises(ValueError, match="metadata"):
+    with pytest.raises(ValueError, match="pdf_sha256" if field == "sha256" else field):
         resolve_knowledge_base_sources(kb_id)
     connect.assert_not_called()
 

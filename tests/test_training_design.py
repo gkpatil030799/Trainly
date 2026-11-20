@@ -118,3 +118,49 @@ def test_unknown_duration_is_explicitly_representable():
         slides=[SlideOutline(title="Preparation", key_teaching_points=["Review the fixture."])],
     )
     assert module.model_dump()["estimated_duration_minutes"] is None
+
+
+@pytest.mark.parametrize("schema", [SourceVersion, SourceCitation])
+def test_explicit_empty_edition_round_trips_without_changing_identity(schema):
+    data = {"source_id": "uploaded-technical", "edition": "", "pdf_sha256": "a" * 64}
+    if schema is SourceCitation:
+        data["chunk_id"] = "uploaded-technical:1"
+    source = schema.model_validate(data)
+    assert source.model_dump()["edition"] == ""
+    assert schema.model_validate_json(source.model_dump_json()) == source
+    assert source.source_id == data["source_id"]
+    assert source.pdf_sha256 == data["pdf_sha256"]
+
+
+@pytest.mark.parametrize("edition", [None, 2026, " ", " revision-a", "revision-a "])
+def test_unknown_edition_requires_an_explicit_empty_string(edition):
+    with pytest.raises(ValidationError) as error:
+        SourceVersion(source_id="technical", edition=edition, pdf_sha256="a" * 64)
+    assert error.value.errors()[0]["loc"] == ("edition",)
+
+
+def test_missing_edition_is_not_silently_replaced():
+    with pytest.raises(ValidationError) as error:
+        SourceVersion.model_validate({"source_id": "technical", "pdf_sha256": "a" * 64})
+    assert error.value.errors()[0]["loc"] == ("edition",)
+
+
+@pytest.mark.parametrize("schema", [SourceVersion, SourceCitation])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("source_id", ""),
+        ("source_id", " "),
+        ("pdf_sha256", "invalid"),
+        ("pdf_sha256", "a" * 63),
+        ("pdf_sha256", "g" * 64),
+    ],
+)
+def test_empty_edition_does_not_weaken_source_or_hash_validation(schema, field, value):
+    data = {"source_id": "technical", "edition": "", "pdf_sha256": "a" * 64}
+    if schema is SourceCitation:
+        data["chunk_id"] = "technical:1"
+    data[field] = value
+    with pytest.raises(ValidationError) as error:
+        schema.model_validate(data)
+    assert error.value.errors()[0]["loc"] == (field,)
