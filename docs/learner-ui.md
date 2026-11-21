@@ -37,6 +37,7 @@ uv run python -m trainly.learner_ui
 
 The homepage uses Trainly's existing blue/navy theme and branding with a desktop
 sidebar, three linked summary cards, one training action area and one Current Run card.
+On mobile the native drawer starts closed and can be opened from the menu button.
 The Knowledge Base selector calls `list_knowledge_bases()` from the local catalog.
 It displays names and binds UUID values to page-local `selected_knowledge_base_id`
 state. Selection remains during interactions on that page and is isolated between
@@ -53,13 +54,13 @@ asks for a page reload, rather than encouraging a duplicate creation attempt.
 
 The current project has no persistent jobs catalog, approval service, account
 service, global search or notifications. Summary counts remain **unavailable**.
-Current Run tracks the latest ingestion attempt on this page using real workflow
-callbacks. Search and notifications remain disabled. Navigation opens
+Current Run tracks the latest upload or training operation on this page using actual
+registration/processing callbacks and LangGraph events. Search and notifications remain disabled. Navigation opens
 dedicated pages explaining these limitations.
 
 ## Upload a document
 
-Select a knowledge base, then choose **Upload Documents**. The native NiceGUI
+Select a knowledge base, then choose **Add Documents**. The native NiceGUI
 dialog accepts one PDF at a time, bounded by `MAX_PDF_SIZE`. Processing happens
 in a background thread, preserving the homepage layout and keeping the event loop
 responsive. The selected knowledge base is captured at the start of each upload.
@@ -85,14 +86,16 @@ index writes may remain for later recovery. There is no automatic retry or rollb
 Re-uploading is a new logical-source registration; the UI does not infer that it
 replaces an earlier document. Existing UUIDs can be reused through the Python API.
 
-The upload button is disabled without a selection, while its dialog is open, and
-while processing. The dialog can be closed without stopping its current work, so
-Current Run remains visible while processing. The uploader is disabled while its
-file processes. This remains a local MVP using
+The upload button is disabled without a selection and while its dialog is open.
+Closing the dialog does not stop its work. **Add Documents** or **View progress**
+reopens the same running upload; it does not start a second job. Current Run
+remains visible. The uploader is disabled while its file processes. Native upload
+progress covers file transfer; **Uploaded** means registration actually succeeded,
+**Processing** covers ingestion/indexing, and **Indexed** requires successful
+indexing and knowledge-base association. No finer-grained milestones are inferred. This remains a local MVP using
 the catalogs' sequential-writer storage conventions, not coordinated multi-worker
 ingestion. Uploaded PDFs have no recorded edition or original URL. These fields
-stay empty; the existing training schemas still require an edition before training
-can use them. Generate Training enables for any selected KB; metadata/readiness
+stay empty; exact empty metadata is preserved by the existing training schemas. Generate Training enables for any selected KB; metadata/readiness
 errors are reported when its existing workflow resolves that KB's sources.
 
 ## Generate a draft training plan
@@ -109,18 +112,22 @@ Use the same PostgreSQL/OpenAI variables as uploads, plus these optional setting
 - `TRAINLY_TRAINING_MODEL`: default `gpt-5.2`.
 - `TRAINLY_TRAINING_REASONING_EFFORT`: default `medium`; must suit the selected model.
 
-The dialog displays actual Running, Completed or Failed status. Generation runs
-through NiceGUI's `run.io_bound()`; fields, submit and Close are disabled while that
-client's generation runs. Other clients and the UI event loop remain responsive.
+After submission, the form gives way to three actual workflow stages: Training
+Design, Learning Experience, and Adaptation & Verification. Generation runs through
+NiceGUI's `run.io_bound()`. Submit is disabled while running; Close stays enabled.
+The homepage's Current Run remains visible, and **Generate Training** or **View
+progress** reopens the same running dialog. Other clients remain independent.
 No model call is made merely by opening the dialog. Actual generation can incur
 OpenAI query-embedding and LLM charges.
 
 Completed means the workflow returned a validated **draft TrainingPlan and adapted Lesson**, not that
 training is approved, complete in coverage, or published. Source restrictions,
 grounding verification and revision are still owned by the existing agent. Empty
-KBs, missing editions and resolver/validation errors are displayed without invented
-metadata or fallback sources. Other provider failures show their exception type;
-details are logged rather than exposed in the interface.
+KBs and resolver/validation errors are displayed without invented metadata or
+fallback sources. Failures identify the active graph stage when known; provider
+details are logged rather than exposed. Retry uses the existing input fields.
+Success shows “Your training draft is ready!”, its actual title and screen count.
+**Edit details** reopens the form before another generation is submitted.
 
 After completion, click **Preview Training** to view the adapted lesson in a
 client-local dialog. The preview reuses the existing screen and citation renderer,
@@ -249,3 +256,23 @@ Generation tests cover validation, dependency setup, workflow invocation, result
 storage, client isolation, failures and event-loop responsiveness. One test executes
 the real compiled graph with mocked source resolution/agent execution; provider and
 database boundaries are mocked, not live end-to-end verification.
+
+## Progress and session limits
+
+The three existing nodes use LangGraph's documented `Runtime.stream_writer` to
+emit stage start/completion events. The UI consumes `custom` and `updates` stream
+modes, forwarding progress from its worker onto the NiceGUI event loop. No new
+graph nodes, timers, checkpoints or percentages are added. Failure leaves subsequent
+stages pending. Adaptation completion includes the existing safe fallback to
+original wording when verification rejects a proposal; it does not mean every
+screen's wording was changed.
+
+Run IDs prevent late callbacks from older operations replacing Current Run, which
+shows the latest operation started on this page. If an upload and training overlap,
+older work continues but no longer owns Current Run. Results and dialogs are
+client-local, not persistent jobs; reloads, disconnects and server restarts are not
+a durable resume mechanism. Existing agent audit-file behavior is unchanged.
+
+The selected KB name is shown explicitly. Associated-document counts come from the
+existing mapping function and are not presented as proof of complete indexing.
+The normal source resolver checks index availability when generation starts.

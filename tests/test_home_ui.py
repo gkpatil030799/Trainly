@@ -68,13 +68,21 @@ def generation_setup(catalog_path, monkeypatch):
     store = MagicMock()
     model = MagicMock()
     graph = MagicMock()
-    graph.invoke.return_value = {
+    graph.output = {
         "training_plan": plan,
         "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
         "presentation_plan": PresentationPlan(
             screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
         ),
     }
+
+    def stream(*args, **kwargs):
+        for stage in home_ui.TRAINING_STAGES:
+            yield "custom", {"stage": stage, "status": "Running"}
+            yield "custom", {"stage": stage, "status": "Completed"}
+        yield "updates", {"content_adaptation": graph.output}
+
+    graph.stream.side_effect = stream
     monkeypatch.setattr(home_ui, "create_engine", create_engine)
     monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
     monkeypatch.setattr(home_ui, "ChatOpenAI", MagicMock(return_value=model))
@@ -104,12 +112,9 @@ def test_generate_training_runs_workflow_and_preserves_client_plan(generation_se
             assert not next(iter(first.find(marker="generate-training").elements)).enabled
             complete_training_form(first)
             first.find(marker="training-submit").click()
-            await first.should_see("Completed: draft training plan available for review.")
+            await first.should_see("Your training draft is ready!")
             assert first.client.storage["training_plan"] is plan
-            assert (
-                first.client.storage["presentation_plan"]
-                is graph.invoke.return_value["presentation_plan"]
-            )
+            assert first.client.storage["presentation_plan"] is graph.output["presentation_plan"]
             assert first.client.storage["training_plan_knowledge_base_id"] == kb_id
             first.find(marker="training-close").click()
             assert first.client.storage["training_plan"] is plan
@@ -118,8 +123,8 @@ def test_generate_training_runs_workflow_and_preserves_client_plan(generation_se
             assert "training_plan" not in second.client.storage
 
     asyncio.run(scenario())
-    graph.invoke.assert_called_once()
-    inputs = graph.invoke.call_args.args[0]
+    graph.stream.assert_called_once()
+    inputs = graph.stream.call_args.args[0]
     assert inputs == {
         "knowledge_base_id": kb_id,
         "topic": "Technical preparation",
@@ -127,7 +132,7 @@ def test_generate_training_runs_workflow_and_preserves_client_plan(generation_se
         "duration_minutes": 10,
     }
     assert type(inputs["duration_minutes"]) is int
-    context = graph.invoke.call_args.kwargs["context"]
+    context = graph.stream.call_args.kwargs["context"]
     assert context.store is store and context.model is model
     assert context.schema_name == "technical_training_schema"
     home_ui.create_vector_store.assert_called_once_with(engine, "technical_training_schema")
@@ -165,7 +170,7 @@ def test_training_form_rejects_invalid_values_before_services(
 )
 def test_training_errors_do_not_store_a_plan(generation_setup, error):
     _, _, engine, _, _, graph, _ = generation_setup
-    graph.invoke.side_effect = error
+    graph.stream.side_effect = error
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
@@ -176,7 +181,9 @@ def test_training_errors_do_not_store_a_plan(generation_setup, error):
             if isinstance(error, ValueError):
                 await user.should_see("Document needs valid edition metadata")
             else:
-                await user.should_see("RuntimeError. Check service configuration and server logs.")
+                await user.should_see(
+                    "Training could not complete. Check configuration or try again."
+                )
                 await user.should_not_see("Private technical provider details")
             assert "training_plan" not in user.client.storage
             assert not user.client.storage["training_running"]
@@ -193,12 +200,17 @@ def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
         assert threading.current_thread() is not threading.main_thread()
         if not finish.wait(timeout=5):
             raise RuntimeError("Technical test timed out")
-        return {
-            "training_plan": plan,
-            "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
-        }
+        yield (
+            "updates",
+            {
+                "content_adaptation": {
+                    "training_plan": plan,
+                    "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
+                }
+            },
+        )
 
-    graph.invoke.side_effect = generate
+    graph.stream.side_effect = generate
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
@@ -212,10 +224,10 @@ def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
                 await asyncio.sleep(0)
             finally:
                 finish.set()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
 
     asyncio.run(scenario())
-    graph.invoke.assert_called_once()
+    graph.stream.assert_called_once()
 
 
 def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, monkeypatch):
@@ -237,7 +249,7 @@ def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, mon
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
             assert user.client.storage["training_plan"] is plan
 
     asyncio.run(scenario())
@@ -268,7 +280,7 @@ def test_training_dialog_can_close_without_starting_generation(generation_setup)
 @pytest.mark.parametrize("response", [{}, {"training_plan": {}}])
 def test_missing_workflow_plan_is_reported_as_failure(generation_setup, response):
     _, _, engine, _, _, graph, _ = generation_setup
-    graph.invoke.return_value = response
+    graph.output = response
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
@@ -436,7 +448,7 @@ def test_home_has_three_unavailable_counts_and_disabled_actions():
             selector = next(iter(user.find(marker="knowledge-base-selector").elements))
             assert selector.props["hint"] == "No knowledge bases exist yet."
             await user.should_see("Generated training is a draft for human review.")
-            await user.should_see("No ingestion started on this page.")
+            await user.should_see("No operation started on this page.")
             await user.should_not_see("indexed and ready")
             await user.should_not_see("In Progress")
             links = {link.props["href"] for link in user.find(ui.link).elements}
@@ -595,7 +607,7 @@ def test_training_modules_distinguishes_missing_and_invalid_files(content, tmp_p
 
 def test_generated_adapted_lesson_preview_navigation_and_client_isolation(generation_setup):
     kb_id, plan, _, _, _, graph, _ = generation_setup
-    lesson = graph.invoke.return_value["adapted_lesson"]
+    lesson = graph.output["adapted_lesson"]
     citation = SourceCitation(
         source_id="technical-guide",
         edition="1",
@@ -618,7 +630,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
         "A separate complete fixture point.",
     ]
     lesson.screens.append(second_screen)
-    graph.invoke.return_value["presentation_plan"] = PresentationPlan(
+    graph.output["presentation_plan"] = PresentationPlan(
         screens=[
             ScreenPresentation(screen_number=1, presentation_type="timeline", point_indices=[1, 2]),
             ScreenPresentation(
@@ -635,7 +647,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             complete_training_form(first)
             await first.should_not_see("Preview Training")
             first.find(marker="training-submit").click()
-            await first.should_see("Completed: draft training plan available for review.")
+            await first.should_see("Your training draft is ready!")
             assert first.client.storage["adapted_lesson"] is lesson
             first.find(marker="preview-training").click()
             await first.should_see(
@@ -676,13 +688,13 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
     asyncio.run(scenario())
     assert lesson.model_dump() == before
     assert plan.model_dump() == plan_before
-    graph.invoke.assert_called_once()
+    graph.stream.assert_called_once()
 
 
 @pytest.mark.parametrize("adapted_lesson", [None, {}, {"title": "Unvalidated"}])
 def test_missing_or_invalid_adapted_lesson_is_not_previewable(generation_setup, adapted_lesson):
     _, plan, engine, _, _, graph, _ = generation_setup
-    graph.invoke.return_value = {"training_plan": plan, "adapted_lesson": adapted_lesson}
+    graph.output = {"training_plan": plan, "adapted_lesson": adapted_lesson}
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
@@ -706,10 +718,11 @@ def test_new_run_discards_previous_preview_even_when_generation_fails(generation
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
             user.find(marker="preview-training").click()
             user.find(marker="close-preview").click()
-            graph.invoke.side_effect = ValueError("Technical generation failed")
+            graph.stream.side_effect = ValueError("Technical generation failed")
+            user.find(marker="training-submit").click()  # Reopen the form.
             user.find(marker="training-submit").click()
             await user.should_see("Failed: Technical generation failed")
             await user.should_not_see("Preview Training")
@@ -732,7 +745,7 @@ def test_preview_rejects_another_knowledge_base_and_running_results(generation_s
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
             with user.client:
                 home_ui.preview_training("other-kb")
                 user.client.storage["training_running"] = True
@@ -748,14 +761,14 @@ def test_generation_missing_or_invalid_presentation_keeps_text_preview(
     generation_setup, presentation
 ):
     *_, graph, _ = generation_setup
-    graph.invoke.return_value["presentation_plan"] = presentation
+    graph.output["presentation_plan"] = presentation
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
             user.find(marker="preview-training").click()
             await user.should_see(
                 "Presentation plan unavailable or invalid. Showing text-only content."
@@ -764,12 +777,12 @@ def test_generation_missing_or_invalid_presentation_keeps_text_preview(
             assert user.client.storage["presentation_plan"] is None
 
     asyncio.run(scenario())
-    graph.invoke.assert_called_once()
+    graph.stream.assert_called_once()
 
 
 def test_subsequent_generation_replaces_presentation_in_client_storage(generation_setup):
     *_, graph, _ = generation_setup
-    graph.invoke.return_value["adapted_lesson"].screens[0].key_teaching_points.append(
+    graph.output["adapted_lesson"].screens[0].key_teaching_points.append(
         "Second complete fixture point."
     )
     finish = threading.Event()
@@ -777,14 +790,14 @@ def test_subsequent_generation_replaces_presentation_in_client_storage(generatio
     def subsequent_run(*args, **kwargs):
         if not finish.wait(timeout=5):
             raise RuntimeError("Technical test timed out")
-        return graph.invoke.return_value
+        yield "updates", {"content_adaptation": graph.output}
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
             user.find(marker="preview-training").click()
             await user.should_see("Presentation: explanation")
             user.find(marker="close-preview").click()
@@ -797,19 +810,228 @@ def test_subsequent_generation_replaces_presentation_in_client_storage(generatio
                     )
                 ]
             )
-            graph.invoke.return_value["presentation_plan"] = replacement
-            graph.invoke.side_effect = subsequent_run
+            graph.output["presentation_plan"] = replacement
+            graph.stream.side_effect = subsequent_run
+            user.find(marker="training-submit").click()  # Reopen the form.
             user.find(marker="training-submit").click()
             try:
                 await user.should_see("Running")
                 assert "presentation_plan" not in user.client.storage
             finally:
                 finish.set()
-            await user.should_see("Completed: draft training plan available for review.")
+            await user.should_see("Your training draft is ready!")
             assert user.client.storage["presentation_plan"] is replacement
             user.find(marker="preview-training").click()
             await user.should_see("Presentation: comparison")
             await user.should_not_see("Presentation: explanation")
 
     asyncio.run(scenario())
-    assert graph.invoke.call_count == 2
+    assert graph.stream.call_count == 2
+
+
+def test_training_progress_closes_reopens_and_prevents_duplicate_runs(
+    generation_setup, monkeypatch
+):
+    kb_id, plan, _, _, _, _, _ = generation_setup
+    finish = threading.Event()
+
+    def design(*args):
+        if not finish.wait(timeout=5):
+            raise RuntimeError("Technical test timed out")
+        return plan
+
+    agent = MagicMock(side_effect=design)
+    monkeypatch.setattr(
+        home_ui, "build_training_workflow", training_workflow.build_training_workflow
+    )
+    monkeypatch.setattr(training_workflow, "design_training", agent)
+    monkeypatch.setattr(
+        training_workflow,
+        "resolve_knowledge_base_sources",
+        MagicMock(
+            return_value=[SourceVersion(source_id="technical", edition="", pdf_sha256="a" * 64)]
+        ),
+    )
+    monkeypatch.setattr(
+        training_workflow,
+        "plan_presentation",
+        MagicMock(
+            return_value=PresentationPlan(
+                screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+            )
+        ),
+    )
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            try:
+                await user.should_see("Running: Training Design")
+                progress = user.client.storage["current_run"]
+                assert progress["training_design"] == "Running"
+                assert progress["learning_experience"] == "Pending"
+                assert progress["content_adaptation"] == "Pending"
+                assert progress["knowledge_base_id"] == kb_id
+                assert not next(iter(user.find(marker="training-submit").elements)).enabled
+                assert next(iter(user.find(marker="training-close").elements)).enabled
+                user.find(marker="training-submit").click()  # A queued duplicate is ignored.
+                user.find(marker="training-close").click()
+                dialog = user.client.storage["training_dialog"]
+                assert not dialog.value
+                user.find(marker="view-current-progress").click()
+                assert dialog.value
+                user.find(marker="training-close").click()
+                user.find(marker="generate-training").click()
+                assert user.client.storage["training_dialog"] is dialog and dialog.value
+                second = User(user.http_client)
+                await second.open("/")
+                assert not second.client.storage["current_run"]
+                await second.should_see("No operation started on this page.")
+            finally:
+                finish.set()
+            await user.should_see("Your training draft is ready!")
+            assert progress["screen_count"] == "1"
+            assert progress["title"] == plan.title
+            assert all(progress[stage] == "Completed" for stage in home_ui.TRAINING_STAGES)
+            user.find(marker="training-close").click()
+            user.find(marker="current-run-preview").click()
+            await user.should_see("Screen 1 of 1")
+            await user.should_see("DRAFT")
+
+    asyncio.run(scenario())
+    agent.assert_called_once()
+
+
+def test_failure_marks_actual_stage_and_retry_can_succeed(generation_setup):
+    *_, graph, _ = generation_setup
+    initial_stream = graph.stream.side_effect
+
+    def fail(*args, **kwargs):
+        yield "custom", {"stage": "training_design", "status": "Running"}
+        yield "custom", {"stage": "training_design", "status": "Completed"}
+        yield "custom", {"stage": "learning_experience", "status": "Running"}
+        raise RuntimeError("Private provider diagnostics")
+
+    graph.stream.side_effect = fail
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed during Learning Experience")
+            await user.should_not_see("Private provider diagnostics")
+            progress = user.client.storage["current_run"]
+            assert progress["training_design"] == "Completed"
+            assert progress["learning_experience"] == "Failed"
+            assert progress["content_adaptation"] == "Pending"
+            await user.should_see("Retry")
+            graph.stream.side_effect = initial_stream
+            user.find(marker="training-submit").click()
+            await user.should_see("Your training draft is ready!")
+            assert progress["status"] == "Completed"
+            assert progress["error"] is None
+
+    asyncio.run(scenario())
+    assert graph.stream.call_count == 2
+
+
+def test_current_run_ignores_older_operation_events(generation_setup, monkeypatch):
+    callbacks = []
+    original = home_ui.show_upload_button
+
+    def capture_callback(state, on_progress):
+        callbacks.append(on_progress)
+        original(state, on_progress)
+
+    monkeypatch.setattr(home_ui, "show_upload_button", capture_callback)
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            old = {"run_id": "upload-1", "kind": "ingestion", "status": "Processing"}
+            new = {"run_id": "training-2", "kind": "training", "status": "Running"}
+            with user.client:
+                callbacks[0]({**old, "event": "start"})
+                callbacks[0]({**new, "event": "start"})
+                callbacks[0]({**old, "event": "update", "status": "Indexed"})
+            assert user.client.storage["current_run"]["run_id"] == "training-2"
+            assert user.client.storage["current_run"]["status"] == "Running"
+            await user.should_not_see("Indexing and knowledge-base association completed")
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "documents, expected",
+    [([], "No associated documents yet"), ([{}, {}], "2 document(s) associated")],
+)
+def test_selection_shows_actual_name_and_honest_source_status(
+    generation_setup, monkeypatch, documents, expected
+):
+    monkeypatch.setattr(
+        home_ui, "list_documents_for_knowledge_base", MagicMock(return_value=documents)
+    )
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
+            await user.should_see("Selected: Technical guides")
+            await user.should_see(expected)
+            await user.should_not_see("indexed and ready")
+
+    asyncio.run(scenario())
+
+
+def test_delayed_training_callback_cannot_change_a_newer_run(generation_setup, monkeypatch):
+    _, plan, _, _, _, graph, _ = generation_setup
+    callbacks = []
+    finish = threading.Event()
+
+    def generate(*args):
+        callbacks.append(args[-1])
+        if len(callbacks) == 2 and not finish.wait(timeout=5):
+            raise RuntimeError("Technical test timed out")
+        return plan, graph.output["adapted_lesson"], graph.output["presentation_plan"]
+
+    monkeypatch.setattr(home_ui, "generate_training_plan", generate)
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Your training draft is ready!")
+            user.find(marker="training-submit").click()  # Edit details first.
+            user.find(marker="training-submit").click()
+            try:
+                await user.should_see("Running")
+                callbacks[0]({"stage": "content_adaptation", "status": "Completed"})
+                await asyncio.sleep(0)
+                assert user.client.storage["training_run"]["content_adaptation"] == "Pending"
+                assert user.client.storage["current_run"]["content_adaptation"] == "Pending"
+            finally:
+                finish.set()
+            await user.should_see("Your training draft is ready!")
+
+    asyncio.run(scenario())
+    assert len(callbacks) == 2
+
+
+def test_source_status_lookup_failure_keeps_selection_usable(generation_setup, monkeypatch):
+    monkeypatch.setattr(
+        home_ui, "list_documents_for_knowledge_base", MagicMock(side_effect=OSError)
+    )
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
+            await user.should_see("Selected: Technical guides")
+            await user.should_see("Source availability could not be checked")
+            assert next(iter(user.find(marker="generate-training").elements)).enabled
+
+    asyncio.run(scenario())
