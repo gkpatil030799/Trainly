@@ -5,6 +5,7 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from nicegui import events, run, ui
 from nicegui.elements.upload_files import FileUpload
@@ -35,6 +36,7 @@ def show_upload_dialog(
     state: dict[str, str | None], on_progress: Callable[[dict[str, str | None]], None]
 ) -> ui.dialog:
     busy = False
+    storage = ui.context.client.storage
     with ui.dialog().props("persistent").mark("pdf-upload-dialog") as dialog:
         with ui.card().classes("w-full max-w-lg gap-4 p-6"):
             ui.label("Upload PDF").classes("text-xl font-bold")
@@ -47,8 +49,13 @@ def show_upload_dialog(
                 busy = True
                 uploader.disable()
                 source_id = None
+                run_id = str(uuid4())
+                storage["upload_dialog_run_id"] = run_id
                 knowledge_base_id = state["selected_knowledge_base_id"]
                 progress: dict[str, str | None] = {
+                    "kind": "ingestion",
+                    "run_id": run_id,
+                    "event": "start",
                     "filename": Path(event.file.name.replace("\\", "/")).name,
                     "knowledge_base_id": knowledge_base_id,
                     "knowledge_base_name": state.get("selected_knowledge_base_name")
@@ -59,9 +66,10 @@ def show_upload_dialog(
                 def report(phase: str | None, operation: str, error: str | None = None) -> None:
                     progress.update(status=phase, operation=operation, error=error)
                     on_progress(progress.copy())
+                    progress["event"] = "update"
 
                 status.set_text("Processing")
-                report(None, "Registering PDF")
+                report(None, "File received; registering PDF")
                 try:
                     if not knowledge_base_id:
                         raise ValueError("Select a knowledge base before uploading")
@@ -119,9 +127,11 @@ def show_upload_dialog(
                 .classes("w-full")
                 .mark("pdf-uploader")
             )
+            uploader.on("start", lambda: status.set_text("Uploading file…"))
             ui.button("Close", on_click=dialog.close).props("flat no-caps").mark(
                 "close-upload-dialog"
             )
+    storage["upload_dialog"] = dialog
     dialog.open()
     return dialog
 
@@ -131,36 +141,40 @@ def show_upload_button(
 ) -> None:
     opened = False
     processing = False
+    dialog: ui.dialog | None = None
 
-    def closed() -> None:
+    def dialog_changed(value: bool) -> None:
         nonlocal opened
-        opened = False
-        button.set_enabled(bool(state["selected_knowledge_base_id"]) and not processing)
+        opened = value
+        button.set_enabled(bool(state["selected_knowledge_base_id"]) and not opened)
 
     def report(progress: dict[str, str | None]) -> None:
         nonlocal processing
         processing = progress["status"] not in ("Indexed", "Failed")
         on_progress(progress)
-        button.set_enabled(
-            bool(state["selected_knowledge_base_id"]) and not opened and not processing
-        )
+        button.set_enabled(bool(state["selected_knowledge_base_id"]) and not opened)
 
     def open_dialog() -> None:
-        nonlocal opened
-        if opened or processing:
+        nonlocal opened, dialog
+        if opened:
             return
         opened = True
         button.disable()
+        if processing and dialog is not None:
+            dialog.open()
+            return
+        if dialog is not None:
+            dialog.delete()
         dialog = show_upload_dialog(state, report)
-        dialog.on_value_change(lambda event: closed() if not event.value else None)
+        dialog.on_value_change(lambda event: dialog_changed(event.value))
 
     button = (
-        ui.button("Upload Documents", icon="upload_file", on_click=open_dialog)
+        ui.button("Add Documents", icon="upload_file", on_click=open_dialog)
         .props("outline no-caps")
         .bind_enabled_from(
             state,
             "selected_knowledge_base_id",
-            backward=lambda selected: bool(selected) and not opened and not processing,
+            backward=lambda selected: bool(selected) and not opened,
         )
         .mark("upload-documents")
     )

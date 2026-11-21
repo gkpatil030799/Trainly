@@ -66,8 +66,10 @@ def resolve_training_request(
 def training_design_node(state: TrainlyState, runtime: Runtime[TrainingContext]) -> TrainlyState:
     if runtime.context is None:
         raise ValueError("Provide TrainingContext with an existing vector store and model")
+    runtime.stream_writer({"stage": "training_design", "status": "Running"})
     request = resolve_training_request(state, schema_name=runtime.context.schema_name)
     plan = design_training(request, runtime.context.store, runtime.context.model)
+    runtime.stream_writer({"stage": "training_design", "status": "Completed"})
     return {"training_request": request, "training_plan": plan}
 
 
@@ -76,6 +78,7 @@ def learning_experience_node(
 ) -> TrainlyState:
     if runtime.context is None:
         raise ValueError("Provide TrainingContext with an existing vector store and model")
+    runtime.stream_writer({"stage": "learning_experience", "status": "Running"})
     if "training_request" not in state or "training_plan" not in state:
         raise ValueError(
             "Learning experience planning requires a training_request and training_plan"
@@ -84,6 +87,7 @@ def learning_experience_node(
         state["training_plan"], state["training_request"].target_audience
     )
     presentation = plan_presentation(lesson, runtime.context.model)
+    runtime.stream_writer({"stage": "learning_experience", "status": "Completed"})
     return {"lesson": lesson, "presentation_plan": presentation}
 
 
@@ -108,6 +112,7 @@ def adapt_learning_screen(
 def content_adaptation_node(state: TrainlyState, runtime: Runtime[TrainingContext]) -> TrainlyState:
     if runtime.context is None:
         raise ValueError("Provide TrainingContext with an existing vector store and model")
+    runtime.stream_writer({"stage": "content_adaptation", "status": "Running"})
     if "lesson" not in state:
         raise ValueError("Content adaptation requires a lesson")
     lesson = state["lesson"].model_copy(deep=True)
@@ -115,6 +120,7 @@ def content_adaptation_node(state: TrainlyState, runtime: Runtime[TrainingContex
         adapt_learning_screen(screen, lesson.target_audience, runtime.context)
         for screen in lesson.screens
     ]
+    runtime.stream_writer({"stage": "content_adaptation", "status": "Completed"})
     return {"adapted_lesson": lesson}
 
 

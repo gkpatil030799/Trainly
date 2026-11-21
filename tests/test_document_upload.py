@@ -194,7 +194,10 @@ def test_processing_does_not_block_ui_and_keeps_original_knowledge_base(upload_s
                 await user.should_see("Knowledge Base: Technical guides")
                 user.find(marker="close-upload-dialog").click()
                 assert not next(iter(user.find(marker="pdf-upload-dialog").elements)).value
-                assert not next(iter(user.find(marker="upload-documents").elements)).enabled
+                assert next(iter(user.find(marker="upload-documents").elements)).enabled
+                user.find(marker="upload-documents").click()
+                assert next(iter(user.find(marker="pdf-upload-dialog").elements)).value
+                user.find(marker="close-upload-dialog").click()
                 assert (
                     next(iter(user.find(marker="current-run-status").elements)).text == "Processing"
                 )
@@ -332,6 +335,11 @@ def test_registration_and_processing_emit_only_observed_milestones(upload_setup,
     assert all(snapshot["knowledge_base_id"] == kb_id for snapshot in snapshots)
     assert all(snapshot["filename"] == "guide.pdf" for snapshot in snapshots)
     assert snapshots[0]["source_id"] is None
+    assert snapshots[0]["event"] == "start"
+    assert all(snapshot["event"] == "update" for snapshot in snapshots[1:])
+    assert len({snapshot["run_id"] for snapshot in snapshots}) == 1
+    assert all(snapshot["kind"] == "ingestion" for snapshot in snapshots)
+    assert snapshots[0]["operation"] == "File received; registering PDF"
     assert len({snapshot["source_id"] for snapshot in snapshots[1:]}) == 1
 
 
@@ -345,7 +353,7 @@ def test_current_run_is_isolated_between_clients(upload_setup):
             await upload_fixture(first)
             await first.should_see("Success: processed and associated source")
             assert next(iter(first.find(marker="current-run-status").elements)).text == "Indexed"
-            await second.should_see("No ingestion started on this page.")
+            await second.should_see("No operation started on this page.")
             await second.should_not_see("Indexing and knowledge-base association completed")
             assert not next(iter(second.find(marker="upload-documents").elements)).enabled
 

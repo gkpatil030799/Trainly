@@ -715,3 +715,58 @@ def test_adaptation_node_requires_lesson_and_dependencies(dependencies, screen_a
     with pytest.raises(ValueError, match="Provide TrainingContext"):
         content_adaptation_node({}, Runtime())
     screen_adapter.assert_not_called()
+
+
+def test_real_graph_streams_stage_boundaries_without_checkpointing(
+    request_and_plan, dependencies, monkeypatch
+):
+    request, plan = request_and_plan
+    monkeypatch.setattr(training_workflow, "design_training", lambda *args: plan)
+    workflow = build_training_workflow()
+
+    events = list(
+        workflow.stream(
+            {"training_request": request}, context=dependencies, stream_mode=["custom", "updates"]
+        )
+    )
+
+    stages = ["training_design", "learning_experience", "content_adaptation"]
+    assert [event for mode, event in events if mode == "custom"] == [
+        {"stage": stage, "status": status}
+        for stage in stages
+        for status in ("Running", "Completed")
+    ]
+    updates = [event for mode, event in events if mode == "updates"]
+    assert [list(update) for update in updates] == [[stage] for stage in stages]
+    assert updates[-1]["content_adaptation"]["adapted_lesson"].screens[0].key_teaching_points == (
+        plan.modules[0].slides[0].key_teaching_points
+    )
+    assert workflow.checkpointer is None
+
+
+@pytest.mark.parametrize(
+    "failed_stage", ["training_design", "learning_experience", "content_adaptation"]
+)
+def test_real_graph_failure_stops_before_completed_event(
+    request_and_plan, dependencies, monkeypatch, failed_stage
+):
+    request, plan = request_and_plan
+    monkeypatch.setattr(training_workflow, "design_training", lambda *args: plan)
+    boundary = {
+        "training_design": "design_training",
+        "learning_experience": "plan_presentation",
+        "content_adaptation": "adapt_learning_screen",
+    }[failed_stage]
+    monkeypatch.setattr(
+        training_workflow, boundary, MagicMock(side_effect=RuntimeError("Unavailable"))
+    )
+    observed = []
+
+    with pytest.raises(RuntimeError, match="Unavailable"):
+        for event in build_training_workflow().stream(
+            {"training_request": request}, context=dependencies, stream_mode="custom"
+        ):
+            observed.append(event)
+
+    assert observed[-1] == {"stage": failed_stage, "status": "Running"}
+    assert {"stage": failed_stage, "status": "Completed"} not in observed

@@ -127,3 +127,14 @@ Official references followed:
 
 LangGraph was already installed through LangChain. It is now an explicit project
 dependency (`langgraph>=1,<2`), with the existing locked version retained.
+
+## Stage events
+
+Each existing node emits `{"stage": node_name, "status": "Running"}` immediately
+before its work and `"Completed"` only after it returns successfully, using the
+public `Runtime.stream_writer`. Callers may consume `stream_mode=["custom",
+"updates"]` to receive progress and model updates in one run. Ordinary `invoke()`
+callers retain the same results. Errors still propagate; consumers mark only the
+last active stage failed. No checkpointing or extra nodes are required.
+
+See the official [LangGraph streaming documentation](https://docs.langchain.com/oss/python/langgraph/streaming).
