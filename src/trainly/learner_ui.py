@@ -13,6 +13,9 @@ from trainly.lesson import Lesson
 from trainly.presentation import (
     PresentationPlan,
     ScreenPresentation,
+    VisualBlock,
+    chart_value,
+    numeric_options,
     resolve_screen_presentation,
     validate_screen_order,
 )
@@ -44,8 +47,18 @@ body {background:#F6F8FC;color:#14213D;font-family:Arial,sans-serif;}
 .explanation-card {padding:clamp(18px,3vw,28px);border:1px solid #E4E9F2;
   border-radius:16px;box-shadow:0 3px 12px rgba(26,49,91,.04);background:white;}
 .explanation-copy {font-size:18px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;}
+.stat-card {padding:24px;border-radius:18px;border:1px solid #DCE7F6;
+  background:linear-gradient(140deg,#F0F6FF,white);box-shadow:none;gap:10px;}
+.stat-number {font-size:clamp(26px,3vw,42px);font-weight:750;line-height:1.15;
+  color:#174FBC;overflow-wrap:anywhere;}
+.takeaway-card {padding:26px;border-radius:18px;background:#EEF6FF;
+  border-left:4px solid #2463EB;box-shadow:none;}
+.takeaway-copy {font-size:22px;font-weight:600;line-height:1.5;white-space:pre-wrap;}
+.supporting-detail {width:100%;border:1px solid #E4E9F2;border-radius:12px;}
+.supporting-detail .q-expansion-item__content {padding:8px 20px 20px;}
 .source-section {width:100%;background:#F5F7FB;border-radius:12px;}
-.source-section .q-item {min-height:52px;font-size:13px;}
+.source-section .q-item {min-height:52px;font-size:13px;overflow-wrap:anywhere;}
+.source-section pre {white-space:pre-wrap;overflow-wrap:anywhere;}
 .learner-nav .q-btn {border-radius:12px;min-height:46px;padding:0 22px;font-weight:600;}
 @media(max-width:1000px) {.learner-main {padding:18px;}.learning-card {padding:22px;}}
 """
@@ -179,6 +192,119 @@ def show_timeline(teaching_points: list[str], presentation: ScreenPresentation) 
                 )
 
 
+def show_numeric_block(point: str, block: VisualBlock) -> None:
+    """Render validated exact measures; derive labels from their original context."""
+    options = {option["text"]: option for option in numeric_options(point)}
+    with (
+        ui.grid(columns="repeat(auto-fit,minmax(min(100%,220px),1fr))")
+        .classes("w-full gap-4")
+        .mark(f"{block.kind}-block")
+    ):
+        for index, value in enumerate(block.values):
+            option = options[value]
+            label = block.labels[index] if block.labels else option["context"]
+            with ui.card().classes("stat-card w-full"):
+                ui.label(label).classes("text-lg font-semibold").mark("numeric-label")
+                ui.label(option["amount"]).classes("stat-number").mark("stat-value")
+                ui.label(option["unit"]).classes("text-sm font-semibold text-slate-600")
+                if option["period"]:
+                    ui.label(option["period"]).classes("text-sm text-slate-600")
+                if label != option["context"]:
+                    ui.label(option["context"]).classes("text-xs text-slate-600 leading-relaxed")
+
+
+def comparison_chart_options(point: str, block: VisualBlock) -> dict[str, object]:
+    """Adapt a validated pair to ECharts; keep source signs, scale and display text."""
+    offered = {option["text"]: option for option in numeric_options(point)}
+    options = [offered[value] for value in block.values]
+    currency = next((c for c in "$€£" if options[0]["amount"].startswith(c)), "")
+    data = []
+    for option in options:
+        number = chart_value(option["amount"])
+        data.append(
+            {
+                "value": number,
+                "label": {
+                    "show": True,
+                    "formatter": option["amount"],
+                    "position": "bottom" if number < 0 else "top",
+                },
+            }
+        )
+    return {
+        "animation": False,
+        "aria": {"enabled": True},
+        "grid": {"left": 12, "right": 20, "top": 45, "bottom": 15, "containLabel": True},
+        "xAxis": {
+            "type": "category",
+            "data": [option["period"] for option in options],
+            "axisLabel": {
+                "interval": 0,
+                "width": 72,
+                "overflow": "break",
+                "lineHeight": 16,
+                "hideOverlap": True,
+            },
+        },
+        "yAxis": {
+            "type": "value",
+            "name": f"{currency} {options[0]['unit']}".strip(),
+            "scale": False,
+        },
+        "series": [
+            {
+                "type": "bar",
+                "barMaxWidth": 90,
+                "itemStyle": {"color": "#2463EB"},
+                "data": data,
+            }
+        ],
+    }
+
+
+def show_value_chart(point: str, block: VisualBlock) -> None:
+    """Delegate plotting to NiceGUI/ECharts, with complete source context visible."""
+    option = next(option for option in numeric_options(point) if option["text"] == block.values[0])
+    label = block.labels[0] if block.labels else option["context"]
+    with ui.card().classes("explanation-card w-full").mark("bar_comparison-block"):
+        ui.label(label).classes("text-lg font-semibold").mark("numeric-label")
+        ui.echart(comparison_chart_options(point, block), renderer="svg").classes(
+            "w-full h-72"
+        ).mark("value-chart")
+        ui.label(" · ".join(block.values)).classes("text-sm text-slate-600")
+        if label != option["context"]:
+            ui.label(option["context"]).classes("text-xs text-slate-600 leading-relaxed")
+
+
+def show_takeaway(block: VisualBlock) -> None:
+    with ui.card().classes("takeaway-card w-full").mark("takeaway-block"):
+        ui.icon("lightbulb_outline", color="primary", size="24px").props('aria-hidden="true"')
+        ui.label(block.takeaway or "").classes("takeaway-copy")
+
+
+def show_composition(points: list[str], presentation: ScreenPresentation) -> None:
+    """Keep original points ordered and available underneath each visual emphasis."""
+    with ui.column().classes("w-full gap-5").mark("composition-layout"):
+        for block in presentation.blocks:
+            originals = [points[i - 1] for i in block.point_indices]
+            if block.kind == "explanation":
+                show_explanation(originals)
+                continue
+            if block.kind == "takeaway":
+                show_takeaway(block)
+            elif block.kind == "bar_comparison":
+                show_value_chart(originals[0], block)
+            else:
+                show_numeric_block(originals[0], block)
+            if block.takeaway != originals[0]:
+                with (
+                    ui.expansion("Full teaching point", icon="notes")
+                    .classes("supporting-detail")
+                    .mark("supporting-detail")
+                ):
+                    ui.label(originals[0]).classes("explanation-copy").mark("original-point")
+
+
 def show_learning_area(
     lesson: Lesson,
     index: int,
@@ -204,21 +330,19 @@ def show_learning_area(
                     "role=heading aria-level=1"
                 ).mark("screen-title")
             layout = resolve_screen_presentation(
-                presentation, index + 1, len(screen.key_teaching_points)
+                presentation,
+                index + 1,
+                len(screen.key_teaching_points),
+                screen.key_teaching_points,
             )
-            if presentation is not None:
-                kind = layout.presentation_type.replace("_", " ")
-                ui.label(f"Presentation: {kind}").classes("text-sm text-slate-500").mark(
-                    "presentation-type"
-                )
             if (
                 presentation is not None
                 and layout.presentation_type != presentation.presentation_type
             ):
-                ui.label(
-                    "Using Explanation: presentation structure is incomplete or invalid."
-                ).classes("text-sm text-slate-500")
-            if layout.presentation_type == "comparison":
+                ui.label("Showing complete teaching content.").classes("text-sm text-slate-500")
+            if layout.presentation_type == "composition":
+                show_composition(screen.key_teaching_points, layout)
+            elif layout.presentation_type == "comparison":
                 show_comparison(screen.key_teaching_points, layout)
             elif layout.presentation_type == "step_by_step_process":
                 show_process(screen.key_teaching_points, layout)
