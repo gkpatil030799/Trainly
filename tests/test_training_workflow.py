@@ -272,7 +272,7 @@ def test_graph_runs_real_design_and_grounding_flow_with_mocked_model_execution(
     assert isinstance(plan, TrainingPlan)
     assert plan.modules[0].slides[0].key_teaching_points == [point]
     assert plan.modules[0].slides[0].citations == [citation]
-    assert plan.learning_objectives == [f"Explain: {point}"]
+    assert plan.learning_objectives == draft.learning_objectives
     assert audit_path.exists()
     agent.invoke.assert_called_once()
     model.with_structured_output.return_value.invoke.assert_called_once()

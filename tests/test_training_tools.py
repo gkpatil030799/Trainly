@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from trainly import training_tools
 from trainly.training_design import SourceVersion
+from trainly.training_validation import source_citation
 
 
 @pytest.fixture
@@ -41,7 +42,7 @@ def test_tool_uses_existing_retrieval_and_preserves_all_citation_metadata(
     monkeypatch.setattr(training_tools, "retrieve_chunks", retrieve)
     store = MagicMock()
     search = training_tools.create_retrieval_tool(store, selected)
-    assert set(search.args) == {"query", "top_k"}
+    assert set(search.args) == {"query", "top_k", "continue_from"}
     assert search.invoke({"query": "Technical question?", "top_k": 3}) == chunks
     retrieve.assert_called_once_with(
         "Technical question?", store, top_k=3, source_versions=[selected[0].model_dump()]
@@ -111,3 +112,35 @@ def test_empty_selection_is_rejected_and_empty_results_remain_empty(monkeypatch,
     monkeypatch.setattr(training_tools, "retrieve_chunks", MagicMock(return_value=[]))
     search = training_tools.create_retrieval_tool(MagicMock(), selected)
     assert search.invoke({"query": "Technical question?"}) == []
+
+
+def test_continuation_reuses_exact_source_citation_without_embedding_query(
+    monkeypatch, selected, chunks
+):
+    retrieve = MagicMock()
+    following = MagicMock(return_value=chunks)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", retrieve)
+    monkeypatch.setattr(training_tools, "retrieve_following_chunks", following)
+    store = MagicMock()
+    search = training_tools.create_retrieval_tool(store, selected)
+    anchor = source_citation(chunks[0])
+    result = search.invoke({"continue_from": anchor.model_dump(), "top_k": 3})
+    assert result == chunks
+    following.assert_called_once_with(anchor, store, top_k=3)
+    retrieve.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "field,value", [("source_id", "other"), ("edition", "other"), ("pdf_sha256", "b" * 64)]
+)
+def test_continuation_cannot_change_selected_source_version(
+    monkeypatch, selected, chunks, field, value
+):
+    following = MagicMock()
+    monkeypatch.setattr(training_tools, "retrieve_following_chunks", following)
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    anchor = source_citation(chunks[0]).model_dump()
+    anchor[field] = value
+    with pytest.raises(ValueError, match="selected document version"):
+        search.invoke({"continue_from": anchor})
+    following.assert_not_called()

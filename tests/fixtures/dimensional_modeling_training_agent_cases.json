@@ -1,0 +1,1374 @@
+{
+  "review_status": "human_reviewed",
+  "purpose": "Human-reviewable evaluation inputs and criteria for the existing Training Design Agent.",
+  "input_convention": "Each request uses the existing TrainingRequest fields from training-design-run.json. Evidence citations use the existing SourceCitation fields.",
+  "scenario_assumptions": {
+    "target_audience": "Beginner BI analysts learning dimensional modeling",
+    "duration_minutes": 10,
+    "review_status": "human_reviewed",
+    "note": "The beginner audience and 10-minute duration are human-approved evaluation settings, not verified source facts. A draft may report incomplete coverage or unknown timing rather than add filler."
+  },
+  "retrieval_label_provenance": {
+    "path": "tests/fixtures/dimensional_modeling_retrieval_cases.json",
+    "review_status": "human_reviewed",
+    "note": "Retrieval evidence labels were approved in Step 6B. The five training cases, learning objectives, factual conditions, and scenario settings were approved in Step 7B. Rubric scoring rules remain pending human review."
+  },
+  "audit_reference": {
+    "path": ".cache/trainly/training-design-run.json",
+    "observed_topic": "human evolution",
+    "use": "Schema reference only; it is not a run of any of these Dimensional Modeling cases.",
+    "fields": [
+      "request",
+      "original_plan",
+      "evidence",
+      "initial_review",
+      "revision_feedback",
+      "revision_attempts",
+      "proposed_plan",
+      "revised_plan",
+      "final_review",
+      "final_plan",
+      "agent_prompt",
+      "verification_prompt",
+      "revision_prompt",
+      "model",
+      "reasoning_effort"
+    ],
+    "optional_fields": [
+      "proposed_plan",
+      "revised_plan"
+    ]
+  },
+  "review_rubric": {
+    "grounding": [
+      {
+        "criterion_id": "grounding-1",
+        "review_question": "Is every factual clause in each teaching point supported by exact source-version evidence retrieved in that run and cited on that slide?",
+        "audit_fields": [
+          "evidence",
+          "final_plan.modules[].slides[].citations",
+          "final_review.points"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "grounding-2",
+        "review_question": "Does each teaching point preserve applicable source scope, conditions, exceptions, alternatives, and uncertainty in its own wording?",
+        "audit_fields": [
+          "initial_review.points[].source_conditions",
+          "initial_review.points[].missing_conditions",
+          "final_review.points",
+          "final_plan"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "grounding-3",
+        "review_question": "Are citation identities and available pages preserved, with missing URL and edition provenance represented accurately?",
+        "audit_fields": [
+          "request.selected_sources",
+          "evidence",
+          "final_plan.modules[].slides[].citations"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "grounding-4",
+        "review_question": "Where evidence is insufficient, are dependent claims omitted and the gap recorded rather than filled from outside knowledge? Review model verification decisions against the actual passages.",
+        "audit_fields": [
+          "revision_feedback",
+          "final_review.points[].evidence_sufficient",
+          "final_plan.evidence_gaps"
+        ],
+        "review_status": "pending_human_review"
+      }
+    ],
+    "completeness": [
+      {
+        "criterion_id": "completeness-1",
+        "review_question": "Does the retained plan cover each case's required learning objective with a supported explanation? Explicitly record any missing objective even when the plan acknowledges the gap.",
+        "audit_fields": [
+          "final_plan.learning_objectives",
+          "final_plan.modules",
+          "final_plan.evidence_gaps"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "completeness-2",
+        "review_question": "Are definitions, examples, ordered steps or milestones, and necessary qualifications sufficient for the target audience without redundant filler?",
+        "audit_fields": [
+          "request.target_audience",
+          "original_plan",
+          "final_plan"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "completeness-3",
+        "review_question": "Do the final objectives and overview match retained content, with requested timing shortfalls or unknown durations disclosed?",
+        "audit_fields": [
+          "request.duration_minutes",
+          "final_plan.overview",
+          "final_plan.learning_objectives",
+          "final_plan.modules[].estimated_duration_minutes",
+          "final_plan.evidence_gaps"
+        ],
+        "review_status": "pending_human_review"
+      }
+    ],
+    "tool_efficiency": [
+      {
+        "criterion_id": "efficiency-1",
+        "review_question": "Did the agent retrieve source-appropriate evidence for each needed concept, with follow-ups informed by observed gaps? Treat alternative supporting chunks by their content rather than requiring only the listed essential IDs.",
+        "audit_fields": [
+          "evidence"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "efficiency-2",
+        "review_question": "Did each additional retrieval resolve a needed gap or add useful evidence? Identify repeated queries that add no relevant evidence, while considering the reason for each follow-up.",
+        "audit_fields": [
+          "evidence"
+        ],
+        "review_status": "pending_human_review"
+      },
+      {
+        "criterion_id": "efficiency-3",
+        "review_question": "Was the existing limit of six retrieve_training_evidence calls respected, with searching stopped when the supported scope was covered?",
+        "audit_fields": [
+          "evidence"
+        ],
+        "review_status": "pending_human_review"
+      }
+    ]
+  },
+  "observability_limitations": [
+    "The default audit contains deduplicated evidence but no ordered tool-call messages, query texts, per-call rankings, or explicit retrieval-call count. A flattened evidence union cannot prove necessity, nonredundancy, or compliance with the six-call limit.",
+    "For tool-efficiency review, use ordered tool messages from the same future run if available. Otherwise mark the affected criteria unassessable and explain the missing trace; do not infer a call count from evidence size or revision_attempts.",
+    "The default audit stores the latest run and can be overwritten. Future evaluation runs need distinct audit paths using the existing audit_path option to preserve individual results.",
+    "No outcome, score, factual verification decision, or expected finished TrainingPlan has been produced for these cases."
+  ],
+  "cases": [
+    {
+      "case_id": "dimensional-modeling-training-1",
+      "request": {
+        "topic": "Fact tables versus dimension tables in the guide's online sales model",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "retrieval_reference_question": "In the guide's online sales model, how do fact tables and dimension tables differ, and where do quantities, sales amounts, product descriptions, and date attributes belong?",
+      "required_concepts": [
+        {
+          "learning_objective": "Explain how fact tables hold measured events while dimension tables describe filtering, grouping, and labeling context.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-1:objective-1"
+        },
+        {
+          "learning_objective": "Identify quantity and net sales as fact measures, and product and calendar descriptors as dimension attributes.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-1:objective-2"
+        },
+        {
+          "learning_objective": "Explain how dimension keys link measured events to descriptive context.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:9",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:11"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-1:objective-3"
+        }
+      ],
+      "essential_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8"
+      ],
+      "supporting_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:9",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:11",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:27",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:30",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:44"
+      ],
+      "evidence": [
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+            "source_pages": [
+              3
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "A fact table holds measured events or observations at a declared grain."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8",
+            "source_pages": [
+              3
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Product attributes such as name, category, and brand belong in a product dimension; calendar attributes such as month and quarter belong in a date dimension."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:9",
+            "source_pages": [
+              3
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "In reports, dimension attributes provide the groupings while fact measures provide the quantities or amounts being summarized."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:11",
+            "source_pages": [
+              3
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "model keys identify relationships, not additional measures."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:27",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Are customer and product descriptors kept out of the numeric fact columns unless they are keys?"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+            "source_pages": [
+              8
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Use quantity and net_sales_amount as measures for each order line."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:30",
+            "source_pages": [
+              8
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "order_id, line_no, date_key, product_key, quantity, net_sales_amount"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:44",
+            "source_pages": [
+              12
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Descriptive context used to filter, group, and label facts."
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "expected_factual_conditions": [
+        {
+          "expectation": "Keep the example at its declared order-line grain when describing measured events.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Preserve the distinction between numeric measures and relationship keys.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:11",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Keep product attributes such as name/category/brand in the product dimension and month/quarter in the date dimension.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8"
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "limitations": [
+        "The table and field names are illustrative examples. Avoid turning them into a required schema for every organization.",
+        "Surrogate-key implementation, slowly changing dimensions, and engine-specific SQL are outside this case's required evidence."
+      ],
+      "review_rubric_categories": [
+        "grounding",
+        "completeness",
+        "tool_efficiency"
+      ],
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "dimensional-modeling-training-2",
+      "request": {
+        "topic": "Grain and additive measures in an order-line sales fact table",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "retrieval_reference_question": "For the guide's order-line sales model, what does one fact row represent, which measures can be summed, and why would summing unit prices or mixing full-order totals with line-level facts be unsafe?",
+      "required_concepts": [
+        {
+          "learning_objective": "Explain that one fact row represents one product line on one order, and that multiple product lines produce multiple fact rows.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:13",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-2:objective-1"
+        },
+        {
+          "learning_objective": "Explain when quantity and net sales can be summed in this simple exercise.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-2:objective-2"
+        },
+        {
+          "learning_objective": "Explain why summing unit prices and repeating full-order totals across order lines can give misleading totals.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-2:objective-3"
+        }
+      ],
+      "essential_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:13",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15"
+      ],
+      "supporting_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:12",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:14",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:28",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:44"
+      ],
+      "evidence": [
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:12",
+            "source_pages": [
+              4
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Grain is the meaning of one fact row."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:13",
+            "source_pages": [
+              4
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "One row = one product line on one order."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:14",
+            "source_pages": [
+              4
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Here the total quantity is 6 and total net sales is 110 monetary units; the two measures refer to the same order-line grain."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15",
+            "source_pages": [
+              4
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Unit price is not an additive total across order lines; use total sales or a carefully defined weighted average instead.",
+            "Quantity and net sales amount can usually be summed across the product and date dimensions for this simple exercise."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "each FactSalesLine row represents one product line on one completed sales order."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:28",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "choosing measures before declaring grain creates avoidable ambiguity."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+            "source_pages": [
+              8
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Do not store a full-order total on every line, because summing it would overstate order sales."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32",
+            "source_pages": [
+              9
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Every fact measure is valid at the declared grain."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:44",
+            "source_pages": [
+              12
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Precisely what one row in a fact table represents."
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "expected_factual_conditions": [
+        {
+          "expectation": "Limit additivity claims to shared fact definitions and grain in this simple product/date example; preserve the source's 'usually' qualification.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "State that unit price is not an additive total across order lines; the source suggests total sales or a carefully defined weighted average.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Explain mixed-grain or repeated-order-total double counting.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "limitations": [
+        "The evidence mentions a carefully defined weighted average but does not provide its formula; a formula is not a required learning objective.",
+        "The transaction rows and totals are fictional teaching examples."
+      ],
+      "review_rubric_categories": [
+        "grounding",
+        "completeness",
+        "tool_efficiency"
+      ],
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "dimensional-modeling-training-3",
+      "request": {
+        "topic": "Star schema versus snowflake dimensions for product-category reporting",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "retrieval_reference_question": "When choosing between a star schema and snowflake dimensions for product-category reporting, how do their table structures and trade-offs differ, and when does the guide suggest using each?",
+      "required_concepts": [
+        {
+          "learning_objective": "Explain a single descriptive product dimension versus a normalized Product/Subcategory/Category relationship path.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:17",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:19"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-3:objective-1"
+        },
+        {
+          "learning_objective": "Compare relationship complexity, report-author usability, and repeated attribute values.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:21"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-3:objective-2"
+        },
+        {
+          "learning_objective": "Explain conditional reasons to choose a simple star or preserve normalized dimensions.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:22",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:23"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-3:objective-3"
+        }
+      ],
+      "essential_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:17",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:19",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:21"
+      ],
+      "supporting_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:9",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:22",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:23",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:44"
+      ],
+      "evidence": [
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:9",
+            "source_pages": [
+              3
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "A star schema places a fact table at the center and connects it to surrounding dimension tables through keys."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:17",
+            "source_pages": [
+              5
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "A product dimension can store product name, subcategory, and category in one descriptive table."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18",
+            "source_pages": [
+              5
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Do not claim either design is universally faster or always superior. Storage, usability, source constraints, and engine behavior matter."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:19",
+            "source_pages": [
+              5
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "A product dimension can be split into related tables, for example Product → Subcategory → Category."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:21",
+            "source_pages": [
+              6
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Repeats category labels across products",
+            "May reduce repeated attribute values",
+            "More tables and joins to navigate"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:22",
+            "source_pages": [
+              6
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "A single DimProduct with both attributes keeps the reporting surface simple."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:23",
+            "source_pages": [
+              6
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "A snowflake may preserve that structure, but the reporting layer must handle additional relationships."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:44",
+            "source_pages": [
+              12
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "A dimension whose descriptive hierarchy is spread across normalized related tables."
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "expected_factual_conditions": [
+        {
+          "expectation": "Recommend a clear star for a small beginner-facing BI model only when reporting requirements and data realities support it.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Describe snowflaking as a deliberate normalization choice with additional relationship complexity.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:19",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:23"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Avoid universal speed or superiority claims; preserve conditional wording about repetition, usability, source constraints, and engine behavior.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:21"
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "limitations": [
+        "There are no performance measurements or benchmarks supporting universal claims.",
+        "A normalized dimension hierarchy is an example design choice, not a mandate to normalize every dimension."
+      ],
+      "review_rubric_categories": [
+        "grounding",
+        "completeness",
+        "tool_efficiency"
+      ],
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "dimensional-modeling-training-4",
+      "request": {
+        "topic": "The guide's six-step dimensional modeling exercise for a sales model",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "retrieval_reference_question": "I am building the guide's small sales model. What are its six modeling steps in order, and what relationship and reconciliation checks should I perform before using it in a dashboard?",
+      "required_concepts": [
+        {
+          "learning_objective": "Explain step 1: select the business process.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:25"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-1"
+        },
+        {
+          "learning_objective": "Explain step 2: declare the grain.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-2"
+        },
+        {
+          "learning_objective": "Explain step 3: identify dimension tables.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-3"
+        },
+        {
+          "learning_objective": "Explain step 4: identify facts at the declared grain.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-4"
+        },
+        {
+          "learning_objective": "Explain step 5: create and inspect dimension relationships.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-5"
+        },
+        {
+          "learning_objective": "Explain step 6: validate calculations and grouping.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-6"
+        },
+        {
+          "learning_objective": "Explain key resolution and reconciliation checks, including quantity 6 and net sales 110 for the illustrative source rows.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-4:objective-7"
+        }
+      ],
+      "essential_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:25",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31"
+      ],
+      "supporting_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:24",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:28",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32"
+      ],
+      "evidence": [
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:24",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "This is a learning exercise, not a company SOP."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:25",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "1 Select the business process"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "2 Declare the grain"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:28",
+            "source_pages": [
+              7
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Kimball's four-step design method starts with business process, grain, dimensions, and then facts."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+            "source_pages": [
+              8
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "3 Identify dimension tables",
+            "4 Identify facts at that grain"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31",
+            "source_pages": [
+              9
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "5 Create and inspect relationships",
+            "6 Validate calculations and grouping",
+            "verify total quantity 2 + 1 + 3 = 6 and total net sales 40 + 10 + 60 = 110.",
+            "Check that grouping by product and date neither duplicates nor loses fact rows."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32",
+            "source_pages": [
+              9
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Product and date keys match unique dimension records."
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "expected_factual_conditions": [
+        {
+          "expectation": "Keep the ordered process, grain, dimensions, facts, relationships, and validation sequence.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:25",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Keep all dimensions and measures consistent with the declared one-product-line-per-completed-order grain.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Use unique dimension keys, resolve intended dimension members, investigate missing keys, and ensure grouping neither duplicates nor loses fact rows.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Present the six steps as a hands-on teaching exercise; if mentioning Kimball's four-step method, distinguish it from this six-step expansion.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:24",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:28",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:32"
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "limitations": [
+        "Chunk 31 moves the step-6 heading after some explanatory text. The intended step order was checked against original PDF pages 7-9.",
+        "The guide delegates relationship directions and cardinalities to the selected BI platform; it does not specify one universal platform configuration."
+      ],
+      "review_rubric_categories": [
+        "grounding",
+        "completeness",
+        "tool_efficiency"
+      ],
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "dimensional-modeling-training-5",
+      "request": {
+        "topic": "Milestones and chronology in the guide's illustrative four-week implementation project",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "retrieval_reference_question": "In the guide's illustrative four-week implementation timeline, what milestones occur in order from kickoff through handoff, and how do these calendar milestones differ from the six modeling steps?",
+      "required_concepts": [
+        {
+          "learning_objective": "Explain kickoff and business questions followed by the grain checkpoint.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:34",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:35"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-5:objective-1"
+        },
+        {
+          "learning_objective": "Explain the first model draft, design review, and working-model availability milestones in sequence.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:36",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:39"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-5:objective-2"
+        },
+        {
+          "learning_objective": "Explain reconciliation, dashboard rehearsal, and final handoff milestones in sequence.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:40",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:41",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-5:objective-3"
+        },
+        {
+          "learning_objective": "Identify handoff deliverables and distinguish chronological project milestones from instructional modeling actions.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42"
+          ],
+          "review_status": "human_reviewed",
+          "objective_id": "dimensional-modeling-training-5:objective-4"
+        }
+      ],
+      "essential_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:34",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:35",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:36",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:39",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:40",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:41",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42"
+      ],
+      "supporting_chunk_ids": [
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:33",
+        "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:38"
+      ],
+      "evidence": [
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:33",
+            "source_pages": [
+              10
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "This dated calendar describes example delivery milestones. It is not a required sequence for every data project."
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:34",
+            "source_pages": [
+              10
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Kickoff and business questions"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:35",
+            "source_pages": [
+              10
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Grain checkpoint"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:36",
+            "source_pages": [
+              10
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "First model draft"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37",
+            "source_pages": [
+              10
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Design review",
+            "The dates are invented for teaching a chronological milestone view;"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:38",
+            "source_pages": [
+              11
+            ]
+          },
+          "evidence_role": "supporting_optional_context",
+          "excerpts": [
+            "Weeks 3-4: validate and hand off"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:39",
+            "source_pages": [
+              11
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Working model available"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:40",
+            "source_pages": [
+              11
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Reconciliation checkpoint"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:41",
+            "source_pages": [
+              11
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Dashboard rehearsal"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "citation": {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+            "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42",
+            "source_pages": [
+              11
+            ]
+          },
+          "evidence_role": "essential_evidence",
+          "excerpts": [
+            "Example handoff milestone",
+            "Provide the grain definition, model diagram, data dictionary, reconciliation notes, and known limitations.",
+            "A calendar milestone and a design step are related but are not the same kind of information."
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "expected_factual_conditions": [
+        {
+          "expectation": "Describe the four-week calendar as an invented teaching illustration rather than a required project schedule or an industry standard.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:33",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Keep the ordered eight milestones from kickoff through handoff; report missing evidence if the actual run does not retrieve one of the required portions.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:34",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:35",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:36",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:39",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:40",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:41",
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Include grain definition, model diagram, data dictionary, reconciliation notes, and known limitations when discussing handoff deliverables.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42"
+          ],
+          "review_status": "human_reviewed"
+        },
+        {
+          "expectation": "Distinguish dates/events from the six instructional design steps.",
+          "evidence_chunk_ids": [
+            "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42"
+          ],
+          "review_status": "human_reviewed"
+        }
+      ],
+      "limitations": [
+        "The original PDF has dated calendar labels, but indexed chunks omit those dates. Exact calendar dates are not required or supportable from these indexed references.",
+        "Individual milestones are fragmented across eight essential chunks; a single generic timeline overview does not cover the full sequence."
+      ],
+      "review_rubric_categories": [
+        "grounding",
+        "completeness",
+        "tool_efficiency"
+      ],
+      "review_status": "human_reviewed"
+    }
+  ]
+}

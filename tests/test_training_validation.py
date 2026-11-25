@@ -7,10 +7,12 @@ import pytest
 from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain.agents.middleware.tool_call_limit import ToolCallLimitExceededError
 from langchain_core.messages import AIMessage, ToolMessage
+from langchain_openai import ChatOpenAI
 from pydantic import ValidationError
 
 from trainly import training_agent
 from trainly.training_design import SourceCitation, TrainingPlan, TrainingRequest
+from trainly.training_revision import collect_revision_feedback
 from trainly.training_validation import (
     GroundingReview,
     PointReview,
@@ -218,6 +220,147 @@ def test_one_structured_call_checks_conditions_and_removes_unsupported_claims(
     filtered = remove_unsupported_points(plan, result)
     assert len(filtered.modules[0].slides[0].key_teaching_points) == 1
     assert "Always use a tray" in filtered.evidence_gaps[0]
+
+
+def test_case_one_grain_shorthand_keeps_its_source_backed_context_and_outline(
+    monkeypatch,
+    training_request,
+    chunk,
+    plan,
+    tmp_path,
+):
+    # Actual Case 1 wording and retrieved chunk 26's grain declaration.
+    chunk["text"] = (
+        "2 Declare the grain\nWrite an unambiguous one-sentence contract: each "
+        "FactSalesLine row represents one product line on one completed sales order. "
+        "An order containing multiple product lines contributes multiple rows. "
+        "All dimensions and facts must be consistent with this declaration."
+    )
+    slide = plan.modules[0].slides[0]
+    slide.title = "Grain as the boundary for facts vs dimensions"
+    slide.key_teaching_points = [
+        "Each FactSalesLine row represents one product line on one completed sales order; "
+        "an order with multiple product lines contributes multiple rows.",
+        "All dimensions and facts in the model must be consistent with the declared "
+        "one-row-per-order-line grain.",
+    ]
+    plan.learning_objectives = ["Explain how the declared grain constrains facts and dimensions."]
+    plan.evidence_gaps = []
+    original = plan.model_copy(deep=True)
+    evidence = collect_evidence([message([chunk])], training_request)
+    review = GroundingReview(
+        points=[
+            PointReview(
+                point_id=f"0:0:{i}",
+                source_conditions=[chunk["text"]],
+                missing_conditions=[],
+                evidence_sufficient=True,
+                supported=True,
+                reason="The preceding declaration makes the shorthand's scope clear."
+                if i
+                else "Supported declaration.",
+                context_point_ids=["0:0:0"] if i else [],
+            )
+            for i in range(2)
+        ]
+    )
+    model = MagicMock(spec=ChatOpenAI, model_name="technical-mock", reasoning_effort=None)
+    model.with_structured_output.return_value.invoke.return_value = review
+    monkeypatch.setattr(
+        training_agent, "generate_training_draft", MagicMock(return_value=(plan, evidence))
+    )
+    result = training_agent.design_training(
+        training_request,
+        MagicMock(),
+        model,
+        audit_path=tmp_path / "case-one.json",
+    )
+    assert result.modules[0].title == original.modules[0].title
+    assert result.modules[0].estimated_duration_minutes == 10
+    assert result.modules[0].slides[0].title == original.modules[0].slides[0].title
+    assert (
+        result.modules[0].slides[0].key_teaching_points
+        == original.modules[0].slides[0].key_teaching_points
+    )
+    assert result.learning_objectives == original.learning_objectives
+    assert result.evidence_gaps == []
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    payload = json.loads(model.with_structured_output.return_value.invoke.call_args.args[0][1][1])
+    assert [p["text"] for p in payload[0]["points"]] == slide.key_teaching_points
+    assert payload[0]["evidence"] == [chunk]
+    audit = json.loads((tmp_path / "case-one.json").read_text())
+    assert audit["revision_attempts"] == 0
+    assert audit["final_review"]["points"][1]["context_point_ids"] == ["0:0:0"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"supported": False},
+        {"evidence_sufficient": False},
+        {"missing_conditions": ["Missing scope"]},
+    ],
+)
+def test_failed_qualifier_cannot_leave_dependent_shorthand_behind(
+    training_request, chunk, plan, change
+):
+    plan.modules[0].slides[0].key_teaching_points = [
+        "Required qualifying context.",
+        "Dependent shorthand.",
+        "Further dependent shorthand.",
+        "Independent supported instruction.",
+    ]
+    slides = prepare_review(plan, collect_evidence([message([chunk])], training_request))
+    decisions = [
+        PointReview(
+            point_id=f"0:0:{i}",
+            source_conditions=[chunk["text"]],
+            missing_conditions=[],
+            evidence_sufficient=True,
+            supported=True,
+            reason="Source-supported in context.",
+            context_point_ids=[f"0:0:{i - 1}"] if i in {1, 2} else [],
+        )
+        for i in range(4)
+    ]
+    decisions[0] = decisions[0].model_copy(update=change)
+    review = GroundingReview(points=decisions)
+    assert set(collect_revision_feedback(slides, review)) == {"0:0:0", "0:0:1", "0:0:2"}
+    retained = remove_unsupported_points(plan, review)
+    assert retained.modules[0].slides[0].key_teaching_points == [
+        "Independent supported instruction."
+    ]
+    assert any("Required teaching context did not pass" in gap for gap in retained.evidence_gaps)
+
+
+@pytest.mark.parametrize("reference", ["unknown", "0:0:0", "0:1:0"])
+def test_context_references_must_be_other_points_on_the_same_slide(
+    training_request,
+    chunk,
+    plan,
+    reference,
+):
+    plan.modules[0].slides.append(plan.modules[0].slides[0].model_copy(deep=True))
+    slides = prepare_review(plan, collect_evidence([message([chunk])], training_request))
+    review = GroundingReview(
+        points=[
+            PointReview(
+                point_id=f"0:{si}:{pi}",
+                source_conditions=[],
+                missing_conditions=[],
+                evidence_sufficient=True,
+                supported=True,
+                reason="Supported.",
+                context_point_ids=[reference] if (si, pi) == (0, 0) else [],
+            )
+            for si in range(2)
+            for pi in range(2)
+        ]
+    )
+    model = MagicMock()
+    model.with_structured_output.return_value.invoke.return_value = review
+    with pytest.raises(ValueError, match="same slide"):
+        review_teaching_points(slides, model)
 
 
 def test_missing_evidence_skips_llm_and_cannot_produce_fabricated_plan(plan):
@@ -489,7 +632,11 @@ def test_older_verdicts_without_completeness_checks_are_invalid():
         )
 
 
-def test_each_verification_entry_contains_only_its_own_claim(training_request, chunk, plan):
+def test_verification_preserves_ordered_same_slide_context_and_source_safeguards(
+    training_request,
+    chunk,
+    plan,
+):
     slides = prepare_review(plan, collect_evidence([message([chunk])], training_request))
     model = MagicMock()
     model.with_structured_output.return_value.invoke.return_value = GroundingReview(
@@ -508,9 +655,12 @@ def test_each_verification_entry_contains_only_its_own_claim(training_request, c
     review_teaching_points(slides, model)
     sent = model.with_structured_output.return_value.invoke.call_args.args[0]
     entries = json.loads(sent[1][1])
-    assert len(entries) == 2
-    for index, entry in enumerate(entries):
-        assert set(entry) == {"point_id", "text", "evidence"}
-        assert entry["point_id"] == f"0:0:{index}"
-        assert entry["text"] == plan.modules[0].slides[0].key_teaching_points[index]
-        assert entry["evidence"] == [chunk]
+    assert len(entries) == 1
+    assert entries[0]["evidence"] == [chunk]
+    assert entries[0]["points"] == [
+        {"point_id": f"0:0:{i}", "text": text}
+        for i, text in enumerate(plan.modules[0].slides[0].key_teaching_points)
+    ]
+    assert "NEVER independent source evidence" in sent[0][1]
+    assert "explicit universal claim" in sent[0][1]
+    assert "Do not borrow context from other slides" in sent[0][1]

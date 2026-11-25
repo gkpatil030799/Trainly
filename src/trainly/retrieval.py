@@ -95,6 +95,47 @@ def retrieve_cited_chunks(
     return [chunks[key] for key in requested]
 
 
+def retrieve_following_chunks(
+    anchor: SourceCitation,
+    store: PGVectorStore,
+    top_k: int = 5,
+) -> list[dict[str, object]]:
+    """Read the next indexed source chunks using verified links, without embeddings."""
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+        raise ValueError("Top-K must be a positive integer")
+    current = retrieve_cited_chunks([anchor], store)[0]
+    if type(current.get("chunk_order")) is not int or cast(int, current["chunk_order"]) < 1:
+        raise ValueError("Source continuation unavailable: indexed chunk order is missing")
+    seen = {anchor.chunk_id}
+    chunks = []
+    for _ in range(top_k):
+        if "next_chunk_id" not in current:
+            raise ValueError("Source continuation unavailable: indexed chunk links are missing")
+        next_id = current["next_chunk_id"]
+        if next_id is None:
+            break
+        if not isinstance(next_id, str) or not next_id.strip() or next_id in seen:
+            raise ValueError("Invalid or cyclic source continuation link")
+        citation = SourceCitation(
+            source_id=anchor.source_id,
+            edition=anchor.edition,
+            pdf_sha256=anchor.pdf_sha256,
+            chunk_id=next_id,
+        )
+        following = retrieve_cited_chunks([citation], store)[0]
+        if (
+            following.get("previous_chunk_id") != current["chunk_id"]
+            or type(current.get("chunk_order")) is not int
+            or type(following.get("chunk_order")) is not int
+            or cast(int, following["chunk_order"]) != cast(int, current["chunk_order"]) + 1
+        ):
+            raise ValueError("Inconsistent indexed source continuation links")
+        chunks.append(following)
+        seen.add(next_id)
+        current = following
+    return chunks
+
+
 def retrieve_chunks(
     question: str,
     store: PGVectorStore,

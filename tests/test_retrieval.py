@@ -6,6 +6,7 @@ import pytest
 from langchain_core.documents import Document
 from langchain_postgres.v2.indexes import DistanceStrategy
 
+from trainly import training_tools
 from trainly.embeddings import DIMENSIONS, MODEL
 from trainly.retrieval import (
     TABLE_NAME,
@@ -16,7 +17,9 @@ from trainly.retrieval import (
     initialize_vector_table,
     retrieve_chunks,
     retrieve_cited_chunks,
+    retrieve_following_chunks,
 )
+from trainly.training_design import SourceVersion
 from trainly.training_validation import source_citation
 
 
@@ -147,6 +150,122 @@ def test_exact_lookup_deduplicates_citations_and_empty_list_needs_no_query(recor
 
 def test_vector_identity_stays_compatible_with_existing_imported_records(records):
     assert chunk_vector_id(records[0]) == "41639ec7-29bb-577f-9fd4-cfd3c5b1129c"
+
+
+@pytest.fixture
+def linked_records(records):
+    base = {k: v for k, v in records[0].items() if k != "embedding"}
+    ids = [
+        "section-intro",
+        "checkpoint-z",
+        "sparse-model",
+        "checkpoint-a",
+        "sparse-rehearsal",
+        "handoff",
+    ]
+    return [
+        {
+            **base,
+            "chunk_id": key,
+            "text": f"Indexed evidence {key}.",
+            "chunk_order": i + 1,
+            "previous_chunk_id": ids[i - 1] if i else None,
+            "next_chunk_id": ids[i + 1] if i + 1 < len(ids) else None,
+        }
+        for i, key in enumerate(ids)
+    ]
+
+
+def linked_store(rows):
+    indexed = {
+        chunk_vector_id(row): Document(page_content=row["text"], metadata=row) for row in rows
+    }
+    store = MagicMock()
+    store.get_by_ids.side_effect = lambda ids: [indexed[key] for key in ids if key in indexed]
+    return store
+
+
+def test_source_continuation_reads_actual_link_order_without_similarity_search(linked_records):
+    store = linked_store(linked_records)
+    result = retrieve_following_chunks(source_citation(linked_records[0]), store, top_k=5)
+    assert result == linked_records[1:]
+    store.similarity_search_with_relevance_scores.assert_not_called()
+    assert all(r["source_pages"] == [1] and r["pdf_sha256"] == "a" * 64 for r in result)
+
+
+def test_source_continuation_respects_cutoff_and_source_end(linked_records):
+    store = linked_store(linked_records)
+    assert (
+        retrieve_following_chunks(source_citation(linked_records[0]), store, top_k=1)
+        == linked_records[1:2]
+    )
+    assert store.get_by_ids.call_count == 2
+    assert retrieve_following_chunks(source_citation(linked_records[-1]), store) == []
+
+
+def test_continuation_recovers_sparse_ordered_items_omitted_by_top_k(monkeypatch, linked_records):
+    ranked = [linked_records[i] for i in [0, 3, 5]]
+    retrieve = MagicMock(return_value=ranked)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", retrieve)
+    version = SourceVersion.model_validate(
+        {k: linked_records[0][k] for k in SourceVersion.model_fields}
+    )
+    store = linked_store(linked_records)
+    tool = training_tools.create_retrieval_tool(store, [version])
+    first = tool.invoke({"query": "Complete ordered milestones"})
+    following = tool.invoke({"continue_from": source_citation(first[0]).model_dump(), "top_k": 5})
+    missing = {linked_records[i]["chunk_id"] for i in [2, 4]}
+    assert not missing & {r["chunk_id"] for r in first}
+    assert missing <= {r["chunk_id"] for r in following}
+    assert following == linked_records[1:]
+    retrieve.assert_called_once_with(
+        "Complete ordered milestones", store, top_k=5, source_versions=[version.model_dump()]
+    )
+    store.similarity_search_with_relevance_scores.assert_not_called()
+
+
+@pytest.mark.parametrize("top_k", [0, -1, True])
+def test_source_continuation_rejects_invalid_cutoffs_before_reading(records, top_k):
+    store = MagicMock()
+    with pytest.raises(ValueError, match="Top-K"):
+        retrieve_following_chunks(source_citation(records[0]), store, top_k=top_k)
+    store.get_by_ids.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "problem",
+    ["missing_links", "missing_order", "cycle", "backlink", "order", "missing", "wrong_version"],
+)
+def test_source_continuation_fails_closed_on_broken_links_or_version_mismatch(
+    linked_records, problem
+):
+    if problem == "missing_links":
+        del linked_records[0]["next_chunk_id"]
+    if problem == "missing_order":
+        linked_records[0]["chunk_order"] = None
+        linked_records[0]["next_chunk_id"] = None
+    if problem == "cycle":
+        linked_records[1]["next_chunk_id"] = linked_records[0]["chunk_id"]
+    if problem == "backlink":
+        linked_records[1]["previous_chunk_id"] = "other"
+    if problem == "order":
+        linked_records[1]["chunk_order"] = 99
+    if problem == "missing":
+        linked_records.pop(1)
+    store = linked_store(linked_records)
+    if problem == "wrong_version":
+        original = store.get_by_ids.side_effect
+
+        def wrong_version(ids):
+            result = original(ids)
+            if result and result[0].metadata["chunk_order"] == 2:
+                result[0].metadata = {**result[0].metadata, "pdf_sha256": "b" * 64}
+            return result
+
+        store.get_by_ids.side_effect = wrong_version
+    with pytest.raises(ValueError):
+        retrieve_following_chunks(source_citation(linked_records[0]), store, top_k=5)
+    store.similarity_search_with_relevance_scores.assert_not_called()
 
 
 def test_import_reuses_vectors_and_preserves_metadata_and_version_identity(records):
