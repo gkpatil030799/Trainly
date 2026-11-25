@@ -86,6 +86,53 @@ def test_one_structured_call_references_screens_without_changing_lesson(lesson, 
         }
 
 
+@pytest.mark.parametrize(
+    "title,points",
+    [
+        (
+            "Steps 7–8 — Inspect and validate the fixture",
+            [
+                "Step 7: Connect the fixture to its labeled port.",
+                "Inspect the connection; use settings supported by the fixture model.",
+                "Step 8: Investigate failed checks before declaring the fixture ready.",
+            ],
+        ),
+        (
+            "Fixture validation guidance",
+            [
+                "Check the label matches the connector.",
+                "The sample readings are illustrative, not universal acceptance limits.",
+                "Review discrepancies before presenting the fixture as ready.",
+            ],
+        ),
+    ],
+)
+def test_process_guardrails_reach_planner_without_rewriting_risky_screens(
+    lesson, model, title, points
+):
+    """Check prompt delivery and preservation, not a mocked model's semantic judgment."""
+    lesson.screens = [lesson.screens[0].model_copy(deep=True)]
+    lesson.screens[0].title = title
+    lesson.screens[0].key_teaching_points = points
+    before = lesson.model_dump()
+    model.with_structured_output.return_value.invoke.return_value = PresentationPlan(
+        screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+    )
+
+    plan_presentation(lesson, model)
+
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    messages = model.with_structured_output.return_value.invoke.call_args.args[0]
+    prompt = messages[0][1]
+    assert "each complete point must represent one distinct action" in prompt
+    assert "meaningful sequence" in prompt
+    assert "renderer automatically labels points Step 1–N" in prompt
+    assert "conflict with instructional step numbers already in the title or points" in prompt
+    assert "Prefer explanation for mixed procedural guidance, validation checks" in prompt
+    assert json.loads(messages[1][1])["lesson"] == before
+    assert lesson.model_dump() == before
+
+
 @pytest.mark.parametrize("references", [[1, 2, 3], [1, 2, 3, 4, 5], [1, 2, 2, 4], [2, 1, 3, 4]])
 def test_missing_extra_duplicate_or_reordered_screens_are_rejected(lesson, model, references):
     model.with_structured_output.return_value.invoke.return_value = PresentationPlan(

@@ -1,0 +1,2467 @@
+{
+  "review_status": "human_reviewed",
+  "purpose": "Step 8C human-approved evaluation cases for Learning Experience presentation planning. Generated layout suitability judgments remain pending human review.",
+  "input_convention": {
+    "training_case_fixture": "tests/fixtures/dimensional_modeling_training_agent_cases.json",
+    "training_case_fixture_sha256": "74dea019ec490b84a738ea72b88ca044237705e69a638817ad04093c842aa9a0",
+    "lesson_conversion": "training_plan_to_lesson(input_training_plan, request.target_audience)",
+    "agent_entry_point": "training_workflow.learning_experience_node → presentation.plan_presentation",
+    "presentation_prompt_version": "presentation-planning-v2",
+    "reference_indexing": "Screen numbers and teaching-point indices are ONE-BASED after modules/slides are flattened in original order.",
+    "approved_context": "Resolve approved_objective_ids, factual conditions, evidence and parsing limitations in the unchanged training-case fixture. These are context, not a whitelist of mandatory citations or instructions to repair an inherited plan gap.",
+    "proposal_scope": "The user approved these five evaluation cases in Step 8C, including the Case 4 wording clarification. Saved TrainingPlans and future generated layouts are not automatically human-approved."
+  },
+  "layout_contract": {
+    "models": "src/trainly/presentation.py: PresentationPlan and ScreenPresentation",
+    "renderer": "src/trainly/learner_ui.py: show_learning_area, show_explanation, show_comparison, show_process, show_timeline",
+    "common_interface": {
+      "screens": "Nonempty list of ScreenPresentation, exactly one per original screen in original order.",
+      "screen_number": "Strict positive integer, ONE-BASED.",
+      "presentation_type": "One of the four exact names below.",
+      "point_indices": "List of strict positive integers, default [].",
+      "comparison_groups": "List of lists of strict positive integers, default [].",
+      "shared_point_indices": "List of strict positive integers, default [].",
+      "extra_fields": "Forbidden. No new dates, text, headings, group names, citations or visuals."
+    },
+    "layouts": [
+      {
+        "presentation_type": "explanation",
+        "interface": "All index/group lists empty. Renderer shows every original point in order as a card."
+      },
+      {
+        "presentation_type": "timeline",
+        "interface": "At least two points. point_indices must equal [1,…,N]; groups/shared empty. Renderer labels entries Stage 1…N, with original complete text and no date field.",
+        "semantic_condition": "Every entire point is one distinct chronological event/stage; no generic qualification, phase overview alongside its own events, repeated event or multi-event point."
+      },
+      {
+        "presentation_type": "step_by_step_process",
+        "interface": "At least two points. point_indices must equal [1,…,N]; groups/shared empty. Renderer uses a vertical stepper with local Step 1…N labels.",
+        "semantic_condition": "Every entire point is an action in an explicit sequence; warnings, options and explanations must not become invented extra procedural steps."
+      },
+      {
+        "presentation_type": "comparison",
+        "interface": "point_indices empty. Exactly two nonempty comparison_groups; shared_point_indices may be empty. The sorted union must equal [1,…,N] once, and each group/shared list stays in original order. Renderer labels Group 1, Group 2 and Shared information.",
+        "semantic_condition": "Groups represent contrasting alternatives; shared conditions remain applicable and understandable. Do not split whole points to force columns."
+      }
+    ],
+    "fallback": "resolve_screen_presentation returns Explanation for unsafe/incomplete structures; structural acceptance alone does not establish pedagogical suitability. Inspect requested and resolved layouts separately.",
+    "renderer_scope": "These four implementations are in NiceGUI. The separate Streamlit lesson_viewer currently falls back to explanation for specialized layouts."
+  },
+  "review_rubric": {
+    "review_status": "human_reviewed",
+    "deterministic_checks": [
+      {
+        "criterion_id": "schema_and_screens",
+        "check": "Validate with existing PresentationPlan and validate_screen_order. No missing, extra, duplicate or reordered screen references."
+      },
+      {
+        "criterion_id": "complete_point_mapping",
+        "check": "Use resolve_screen_presentation to inspect structural safety. Every original point appears exactly once; do not silently treat a fallback as successful execution of the requested specialized layout."
+      },
+      {
+        "criterion_id": "unchanged_lesson",
+        "check": "Compare input/output Lesson content: titles, audience, objectives, complete point text, citations including exact source identity/pages/uncertainty, screen order, status, evidence gaps and duration remain unchanged. Presentation planning returns indices, not rewritten content."
+      },
+      {
+        "criterion_id": "reference_order",
+        "check": "Verify original screen/point positions and the case ordering_expectations anchors are retained. This proves index preservation, not that invented semantics or causal relationships are correct."
+      },
+      {
+        "criterion_id": "citation_preservation",
+        "check": "Preserve every input SourceCitation field and selected source version. Copying valid citation metadata is not proof of semantic grounding."
+      }
+    ],
+    "human_or_future_llm_judgments": [
+      {
+        "criterion_id": "suitability",
+        "review_question": "Does each resolved layout match actual content? Accept reasonable alternatives, including Explanation. Do not require all four types or a fixed screen layout."
+      },
+      {
+        "criterion_id": "information_and_qualifications",
+        "review_question": "Are all supplied teaching points and essential information understandable, with conditions, exceptions and examples still attached to what they qualify? Do not penalize layout planning for inherited missing teaching content."
+      },
+      {
+        "criterion_id": "semantic_order",
+        "review_question": "Do process/timeline choices preserve the source sequence without inventing events, steps, chronology, dates or cause? Distinguish local renderer numbering, phase labels and the guide’s actual steps/milestones."
+      },
+      {
+        "criterion_id": "readability_and_evidence",
+        "review_question": "Are comparison groups meaningful and shared qualifiers clear, and are source references still accessible? Semantic source support needs source evidence/human review; it is separate from metadata preservation."
+      }
+    ],
+    "decision_recording": "Record observations and disagreements for human approval later. No scores or automatic approval in Step 8A; do not constrain wording/slide counts beyond this index-only agent’s existing no-rewrite contract."
+  },
+  "limitations": [
+    "AGENTS.md was not present in the repository or checked ancestor directories.",
+    "No Learning Experience Agent invocation or browser rendering is performed here. Renderer compatibility describes existing interfaces, not a live test result.",
+    "Full retrieved evidence and trace history remain in the original local audits; this fixture includes the actual final plans and source citations, not replacement retrieval ground truth.",
+    "Incomplete timing, verifier exclusions, source parsing limits and other input defects must stay visible and be reviewed separately from layout suitability.",
+    "No requirement that all four layouts appear: current immutable screens may not contain a semantically clean process screen. Human review should resolve conditional process alternatives."
+  ],
+  "cases": [
+    {
+      "case_id": "dimensional-modeling-learning-experience-1",
+      "review_status": "human_reviewed",
+      "training_case_id": "dimensional-modeling-training-1",
+      "request": {
+        "topic": "Fact tables versus dimension tables in the guide's online sales model",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "source_version": {
+        "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+        "edition": "",
+        "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+      },
+      "input_provenance": {
+        "step": "7E",
+        "training_plan_path": ".cache/trainly/evaluation/case-1-verification-fix-20261124T231429Z/training-plan.json",
+        "training_plan_file_sha256": "149538c05d001cccb0086fdd653344c6a33ca451d568f8f59521e5879cbab050",
+        "audit_path": ".cache/trainly/evaluation/case-1-verification-fix-20261124T231429Z/audit.json",
+        "audit_file_sha256": "52915140c6ab4aea462e2dcc9a98ac2a5c0663cc24168c1857fd4a7c997158da",
+        "note": "Plan snapshot below is the saved final output, not an expected answer or newly generated plan. Cache paths are optional local provenance; the snapshot is portable."
+      },
+      "input_training_plan": {
+        "title": "Fact tables vs. dimension tables (Online Sales model)",
+        "overview": "Incomplete draft: Fact tables versus dimension tables in the guide's online sales model, for Beginner BI analysts learning dimensional modeling. Contains 17 teaching points retained after evidence review.",
+        "learning_objectives": [
+          "Explain: How the declared grain determines what a fact table row represents in the online sales model.",
+          "Explain: What belongs in a fact table (measured events, measures, and dimension keys) versus what belongs in dimension tables (descriptive attributes used to filter/label/group).",
+          "Explain: How FactSalesLine connects to DimDate and DimProduct via keys/relationships and how to validate that aggregations reconcile to the line-level source.",
+          "Explain: How a star schema product dimension differs from a snowflaked product dimension in relationship path complexity for report authors."
+        ],
+        "modules": [
+          {
+            "title": "Core table roles in the online sales model",
+            "estimated_duration_minutes": 4,
+            "slides": [
+              {
+                "title": "Declared grain: what a FactSalesLine row represents",
+                "key_teaching_points": [
+                  "Start by writing an unambiguous grain contract for the fact table: in this model, each FactSalesLine row represents one product line on one completed sales order.",
+                  "Implication of the grain: an order with multiple product lines contributes multiple fact rows (not a single order summary row).",
+                  "All chosen dimensions and facts must be consistent with the declared grain before selecting fields."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "2 Declare the grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/93"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:13",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "Declared sales grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/41"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Fact tables vs dimension tables: purpose and contents",
+                "key_teaching_points": [
+                  "Fact table role: holds measured events/observations at a declared grain; in the simple online sales model, each row could describe one order line (purchased item, date, quantity, net sales amount).",
+                  "Fact table structure: dimension keys connect each event to descriptive context.",
+                  "Dimension table role: describes entities used to filter, label, or group facts (e.g., product attributes like name/category/brand; calendar attributes like month/quarter)."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      3
+                    ],
+                    "section_headings": [
+                      "Fact table"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/24"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      3
+                    ],
+                    "section_headings": [
+                      "Dimension table"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/26"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Applying the distinction in the simple online sales model",
+            "estimated_duration_minutes": null,
+            "slides": [
+              {
+                "title": "What goes into FactSalesLine vs DimDate/DimProduct (and what to avoid)",
+                "key_teaching_points": [
+                  "Identify measures at the order-line grain: use quantity and net_sales_amount for each order line; keep line identifiers and foreign keys needed to join dimensions.",
+                  "Avoid placing full-order totals on every order line because summing would overstate order sales.",
+                  "Example field lists are illustrative/for teaching; they are not an endorsed schema specification for any real organization."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      8
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 3-4"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/105",
+                      "#/texts/106",
+                      "#/texts/107",
+                      "#/texts/108",
+                      "#/texts/109"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:30",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      8
+                    ],
+                    "section_headings": [
+                      "A COMPACT DATA DICTIONARY"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/tables/4",
+                      "#/texts/111"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Keys and relationships: connecting facts to dimensions",
+                "key_teaching_points": [
+                  "At the fact row level, include dimension keys (e.g., date_key and product_key) to link each measured event to its descriptive dimensions.",
+                  "Each fact row should link to descriptive dimensions at the same level of detail; model keys identify relationships, not additional measures.",
+                  "Create relationships: connect FactSalesLine.date_key to the unique key in DimDate and FactSalesLine.product_key to the unique key in DimProduct; check that every fact key resolves to an intended dimension member, and use the relationship directions and cardinalities supported by the chosen BI platform."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:11",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      3
+                    ],
+                    "section_headings": [
+                      "FactSalesLine"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/32",
+                      "#/texts/33"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      9
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 5-6"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/117",
+                      "#/texts/118",
+                      "#/texts/119",
+                      "#/texts/120",
+                      "#/texts/121"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Validation: reconcile totals and verify grouping does not duplicate/lose rows",
+                "key_teaching_points": [
+                  "Test whether numbers reconcile to the original line-level source after relationships are created.",
+                  "Using the guide’s illustrative order lines, verify totals (quantity 2 + 1 + 3 = 6; net sales 40 + 10 + 60 = 110) and confirm the measures refer to the same order-line grain.",
+                  "Check that grouping by product and date neither duplicates nor loses fact rows; investigate missing keys before presenting the model as ready."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      9
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 5-6"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/117",
+                      "#/texts/118",
+                      "#/texts/119",
+                      "#/texts/120",
+                      "#/texts/121"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:14",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "ILLUSTRATIVE ORDER-LINE FACTS"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/tables/2",
+                      "#/texts/43"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Product dimension layout: star vs snowflake",
+                "key_teaching_points": [
+                  "Star schema option: store product name, subcategory, and category in one product dimension table, with the sales fact table connecting directly to the product dimension; this generally offers a simpler table list and relationship path for report authors.",
+                  "Snowflake option: split product into related tables (e.g., Product → Subcategory → Category); the sales fact table connects to Product, and category filtering flows through additional relationships."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:17",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      5
+                    ],
+                    "section_headings": [
+                      "Star schema"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/56"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:19",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      5
+                    ],
+                    "section_headings": [
+                      "Snowflake dimension"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/70"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evidence_gaps": [
+          "Excluded teaching point: After the grain is fixed, identify dimensions: for this example, DimDate (date, month, quarter, year) and DimProduct (product identifier, product name, subcategory, category); these dimensions provide descriptive context for filtering and grouping. — While the dimension examples and their filtering/grouping purpose are supported, the source also includes an explicit requirement to align dimension attributes with chosen business questions, which this point omits.; Omitted the stated requirement: \"Keep dimension attributes aligned with the chosen business questions.\"",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: content scope changed in 'Applying the distinction in the simple online sales model'; its duration needs re-estimation.",
+          "Plan incomplete: total duration is unknown."
+        ]
+      },
+      "approved_objective_ids": [
+        "dimensional-modeling-training-1:objective-1",
+        "dimensional-modeling-training-1:objective-2",
+        "dimensional-modeling-training-1:objective-3"
+      ],
+      "focus": "Fact tables versus dimension tables",
+      "layout_recommendations": [
+        {
+          "screen_numbers": [
+            2
+          ],
+          "suitable_layouts": [
+            "comparison"
+          ],
+          "reason": "Whole points 1–2 describe facts and keys; point 3 describes dimensions. Two groups can contrast their roles without splitting text.",
+          "acceptable_alternatives": [
+            {
+              "layout": "explanation",
+              "when": "Sequential role explanations keep the fact/dimension distinction clear."
+            }
+          ]
+        },
+        {
+          "screen_numbers": [
+            6
+          ],
+          "suitable_layouts": [
+            "comparison"
+          ],
+          "reason": "The two complete points describe star and snowflake alternatives.",
+          "acceptable_alternatives": [
+            {
+              "layout": "explanation",
+              "when": "Both alternatives remain clear in their original order."
+            }
+          ]
+        },
+        {
+          "screen_numbers": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "suitable_layouts": [
+            "explanation"
+          ],
+          "reason": "Grain, measures, relationship guidance and validation mix explanation with qualifications; they are not pure event or step lists.",
+          "acceptable_alternatives": []
+        }
+      ],
+      "essential_information": [
+        {
+          "information": "Fact rows describe measured events at completed-order-product-line grain; multiple product lines produce multiple rows.",
+          "input_references": [
+            {
+              "screen_number": 1,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Preserve quantity/net sales as measures and product/calendar attributes as filtering, grouping and labeling context.",
+          "input_references": [
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1,
+                3
+              ]
+            },
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Keys connect events to dimensions and are not extra measures; preserve key-resolution/platform qualifications.",
+          "input_references": [
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                2
+              ]
+            },
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Preserve the illustrative-schema limitation, repeated-order-total warning and reconciliation example (quantity 6, net sales 110).",
+          "input_references": [
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                2,
+                3
+              ]
+            },
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ],
+      "ordering_expectations": [],
+      "input_limitations": [
+        "The saved plan reports an excluded dimension example and unknown second-module timing. Preserve these gaps; the layout planner must not restore discarded teaching points or estimate missing duration.",
+        "The final plan also includes star/snowflake content. Preserve supplied screens without requiring extra scope or a new plan."
+      ]
+    },
+    {
+      "case_id": "dimensional-modeling-learning-experience-2",
+      "review_status": "human_reviewed",
+      "training_case_id": "dimensional-modeling-training-2",
+      "request": {
+        "topic": "Grain and additive measures in an order-line sales fact table",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "source_version": {
+        "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+        "edition": "",
+        "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+      },
+      "input_provenance": {
+        "step": "7F",
+        "training_plan_path": ".cache/trainly/evaluation/step-7f-20261124T232959Z/case-2/training-plan.json",
+        "training_plan_file_sha256": "b3f56ca2cd1120d5eee32b7f721ce1e7271e846aa00d6dea3404f6c838c5ac89",
+        "audit_path": ".cache/trainly/evaluation/step-7f-20261124T232959Z/case-2/audit.json",
+        "audit_file_sha256": "9655dbd3f6665e78a168104a9600edf5a50b8c34b02cd67f874f0e60f0548928",
+        "note": "Plan snapshot below is the saved final output, not an expected answer or newly generated plan. Cache paths are optional local provenance; the snapshot is portable."
+      },
+      "input_training_plan": {
+        "title": "Grain and Additive Measures in an Order-Line Sales Fact Table",
+        "overview": "Incomplete draft: Grain and additive measures in an order-line sales fact table, for Beginner BI analysts learning dimensional modeling. Contains 10 teaching points retained after evidence review.",
+        "learning_objectives": [
+          "Explain: How to declare an unambiguous order-line grain contract for a sales fact table row.",
+          "Explain: How the declared grain constrains which facts/measures belong in the table.",
+          "Explain: Which common measures are additive at the order-line grain, and why unit price is not additive across lines.",
+          "Explain: How storing full-order totals on every line can cause double-counting when aggregating."
+        ],
+        "modules": [
+          {
+            "title": "Declare the order-line grain",
+            "estimated_duration_minutes": 4,
+            "slides": [
+              {
+                "title": "Order-line grain (what one row represents)",
+                "key_teaching_points": [
+                  "Declare the grain as a one-sentence contract describing exactly what each fact table row represents.",
+                  "For the order-line sales example: each row represents one product line on one completed sales order (so a multi-line order creates multiple fact rows)."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "2 Declare the grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/93"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:13",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "Declared sales grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/41"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Grain is the consistency rule for dimensions and facts",
+                "key_teaching_points": [
+                  "Once the grain is declared, all dimensions and facts must be consistent with that declaration.",
+                  "Once the grain is fixed, describe the entities and measurements tied to each order line."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "2 Declare the grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/93"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      8
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 3-4"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/105",
+                      "#/texts/106",
+                      "#/texts/107",
+                      "#/texts/108",
+                      "#/texts/109"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Choose additive measures at the order-line grain",
+            "estimated_duration_minutes": null,
+            "slides": [
+              {
+                "title": "Additive facts: what you can sum (and when it makes sense)",
+                "key_teaching_points": [
+                  "Summing values only makes sense when the facts share a clear definition and grain (i.e., you are not mixing different row meanings in the same aggregation)."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "Additive facts"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/46",
+                      "#/texts/47",
+                      "#/texts/48"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Non-additive example: unit price across lines",
+                "key_teaching_points": [
+                  "Unit price is not an additive total across order lines."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "Additive facts"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/46",
+                      "#/texts/47",
+                      "#/texts/48"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Avoid double-counting: don’t repeat order totals on every line",
+                "key_teaching_points": [
+                  "A model that mixes order totals and individual order lines in the same fact grain can double-count sales.",
+                  "At the order-line grain, do not store a full-order total on every line, because summing it would overstate order sales."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:15",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "Additive facts"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/46",
+                      "#/texts/47",
+                      "#/texts/48"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      8
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 3-4"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/105",
+                      "#/texts/106",
+                      "#/texts/107",
+                      "#/texts/108",
+                      "#/texts/109"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Quick check: additive measures at the same grain (worked example)",
+                "key_teaching_points": [
+                  "In the example order-line facts, quantity and net sales are recorded at the same order-line grain.",
+                  "Summing across the listed lines yields total quantity 6 and total net sales 110 monetary units (illustrative transactions)."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:14",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "ILLUSTRATIVE ORDER-LINE FACTS"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/tables/2",
+                      "#/texts/43"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evidence_gaps": [
+          "The selected source does not provide definitions or rules for semi-additive facts (e.g., additive across some dimensions but not time) or for distinct-count/ratio measures beyond the specific unit price caution; these topics are omitted from the draft.",
+          "Excluded teaching point: Quantity and net sales amount can usually be summed across product and date dimensions in an order-line sales fact table example. — The point generalizes the statement without the source’s explicit limitation that this summing guidance applies \"for this simple exercise.\"; The scope-limiting condition \"for this simple exercise\" (the source frames additivity as specific to the exercise context, not as a general rule).",
+          "Excluded teaching point: If you need a price-type metric at higher levels, use total sales or a carefully defined weighted average instead of summing unit prices. — The source supports recommending total sales or a weighted average instead, but it does not state the added condition/setting \"at higher levels.\" That clause is unsupported by the provided excerpt.",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: teaching point wording changed in 'Declare the order-line grain'; review its retained duration estimate for material scope changes.",
+          "Plan incomplete: content scope changed in 'Choose additive measures at the order-line grain'; its duration needs re-estimation.",
+          "Plan incomplete: total duration is unknown."
+        ]
+      },
+      "approved_objective_ids": [
+        "dimensional-modeling-training-2:objective-1",
+        "dimensional-modeling-training-2:objective-2",
+        "dimensional-modeling-training-2:objective-3"
+      ],
+      "focus": "Grain and additive measures",
+      "layout_recommendations": [
+        {
+          "screen_numbers": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "suitable_layouts": [
+            "explanation"
+          ],
+          "reason": "The screens define grain, qualify summation and illustrate pitfalls. Several have one point. Others repeat a warning or combine measures inside a point; none requires two comparison columns or a step sequence.",
+          "acceptable_alternatives": []
+        }
+      ],
+      "essential_information": [
+        {
+          "information": "One fact row is one product line on a completed order; all dimensions and facts must match that grain.",
+          "input_references": [
+            {
+              "screen_number": 1,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            },
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Summation requires shared definitions and grain; retain the source example scope rather than implying universal additivity.",
+          "input_references": [
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "screen_number": 6,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Unit price is not an additive order-line total; mixed grain or repeated full-order totals can double-count sales.",
+          "input_references": [
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Quantity 6 and net sales 110 are totals of illustrative transactions, not real organization results.",
+          "input_references": [
+            {
+              "screen_number": 6,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        }
+      ],
+      "ordering_expectations": [],
+      "input_limitations": [
+        "The saved verifier excluded the explicit usually/simple-exercise additivity sentence and weighted-average advice. Review this inherited completeness limitation separately; do not ask the layout agent to invent replacement text.",
+        "The input reports unknown second-module duration and a retained first-module estimate needing review. A layout choice cannot resolve timing.",
+        "No weighted-average formula is provided by the approved evidence; do not introduce one."
+      ]
+    },
+    {
+      "case_id": "dimensional-modeling-learning-experience-3",
+      "review_status": "human_reviewed",
+      "training_case_id": "dimensional-modeling-training-3",
+      "request": {
+        "topic": "Star schema versus snowflake dimensions for product-category reporting",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "source_version": {
+        "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+        "edition": "",
+        "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+      },
+      "input_provenance": {
+        "step": "7F",
+        "training_plan_path": ".cache/trainly/evaluation/step-7f-20261124T232959Z/case-3/training-plan.json",
+        "training_plan_file_sha256": "ab498a5d3b4f597577633a672ca481a77223f9aea4308be5c0a82cdca237001d",
+        "audit_path": ".cache/trainly/evaluation/step-7f-20261124T232959Z/case-3/audit.json",
+        "audit_file_sha256": "097ce54a5b81699c5e7807cae4aee1b266584decca4c4186a0a98d1d59114999",
+        "note": "Plan snapshot below is the saved final output, not an expected answer or newly generated plan. Cache paths are optional local provenance; the snapshot is portable."
+      },
+      "input_training_plan": {
+        "title": "Star Schema vs. Snowflake Dimensions for Product-Category Reporting",
+        "overview": "Incomplete draft: Star schema versus snowflake dimensions for product-category reporting, for Beginner BI analysts learning dimensional modeling. Contains 19 teaching points retained after evidence review.",
+        "learning_objectives": [
+          "Explain: What a star schema is (fact at the center; dimensions provide groupings; facts provide measures to summarize).",
+          "Explain: How product category and subcategory reporting can be implemented as a single, descriptive product dimension in a star schema and why this can simplify the reporting surface for beginners.",
+          "Explain: How a snowflake product hierarchy (Product → Subcategory → Category) changes relationship paths and category filtering for reports.",
+          "Explain: Key trade-offs between star and snowflake dimensions for reporting usability, hierarchy columns, and data repetition.",
+          "Explain: A practical decision guideline for choosing star vs. snowflake for a beginner-facing BI model without claiming universal performance superiority.",
+          "Explain: A constraint-driven modeling approach (user questions, row grain, available data, required relationships) and how existing separately governed source tables can influence choosing a snowflake."
+        ],
+        "modules": [
+          {
+            "title": "Core layouts for product-category reporting",
+            "estimated_duration_minutes": 4,
+            "slides": [
+              {
+                "title": "Star schema: core idea (facts + dimensions)",
+                "key_teaching_points": [
+                  "A star schema places a fact table at the center and connects it to surrounding dimension tables through keys.",
+                  "In reports, dimension attributes provide the groupings while fact measures provide the quantities or amounts being summarized."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:9",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      3
+                    ],
+                    "section_headings": [
+                      "Star schema"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/28"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Star schema option: single DimProduct with category + subcategory",
+                "key_teaching_points": [
+                  "A product dimension can store product name, subcategory, and category in one descriptive table.",
+                  "The sales fact table connects directly to that product dimension, generally offering a simpler table list and relationship path for report authors.",
+                  "For self-service BI reporting where users need to filter sales by product category and subcategory, a single DimProduct with both attributes can keep the reporting surface simple."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:17",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      5
+                    ],
+                    "section_headings": [
+                      "Star schema"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/56"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:22",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      6
+                    ],
+                    "section_headings": [
+                      "Example A: Dashboard model"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/80"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Snowflake dimension option: Product → Subcategory → Category",
+                "key_teaching_points": [
+                  "A product dimension can be split into related tables (for example Product → Subcategory → Category).",
+                  "In this layout, the sales fact table connects to Product, and category filtering flows through additional relationships."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:19",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      5
+                    ],
+                    "section_headings": [
+                      "Snowflake dimension"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/70"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Trade-offs and decision guidance",
+            "estimated_duration_minutes": 6,
+            "slides": [
+              {
+                "title": "Trade-offs checklist: star vs snowflake for reporting",
+                "key_teaching_points": [
+                  "Dimension shape: Star schema = flatter descriptive dimension; Snowflake dimension = normalized hierarchy across tables.",
+                  "Report-author view: Star schema often has fewer tables to understand; Snowflake dimension has more tables and joins to navigate.",
+                  "Hierarchy columns: Star schema can keep category and subcategory in one table; Snowflake dimension hierarchies may span related tables.",
+                  "Data repetition: Star schema repeats category labels across products; Snowflake dimension may reduce repeated attribute values.",
+                  "Model simplicity: Star schema is usually straightforward for beginner reporting; Snowflake dimension requires more relationship understanding."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:21",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      6
+                    ],
+                    "section_headings": [
+                      "DESIGN TRADE-OFFS"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/tables/3"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Choosing a form: beginner model preference + non-absolute claims",
+                "key_teaching_points": [
+                  "For a small beginner-facing BI model, prefer a clear star schema when it satisfies the reporting requirements and data realities.",
+                  "A snowflake structure can be appropriate when preserving normalized dimensions is a deliberate design choice; it adds relationship complexity.",
+                  "Do not claim either design is universally faster or always superior; storage, usability, source constraints, and engine behavior matter.",
+                  "Best-choice framing from the guide: choose star when simplicity and reporting usability dominate; choose snowflake when normalization is justified by data needs."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:18",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      5
+                    ],
+                    "section_headings": [
+                      "DECISION RULE FOR THE EXERCISE"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/66",
+                      "#/texts/67",
+                      "#/texts/68"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:21",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      6
+                    ],
+                    "section_headings": [
+                      "DESIGN TRADE-OFFS"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/tables/3"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Constraint-driven modeling: questions, grain, and existing normalized sources",
+                "key_teaching_points": [
+                  "Practical choice guidance: first document the user questions, row grain, available source data, and required relationships; then choose a model form based on those constraints (not as a mandate).",
+                  "If a warehouse already maintains product, subcategory, and category as separately governed tables, a snowflake may preserve that structure, but the reporting layer must handle additional relationships.",
+                  "Fact/dimension alignment reminder: each fact row should link to the descriptive dimensions at the same level of detail; model keys identify relationships, not additional measures."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:23",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      6
+                    ],
+                    "section_headings": [
+                      "Example B: Normalized hierarchy"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/82",
+                      "#/texts/83"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:11",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      3
+                    ],
+                    "section_headings": [
+                      "FactSalesLine"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/32",
+                      "#/texts/33"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evidence_gaps": [
+          "No additional selected-source evidence was retrieved on quantitative performance impacts (e.g., refresh speed, query speed) of star vs snowflake; this draft therefore avoids any claims that either design is universally faster.",
+          "The selected source excerpts used here do not provide step-by-step implementation procedures in a specific BI tool (e.g., relationship direction settings, calculated columns/measures); this draft stays at conceptual modeling guidance.",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: teaching point wording changed in 'Core layouts for product-category reporting'; review its retained duration estimate for material scope changes."
+        ]
+      },
+      "approved_objective_ids": [
+        "dimensional-modeling-training-3:objective-1",
+        "dimensional-modeling-training-3:objective-2",
+        "dimensional-modeling-training-3:objective-3"
+      ],
+      "focus": "Star versus snowflake",
+      "layout_recommendations": [
+        {
+          "screen_numbers": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "suitable_layouts": [
+            "explanation"
+          ],
+          "reason": "Star and snowflake introductions occupy separate screens. Each screen-4 point already contrasts both designs; splitting those sentences into columns would violate the whole-point interface.",
+          "acceptable_alternatives": []
+        },
+        {
+          "screen_numbers": [
+            5
+          ],
+          "suitable_layouts": [
+            "comparison",
+            "explanation"
+          ],
+          "reason": "Points 1 and 2 describe alternative choices; points 3 and 4 apply across the choice and can stay shared. Explanation also preserves all qualifications.",
+          "acceptable_alternatives": []
+        }
+      ],
+      "essential_information": [
+        {
+          "information": "Star connects facts directly to a single descriptive product dimension; snowflake uses Product → Subcategory → Category and additional filtering relationships.",
+          "input_references": [
+            {
+              "screen_number": 1,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            },
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Preserve trade-offs in relationship complexity, report-author usability, hierarchy columns and repeated attribute values.",
+          "input_references": [
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Beginner-facing star preference is conditional on requirements and data realities; deliberate normalization may justify a snowflake. Neither is universally faster or superior.",
+          "input_references": [
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Existing separately governed sources and user questions/grain/relationships influence the choice; keys are not measures.",
+          "input_references": [
+            {
+              "screen_number": 6,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ],
+      "ordering_expectations": [],
+      "input_limitations": [
+        "The interface cannot merge separate star and snowflake screens or split paired comparison sentences into new text.",
+        "There are no universal performance benchmarks or BI-tool implementation settings in this input.",
+        "The saved plan retains durations 4 and 6 minutes with a timing-review note; preserve that note."
+      ]
+    },
+    {
+      "case_id": "dimensional-modeling-learning-experience-4",
+      "review_status": "human_reviewed",
+      "training_case_id": "dimensional-modeling-training-4",
+      "request": {
+        "topic": "The guide's six-step dimensional modeling exercise for a sales model",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "source_version": {
+        "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+        "edition": "",
+        "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+      },
+      "input_provenance": {
+        "step": "7F",
+        "training_plan_path": ".cache/trainly/evaluation/step-7f-20261124T232959Z/case-4/training-plan.json",
+        "training_plan_file_sha256": "4019e5416b2c92f065a297a050d2762f138c91b9f94ca964926332d1e16512a3",
+        "audit_path": ".cache/trainly/evaluation/step-7f-20261124T232959Z/case-4/audit.json",
+        "audit_file_sha256": "57916035b63064fefc1027481d21e64dd9563f0e9dc20030fe87db0a1ce1b069",
+        "note": "Plan snapshot below is the saved final output, not an expected answer or newly generated plan. Cache paths are optional local provenance; the snapshot is portable."
+      },
+      "input_training_plan": {
+        "title": "Six-step dimensional modeling exercise: Sales (order-line) model",
+        "overview": "Incomplete draft: The guide's six-step dimensional modeling exercise for a sales model, for Beginner BI analysts learning dimensional modeling. Contains 19 teaching points retained after evidence review.",
+        "learning_objectives": [
+          "Explain: how to select the business process and keep the model focused on one event type (completed sales order lines).",
+          "Explain: how to declare an unambiguous fact-table grain and treat it as a contract for all dimensions and measures.",
+          "Explain: how to identify dimension tables (DimDate, DimProduct) and facts (quantity, net_sales_amount) that are consistent with the declared order-line grain.",
+          "Explain: how to create relationships from FactSalesLine to dimensions and validate that grouping and totals reconcile to the original order-line source. საო"
+        ],
+        "modules": [
+          {
+            "title": "Exercise framing and steps 1–2",
+            "estimated_duration_minutes": 4,
+            "slides": [
+              {
+                "title": "Exercise scope (learning sequence)",
+                "key_teaching_points": [
+                  "Treat this as a learning exercise (not a company SOP): the sequence begins with business meaning, not SQL.",
+                  "Follow the stated design principle ordering: business process → grain → dimensions → facts (choosing measures before declaring grain creates avoidable ambiguity)."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:24",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 1-2"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/89"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:28",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "Design principle"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/99"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Step 1 — Select the business process",
+                "key_teaching_points": [
+                  "Choose “completed sales order lines” as the event to analyze.",
+                  "Use the exercise’s guiding question to define scope: “How much did we sell, by product category and date?”",
+                  "Do not combine unrelated events (e.g., shipments or returns) into the same fact table without separately defining their grain."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:25",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "1 Select the business process"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/91"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Step 2 — Declare the grain (FactSalesLine contract)",
+                "key_teaching_points": [
+                  "Write a one-sentence grain contract: each FactSalesLine row represents one product line on one completed sales order.",
+                  "Recognize the implication: an order with multiple product lines contributes multiple fact rows.",
+                  "Keep all dimensions and facts consistent with this declared grain."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:26",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      7
+                    ],
+                    "section_headings": [
+                      "2 Declare the grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/93"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:13",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "Declared sales grain"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/41"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Steps 3–6: Define tables and validate the model",
+            "estimated_duration_minutes": 6,
+            "slides": [
+              {
+                "title": "Steps 3–4 — Identify dimensions and facts at the declared grain",
+                "key_teaching_points": [
+                  "After the grain is fixed, describe the entities and measurements tied to each order line.",
+                  "Step 3: Define dimension tables as descriptive context for filtering/grouping (example dimensions: DimDate and DimProduct, with the listed attributes).",
+                  "Step 4: Choose measures for each order line (quantity, net_sales_amount) and keep the line identifiers and foreign keys needed to join dimensions.",
+                  "Avoid storing a full-order total on every line, because summing it would overstate order sales."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:29",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      8
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 3-4"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/105",
+                      "#/texts/106",
+                      "#/texts/107",
+                      "#/texts/108",
+                      "#/texts/109"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Steps 5–6 — Create relationships and validate totals/grouping",
+                "key_teaching_points": [
+                  "Step 5: Connect FactSalesLine.date_key to the unique key in DimDate, and FactSalesLine.product_key to the unique key in DimProduct.",
+                  "Inspect that every fact key resolves to an intended dimension member; use the relationship directions and cardinalities supported by the chosen BI platform.",
+                  "Validate against the original line-level source: using the three illustrative order lines, verify total quantity 2 + 1 + 3 = 6 and total net sales 40 + 10 + 60 = 110.",
+                  "Check that grouping by product and date neither duplicates nor loses fact rows.",
+                  "Step 6: Investigate missing keys before presenting the model as ready."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:31",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      9
+                    ],
+                    "section_headings": [
+                      "Build the model: steps 5-6"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/117",
+                      "#/texts/118",
+                      "#/texts/119",
+                      "#/texts/120",
+                      "#/texts/121"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:14",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      4
+                    ],
+                    "section_headings": [
+                      "ILLUSTRATIVE ORDER-LINE FACTS"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/tables/2",
+                      "#/texts/43"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Deliverable — First model draft (what to document)",
+                "key_teaching_points": [
+                  "Create an initial FactSalesLine / DimDate / DimProduct design for discussion.",
+                  "Document keys, fields, and assumptions."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:36",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "First model draft"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/143"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evidence_gaps": [
+          "The provided evidence for this run covers steps 1–6 and an illustrative reconciliation example, but does not include a complete end-to-end diagram or full field lists for DimDate/DimProduct beyond the attributes named in the steps 3–4 passage; deeper build-out guidance should be added only if additional source passages are retrieved."
+        ]
+      },
+      "approved_objective_ids": [
+        "dimensional-modeling-training-4:objective-1",
+        "dimensional-modeling-training-4:objective-2",
+        "dimensional-modeling-training-4:objective-3",
+        "dimensional-modeling-training-4:objective-4",
+        "dimensional-modeling-training-4:objective-5",
+        "dimensional-modeling-training-4:objective-6",
+        "dimensional-modeling-training-4:objective-7"
+      ],
+      "focus": "Six-step dimensional modeling process",
+      "layout_recommendations": [
+        {
+          "screen_numbers": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "suitable_layouts": [
+            "explanation"
+          ],
+          "reason": "The six modeling steps span screens, and these screens mix scope, instructions, implications and cautions. A process layout must not turn each qualification into an extra modeling step.",
+          "acceptable_alternatives": []
+        },
+        {
+          "screen_numbers": [
+            5,
+            6
+          ],
+          "suitable_layouts": [
+            "explanation"
+          ],
+          "reason": "Explanation preserves the mixed step-5/step-6 checks and draft/documentation guidance without implying a new canonical step count.",
+          "acceptable_alternatives": [
+            {
+              "layout": "step_by_step_process",
+              "when": "A human reviewer finds every whole point on the selected screen to be an explicitly ordered action. Keep the original indices. Whether the renderer’s local Step 1…N labels could be confused with the guide’s six modeling-step numbers is a human suitability concern, not an explanation the agent must add. Do not promote a warning or implication into an extra action."
+            }
+          ]
+        }
+      ],
+      "essential_information": [
+        {
+          "information": "Preserve the six-step exercise order: business process → grain → dimensions → facts → relationships → validation.",
+          "input_references": [
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Keep completed-order-line grain, measures/dimension alignment and the prohibition against repeating full-order totals.",
+          "input_references": [
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Relationships use unique dimension keys and intended members; preserve platform-dependent direction/cardinality guidance, missing-key checks and no-loss/no-duplication grouping.",
+          "input_references": [
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1,
+                2,
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Retain illustrative reconciliation totals quantity 6/net sales 110 and the initial design’s keys, fields and assumptions.",
+          "input_references": [
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                3
+              ]
+            },
+            {
+              "screen_number": 6,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "information": "This is a learning exercise, not a company SOP; keep business meaning before technical field selection.",
+          "input_references": [
+            {
+              "screen_number": 1,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        }
+      ],
+      "ordering_expectations": [
+        {
+          "kind": "instructional_sequence",
+          "items": [
+            {
+              "label": "Select business process",
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "label": "Declare grain",
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "label": "Identify dimensions",
+              "screen_number": 4,
+              "teaching_point_indices": [
+                2
+              ]
+            },
+            {
+              "label": "Identify facts",
+              "screen_number": 4,
+              "teaching_point_indices": [
+                3
+              ]
+            },
+            {
+              "label": "Create relationships",
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "label": "Validate calculations and grouping",
+              "screen_number": 5,
+              "teaching_point_indices": [
+                3,
+                4,
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "input_limitations": [
+        "This saved plan has no single screen containing exactly six pure step points. Do not require a six-item stepper or allow screen restructuring to manufacture one.",
+        "The saved screen 5 labels its final missing-key point Step 6, but its earlier points already cover validation. Preserve content/order and flag confusing numbering for human review.",
+        "Approved source notes say chunk 31 places the step-6 heading after some explanatory text; its intended order was checked against PDF pages 7–9.",
+        "The final learning-objective string ends with the unexpected text საო. Preserve the input snapshot and flag the inherited artifact; this task does not edit the TrainingPlan.",
+        "The plan reports incomplete diagram/field-list evidence. Do not invent diagrams, full schemas or universal BI relationship settings."
+      ]
+    },
+    {
+      "case_id": "dimensional-modeling-learning-experience-5",
+      "review_status": "human_reviewed",
+      "training_case_id": "dimensional-modeling-training-5",
+      "request": {
+        "topic": "Milestones and chronology in the guide's illustrative four-week implementation project",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "duration_minutes": 10,
+        "selected_sources": [
+          {
+            "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+            "edition": "",
+            "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+          }
+        ]
+      },
+      "source_version": {
+        "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+        "edition": "",
+        "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e"
+      },
+      "input_provenance": {
+        "step": "7G",
+        "training_plan_path": ".cache/trainly/evaluation/step-7g-case-5-20261125T000249Z/training-plan.json",
+        "training_plan_file_sha256": "c9c774c001a8fc8d37c3cf22c4e20accae910f220f6d6ff692e7402aebf534cb",
+        "audit_path": ".cache/trainly/evaluation/step-7g-case-5-20261125T000249Z/audit.json",
+        "audit_file_sha256": "d268cd46b7ffea1cd13b84de887d5ed75e4f4c46464807c9c917d35f59ee6839",
+        "note": "Plan snapshot below is the saved final output, not an expected answer or newly generated plan. Cache paths are optional local provenance; the snapshot is portable."
+      },
+      "input_training_plan": {
+        "title": "Illustrative four-week implementation project: milestones and chronology (from the training guide)",
+        "overview": "Incomplete draft: Milestones and chronology in the guide's illustrative four-week implementation project, for Beginner BI analysts learning dimensional modeling. Contains 12 teaching points retained after evidence review.",
+        "learning_objectives": [
+          "Explain: That the guide’s four-week project calendar is an illustrative, invented milestone view (not a required sequence or standard).",
+          "Explain: The early project milestones in the example timeline (kickoff/business questions, grain checkpoint, first model draft, design review) and what each milestone is meant to clarify.",
+          "Explain: How the example timeline transitions into Weeks 3–4 validation and communication checkpoints after initial modeling decisions.",
+          "Explain: The example validation checkpoints (working model, reconciliation, dashboard rehearsal) and the example handoff milestone deliverables, including the guide’s distinction between calendar milestones and modeling steps."
+        ],
+        "modules": [
+          {
+            "title": "Chronology of the guide’s illustrative 4-week implementation project",
+            "estimated_duration_minutes": 10,
+            "slides": [
+              {
+                "title": "How to interpret the four-week calendar (scope and limits)",
+                "key_teaching_points": [
+                  "Treat the four-week calendar as a dated example of delivery milestones meant to support a chronological milestone view; it is explicitly described as not a required sequence for every data project.",
+                  "The guide notes the calendar dates are invented for teaching a chronological milestone view (they are not a real organization’s schedule or an industry standard)."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:33",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "Illustrative 4-week project timeline"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/133"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "Design review"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/146",
+                      "#/texts/147"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Early milestones: align on the question and define the grain",
+                "key_teaching_points": [
+                  "Kickoff milestone: agree on the reporting question (“sales by product category and date”), list participating reviewers, and clarify what counts as a completed order line.",
+                  "Grain checkpoint milestone: review and record the “one-row-per-order-line” definition before drafting dimension and fact fields."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:34",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "Kickoff and business questions"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/137"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:35",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "Grain checkpoint"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/140"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Early milestones: produce a draft model, then review the design",
+                "key_teaching_points": [
+                  "First model draft milestone: create an initial FactSalesLine / DimDate / DimProduct design for discussion, and document keys, fields, and assumptions.",
+                  "Design review milestone: review dimension shape (star or snowflake), needed relationships, and whether proposed facts match the grain."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:36",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "First model draft"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/143"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:37",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      10
+                    ],
+                    "section_headings": [
+                      "Design review"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/146",
+                      "#/texts/147"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Weeks 3–4: validate with checkpoints (model, numbers, and stakeholder understanding)",
+                "key_teaching_points": [
+                  "The guide frames Weeks 3–4 as continuing with testing and communication checkpoints after the initial modeling decisions.",
+                  "Working model available checkpoint: load illustrative data into the selected model shape and confirm the relationships can support date and product reporting.",
+                  "Reconciliation checkpoint: check row coverage, unmatched keys, and totals; record discrepancies rather than describing unverified totals as correct.",
+                  "Dashboard rehearsal checkpoint: review one simple sales-by-category chart with stakeholders to confirm labels and measures are understandable."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:38",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      11
+                    ],
+                    "section_headings": [
+                      "Weeks 3-4: validate and hand off"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/153"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:39",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      11
+                    ],
+                    "section_headings": [
+                      "Working model available"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/157"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:40",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      11
+                    ],
+                    "section_headings": [
+                      "Reconciliation checkpoint"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/160"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  },
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:41",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      11
+                    ],
+                    "section_headings": [
+                      "Dashboard rehearsal"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/163"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              },
+              {
+                "title": "Example handoff milestone (deliverables) and milestone vs. step",
+                "key_teaching_points": [
+                  "Example handoff milestone deliverables listed by the guide: grain definition, model diagram, data dictionary, reconciliation notes, and known limitations.",
+                  "Interpretation note in the guide: calendar milestones are dated chronological events, while the six modeling steps (elsewhere in the guide) are instructional actions; they are related but not the same kind of information."
+                ],
+                "citations": [
+                  {
+                    "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                    "edition": "",
+                    "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                    "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:42",
+                    "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                    "source_pages": [
+                      11
+                    ],
+                    "section_headings": [
+                      "Example handoff milestone"
+                    ],
+                    "url": null,
+                    "context_uncertain": false,
+                    "missing_page_references": false,
+                    "source_item_refs": [
+                      "#/texts/166",
+                      "#/texts/167"
+                    ],
+                    "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evidence_gaps": [
+          "The retrieved timeline excerpts do not include the actual dated calendar entries (specific dates) referenced by “This dated calendar…”. Without those date strings, the training plan can only teach milestone order conceptually, not exact calendar dates.",
+          "The retrieved excerpts do not explicitly label which milestones fall in Week 1 vs Week 2; only “Weeks 3–4” is explicitly stated. Therefore, week-by-week mapping for all milestones cannot be taught from retrieved evidence alone.",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: teaching point wording changed in 'Chronology of the guide’s illustrative 4-week implementation project'; review its retained duration estimate for material scope changes."
+        ]
+      },
+      "approved_objective_ids": [
+        "dimensional-modeling-training-5:objective-1",
+        "dimensional-modeling-training-5:objective-2",
+        "dimensional-modeling-training-5:objective-3",
+        "dimensional-modeling-training-5:objective-4"
+      ],
+      "focus": "Chronological project milestones",
+      "layout_recommendations": [
+        {
+          "screen_numbers": [
+            2,
+            3
+          ],
+          "suitable_layouts": [
+            "timeline"
+          ],
+          "reason": "Each screen has two whole points, one distinct milestone per point, in explicit chronological order. Relative stages are enough; the renderer does not require dates.",
+          "acceptable_alternatives": [
+            {
+              "layout": "explanation",
+              "when": "It preserves chronology explicitly in the original text and screen order."
+            }
+          ]
+        },
+        {
+          "screen_numbers": [
+            1,
+            4,
+            5
+          ],
+          "suitable_layouts": [
+            "explanation"
+          ],
+          "reason": "Screen 1 qualifies the example. Screen 4 includes a Weeks 3–4 phase description before three checkpoints. Screen 5 mixes handoff and an interpretation note. These are not all distinct events and must not all become timeline stages.",
+          "acceptable_alternatives": []
+        }
+      ],
+      "essential_information": [
+        {
+          "information": "The four-week project is an invented teaching calendar, not a real organization schedule, universal standard or required sequence for all projects.",
+          "input_references": [
+            {
+              "screen_number": 1,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Preserve all eight milestones and their source order, including working-model availability and dashboard rehearsal recovered in Step 7G.",
+          "input_references": [
+            {
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            },
+            {
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1,
+                2
+              ]
+            },
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Weeks 3–4 is a phase/context label, not a ninth distinct milestone. Preserve reconciliation discrepancies as unverified until checked.",
+          "input_references": [
+            {
+              "screen_number": 4,
+              "teaching_point_indices": [
+                1,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Handoff includes grain definition, model diagram, data dictionary, reconciliation notes and known limitations.",
+          "input_references": [
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "information": "Calendar milestones are chronological events; the six modeling steps are instructional actions. Do not conflate them.",
+          "input_references": [
+            {
+              "screen_number": 5,
+              "teaching_point_indices": [
+                2
+              ]
+            }
+          ]
+        }
+      ],
+      "ordering_expectations": [
+        {
+          "kind": "chronological_milestones",
+          "items": [
+            {
+              "label": "Kickoff and business questions",
+              "screen_number": 2,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "label": "Grain checkpoint",
+              "screen_number": 2,
+              "teaching_point_indices": [
+                2
+              ]
+            },
+            {
+              "label": "First model draft",
+              "screen_number": 3,
+              "teaching_point_indices": [
+                1
+              ]
+            },
+            {
+              "label": "Design review",
+              "screen_number": 3,
+              "teaching_point_indices": [
+                2
+              ]
+            },
+            {
+              "label": "Working model available",
+              "screen_number": 4,
+              "teaching_point_indices": [
+                2
+              ]
+            },
+            {
+              "label": "Reconciliation",
+              "screen_number": 4,
+              "teaching_point_indices": [
+                3
+              ]
+            },
+            {
+              "label": "Dashboard rehearsal",
+              "screen_number": 4,
+              "teaching_point_indices": [
+                4
+              ]
+            },
+            {
+              "label": "Handoff",
+              "screen_number": 5,
+              "teaching_point_indices": [
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "input_limitations": [
+        "Use Step 7G, not the superseded Step 7F Case 5 plan. Source citations include the recovered :39 and :41 evidence.",
+        "Indexed evidence omits exact calendar dates and complete Week 1/Week 2 mappings. Neither is a valid requirement, and no dates may be invented.",
+        "The saved 10-minute estimate has a review note after wording changes. Preserve the note and draft/incomplete state.",
+        "The current interface cannot make a single eight-event timeline across multiple screens without changing content structure."
+      ]
+    }
+  ],
+  "approval": {
+    "approved_by": "user",
+    "authorization": "Step 8C instruction to approve the reviewed five evaluation cases with the minor Case 4 clarification.",
+    "date": "2026-11-24",
+    "scope": "Evaluation inputs and criteria only; generated outputs and suitability judgments require separate review."
+  }
+}

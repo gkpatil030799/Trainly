@@ -163,9 +163,9 @@ def test_one_revision_and_one_reverification_preserve_audit_and_make_no_retrieva
         result.modules[0].slides[0].key_teaching_points[0]
         == plan.modules[0].slides[0].key_teaching_points[0]
     )
-    assert result.modules[0].estimated_duration_minutes is None
+    assert result.modules[0].estimated_duration_minutes == 10
     assert result.overview.startswith("Incomplete draft:")
-    assert len(result.learning_objectives) == 2
+    assert result.learning_objectives == plan.learning_objectives
     assert [call.args[0] for call in model.with_structured_output.call_args_list] == [
         GroundingReview,
         TrainingPlan,
