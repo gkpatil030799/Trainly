@@ -23,7 +23,7 @@ from trainly.presentation import (
     takeaway_option,
     visual_options,
 )
-from trainly.training_design import SlideOutline, SourceCitation, TrainingPlan
+from trainly.training_design import SlideOutline, SourceCitation, TrainingPlan, TrainingRequest
 
 
 @pytest.fixture
@@ -99,6 +99,118 @@ def test_one_structured_call_references_screens_without_changing_lesson(lesson, 
             "shared_point_indices",
             "blocks",
         }
+
+
+@pytest.mark.parametrize("estimated_duration", [8, None])
+def test_original_training_context_is_distinct_from_lesson_estimates(
+    lesson, model, estimated_duration
+):
+    request = TrainingRequest(
+        topic="Connector orientation — identification & inspection",
+        target_audience=lesson.target_audience,
+        duration_minutes=35,
+        selected_sources=[
+            lesson.screens[0]
+            .citations[0]
+            .model_dump(include={"source_id", "edition", "pdf_sha256"})
+        ],
+    )
+    lesson.estimated_duration_minutes = estimated_duration
+    before_lesson = lesson.model_dump()
+    before_request = request.model_dump()
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=i, presentation_type="explanation")
+            for i in range(1, len(lesson.screens) + 1)
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = expected
+
+    result = plan_presentation(lesson, model, training_request=request)
+
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    messages = model.with_structured_output.return_value.invoke.call_args.args[0]
+    payload = json.loads(messages[1][1])
+    assert payload["training_context"] == {
+        "topic": request.topic,
+        "requested_duration_minutes": 35,
+    }
+    assert request.topic != lesson.title
+    assert payload["lesson"] == before_lesson
+    assert payload["lesson"]["estimated_duration_minutes"] == estimated_duration
+    assert payload["visual_options"] == [
+        {"screen_number": i, "points": visual_options(screen.key_teaching_points)}
+        for i, screen in enumerate(lesson.screens, start=1)
+    ]
+    assert "user's target, not the lesson's estimated duration" in messages[0][1]
+    assert lesson.model_dump() == before_lesson
+    assert request.model_dump() == before_request
+    assert result == expected
+
+
+@pytest.mark.parametrize("with_training_request", [False, True])
+def test_context_aware_planning_instructions_reach_model(lesson, model, with_training_request):
+    """Verify prompt delivery, not the model's choice of suitable visuals."""
+    request = (
+        TrainingRequest(
+            topic="Connector orientation",
+            target_audience=lesson.target_audience,
+            duration_minutes=15,
+            selected_sources=lesson.screens[0].citations,
+        )
+        if with_training_request
+        else None
+    )
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=i, presentation_type="explanation")
+            for i in range(1, len(lesson.screens) + 1)
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = expected
+    before = lesson.model_dump()
+
+    result = plan_presentation(lesson, model, training_request=request)
+
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    messages = model.with_structured_output.return_value.invoke.call_args.args[0]
+    prompt = " ".join(messages[0][1].split())
+    for guidance in (
+        "identify its teaching goal from lesson.learning_objectives",
+        "Use lesson.target_audience and its stated knowledge level",
+        "Use training_context.topic, when available, to guide relevant emphasis",
+        "Use training_context.requested_duration_minutes to guide presentation density",
+        "not to generate new screens, omit content or change lesson timing",
+        "If training_context is absent, use supplied lesson context without guessing",
+        "Choose visuals from explicit information relationships, not PDF categories",
+        "Prefer meaningful visual communication over repetitive text cards",
+        "only when supported by the verified content and offered visual_options",
+        "Use explanation when visuals provide no learning benefit; do not force variety",
+        "Keep original teaching points and citations unchanged",
+    ):
+        assert guidance in prompt
+    payload = json.loads(messages[1][1])
+    assert ("training_context" in payload) == with_training_request
+    assert payload["lesson"] == before
+    assert lesson.model_dump() == before
+    assert result == expected
+
+
+def test_context_guidance_preserves_existing_visual_safety_instructions():
+    prompt = " ".join(SYSTEM_PROMPT.split())
+    for constraint in (
+        "Do not add, remove, combine or rewrite screens",
+        "Do not invent chronology, procedural order, alternatives or causal relationships",
+        "Consider all teaching points and their conditions, exceptions and qualifications",
+        "Preserve complete original teaching content once per point",
+        "If a type would require unsupported information, choose explanation instead",
+        "do not generate teaching text or citations",
+        "Never generate a number, period, unit, percentage change or new factual label",
+        "Use only the offered options for that point",
+        "Copy each label verbatim from that value's context",
+        "Keep important warnings visible with explanation",
+    ):
+        assert constraint in prompt
 
 
 @pytest.mark.parametrize(
@@ -314,6 +426,160 @@ def test_saved_compositions_preserve_content_metadata_and_citations(model):
         assert PresentationPlan.model_validate_json(expected.model_dump_json()) == expected
 
 
+def test_three_financial_comparisons_can_share_one_point(model):
+    case = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())["cases"][
+        0
+    ]
+    lesson = Lesson.model_validate(case["lesson"])
+    plan = PresentationPlan.model_validate(case["presentation_plan"])
+    pairs = comparison_pairs(lesson.screens[0].key_teaching_points[1])
+    assert len(pairs) == 3
+    plan.screens[0].blocks[1:2] = [
+        VisualBlock(kind="bar_comparison", point_indices=[2], values=pair) for pair in pairs
+    ]
+    before = lesson.model_dump()
+    model.with_structured_output.return_value.invoke.return_value = plan
+
+    result = plan_presentation(lesson, model)
+
+    assert result == plan
+    assert [block.values for block in result.screens[0].blocks[1:4]] == pairs
+    assert lesson.model_dump() == before
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    prompt = model.with_structured_output.return_value.invoke.call_args.args[0][0][1]
+    assert "Only consecutive numeric blocks" in prompt
+    assert "Select distinct offered values across the group" in prompt
+    assert "Each comparison still uses one offered pair" in prompt
+
+
+@pytest.mark.parametrize("kind", ["statistic", "value_comparison", "bar_comparison"])
+def test_numeric_group_can_mix_different_technical_measurements(kind):
+    point = "Latency was 25 ms in 2026 vs 30 ms in 2025; throughput was 40 rows in 2026."
+    reference = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(kind=kind, point_indices=[1], values=["25 ms in 2026", "30 ms in 2025"]),
+            VisualBlock(kind="statistic", point_indices=[1], values=["40 rows in 2026"]),
+            VisualBlock(kind="explanation", point_indices=[2]),
+        ],
+    )
+    points = [point, "Keep the original technical qualification."]
+    before = reference.model_dump()
+
+    result = resolve_screen_presentation(reference, 1, 2, points)
+
+    assert result == reference
+    assert reference.model_dump() == before
+
+
+@pytest.mark.parametrize(
+    "selections",
+    [
+        [["25 ms in 2026"], ["25 ms in 2026"]],
+        [["30 rows in 2026"], ["25 ms in 2026"]],
+        [["25 ms in 2026", "30 rows in 2026"], ["30 rows in 2026"]],
+        [["25 ms in 2026"], ["99 rows in 2026"]],
+    ],
+)
+@pytest.mark.parametrize("labels", [[], ["Unsupported label"]])
+def test_repeated_numeric_blocks_reject_duplicate_reordered_or_unsupported_values(
+    selections, labels
+):
+    point = "Latency was 25 ms in 2026, throughput was 30 rows in 2026."
+    reference = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(kind="statistic", point_indices=[1], values=v, labels=labels)
+            for v in selections
+        ],
+    )
+
+    assert resolve_screen_presentation(reference, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize("kind", ["explanation", "takeaway"])
+def test_numeric_reference_exception_does_not_allow_repeated_nonnumeric_content(kind):
+    point = "Latency was 25 ms in 2026, throughput was 30 rows in 2026."
+    reference = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(
+                kind=kind, point_indices=[1], takeaway=point if kind == "takeaway" else None
+            ),
+            VisualBlock(kind="statistic", point_indices=[1], values=["25 ms in 2026"]),
+        ],
+    )
+
+    assert resolve_screen_presentation(reference, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "references",
+    [
+        [(1, "25 ms in 2026"), (1, "30 rows in 2026")],
+        [(1, "25 ms in 2026"), (2, "50 rows in 2026"), (1, "30 rows in 2026")],
+        [(2, "50 rows in 2026"), (1, "25 ms in 2026")],
+        [(2, "50 rows in 2026")],
+    ],
+)
+@pytest.mark.parametrize("labels", [[], ["Unsupported label"]])
+def test_numeric_groups_still_require_complete_original_point_order(references, labels):
+    points = [
+        "Latency was 25 ms in 2026, throughput was 30 rows in 2026.",
+        "Output was 50 rows in 2026.",
+    ]
+    reference = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(
+                kind="statistic",
+                point_indices=[index],
+                values=[value],
+                labels=labels,
+            )
+            for index, value in references
+        ],
+    )
+
+    assert resolve_screen_presentation(reference, 1, 2, points).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "point, first_kind, first_values, second_values",
+    [
+        (
+            "Latency was 25 ms in 2026, throughput was 30 rows in 2026, "
+            "output was 40 rows in 2026.",
+            "bar_comparison",
+            ["25 ms in 2026", "30 rows in 2026"],
+            ["40 rows in 2026"],
+        ),
+        (
+            "Latency was 25 ms in 2026 vs 30 ms in 2025 only during calibration.",
+            "statistic",
+            ["25 ms in 2026"],
+            ["30 ms in 2025"],
+        ),
+    ],
+)
+def test_numeric_groups_keep_relationship_and_qualification_safeguards(
+    point, first_kind, first_values, second_values
+):
+    reference = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(kind=first_kind, point_indices=[1], values=first_values),
+            VisualBlock(kind="statistic", point_indices=[1], values=second_values),
+        ],
+    )
+    assert resolve_screen_presentation(reference, 1, 1, [point]).presentation_type == "explanation"
+
+
 @pytest.mark.parametrize(
     "values",
     [
@@ -460,7 +726,79 @@ def test_short_labels_are_bound_to_selected_source_context(lesson, model, kind):
     model.with_structured_output.return_value.invoke.assert_called_once()
     prompt = model.with_structured_output.return_value.invoke.call_args.args[0][0][1]
     assert "bar_comparison" in prompt and "Copy each label verbatim" in prompt
+    assert "prefer one concise label per selected value" in prompt
+    assert "naming the actual measure" in prompt
+    assert "Keep essential scope and qualifiers" in prompt
+    assert "Never guess a label" in prompt
     assert lesson.model_dump() == before
+
+
+@pytest.mark.parametrize(
+    "case_id, labels_by_block",
+    [
+        ("income_statement", {1: ["total revenue", "operating income", "net income"]}),
+        (
+            "revenue_comparison",
+            {0: ["Azure", "Azure"], 1: ["Microsoft Cloud revenue", "Microsoft Cloud revenue"]},
+        ),
+        (
+            "cash_flow",
+            {
+                0: ["net cash from operations", "net cash from operations"],
+                1: ["net cash used in investing"],
+                2: ["net cash used in financing"],
+            },
+        ),
+    ],
+)
+def test_saved_financial_labels_preserve_layout_and_verified_content(
+    model, case_id, labels_by_block
+):
+    cases = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())["cases"]
+    case = next(case for case in cases if case["case_id"] == case_id)
+    lesson = Lesson.model_validate(case["lesson"])
+    original = PresentationPlan.model_validate(case["presentation_plan"])
+    labelled = original.model_copy(deep=True)
+    for index, labels in labels_by_block.items():
+        labelled.screens[0].blocks[index].labels = labels
+    before = lesson.model_dump()
+    model.with_structured_output.return_value.invoke.return_value = labelled
+
+    result = plan_presentation(lesson, model)
+
+    assert result == labelled
+    assert lesson.model_dump() == before
+    without_labels = result.model_copy(deep=True)
+    for block in without_labels.screens[0].blocks:
+        block.labels = []
+    assert without_labels == original
+    model.with_structured_output.return_value.invoke.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        ["operating income", "operating income", "net income"],
+        ["total revenue growth", "operating income", "net income"],
+        ["total revenue"],
+    ],
+)
+def test_saved_financial_statistic_discards_unsupported_labels(labels):
+    case = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())["cases"][
+        0
+    ]
+    lesson = Lesson.model_validate(case["lesson"])
+    reference = PresentationPlan.model_validate(case["presentation_plan"]).screens[0]
+    reference.blocks[1].labels = labels
+    points = lesson.screens[0].key_teaching_points
+    before = reference.model_dump()
+
+    result = resolve_screen_presentation(reference, 1, len(points), points)
+
+    expected = reference.model_copy(deep=True)
+    expected.blocks[1].labels = []
+    assert result == expected
+    assert reference.model_dump() == before
 
 
 @pytest.mark.parametrize(
@@ -474,7 +812,7 @@ def test_short_labels_are_bound_to_selected_source_context(lesson, model, kind):
         ["latency improved", "latency improved"],  # invented conclusion
     ],
 )
-def test_invalid_chart_labels_fall_back(labels):
+def test_invalid_chart_labels_use_defaults_without_rejecting_composition(labels):
     point = "The measurement shows latency was 25 ms in 2026 vs 30 ms in 2025."
     plan = ScreenPresentation(
         screen_number=1,
@@ -488,7 +826,46 @@ def test_invalid_chart_labels_fall_back(labels):
             )
         ],
     )
-    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+    before = plan.model_dump()
+    result = resolve_screen_presentation(plan, 1, 1, [point])
+    expected = plan.model_copy(deep=True)
+    expected.blocks[0].labels = []
+    assert result == expected
+    assert plan.model_dump() == before
+
+
+@pytest.mark.parametrize("kind", ["statistic", "value_comparison", "bar_comparison"])
+def test_planning_uses_default_labels_and_preserves_lesson(lesson, model, kind):
+    lesson.screens = lesson.screens[:1]
+    lesson.screens[0].key_teaching_points = ["Latency was 25 ms in 2026 vs 30 ms in 2025."]
+    raw = PresentationPlan(
+        screens=[
+            ScreenPresentation(
+                screen_number=1,
+                presentation_type="composition",
+                blocks=[
+                    VisualBlock(
+                        kind=kind,
+                        point_indices=[1],
+                        values=["25 ms in 2026", "30 ms in 2025"],
+                        labels=["Unsupported label"],
+                    )
+                ],
+            )
+        ]
+    )
+    before = lesson.model_dump()
+    raw_before = raw.model_dump()
+    model.with_structured_output.return_value.invoke.return_value = raw
+
+    result = plan_presentation(lesson, model)
+
+    expected = raw.model_copy(deep=True)
+    expected.screens[0].blocks[0].labels = []
+    assert result == expected
+    assert lesson.model_dump() == before
+    assert raw.model_dump() == raw_before
+    model.with_structured_output.return_value.invoke.assert_called_once()
 
 
 @pytest.mark.parametrize(
@@ -504,11 +881,14 @@ def test_invalid_chart_labels_fall_back(labels):
         ("Output was 9,2,3 ms in 2026 vs 10 ms in 2025.", ["9,2,3 ms in 2026", "10 ms in 2025"]),
     ],
 )
-def test_bar_charts_reuse_exact_comparison_safeguards(point, values):
+@pytest.mark.parametrize("labels", [[], ["Unsupported label"]])
+def test_bar_charts_reuse_exact_comparison_safeguards(point, values, labels):
     plan = ScreenPresentation(
         screen_number=1,
         presentation_type="composition",
-        blocks=[VisualBlock(kind="bar_comparison", point_indices=[1], values=values)],
+        blocks=[
+            VisualBlock(kind="bar_comparison", point_indices=[1], values=values, labels=labels)
+        ],
     )
     assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
 
@@ -543,7 +923,10 @@ def test_labels_do_not_migrate_to_an_unrelated_measure():
             )
         ],
     )
-    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+    result = resolve_screen_presentation(plan, 1, 1, [point])
+    assert result.presentation_type == "composition"
+    assert result.blocks[0].labels == []
+    assert result.blocks[0].values == ["25 ms in 2026"]
 
 
 def test_saved_process_checks_cannot_become_an_unsupported_numeric_visual(model):
