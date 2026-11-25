@@ -1,22 +1,29 @@
 """Test presentation planning with technical lesson content and mocked model calls."""
 
 import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 from langchain_openai import ChatOpenAI
 from pydantic import ValidationError
 
-from trainly.lesson import Lesson
+from trainly.lesson import Lesson, training_plan_to_lesson
 from trainly.presentation import (
     PROMPT_VERSION,
     SYSTEM_PROMPT,
     PresentationPlan,
     ScreenPresentation,
+    VisualBlock,
+    chart_value,
+    comparison_pairs,
+    numeric_options,
     plan_presentation,
     resolve_screen_presentation,
+    takeaway_option,
+    visual_options,
 )
-from trainly.training_design import SlideOutline, SourceCitation
+from trainly.training_design import SlideOutline, SourceCitation, TrainingPlan
 
 
 @pytest.fixture
@@ -72,7 +79,14 @@ def test_one_structured_call_references_screens_without_changing_lesson(lesson, 
     model.with_structured_output.return_value.invoke.assert_called_once()
     messages = model.with_structured_output.return_value.invoke.call_args.args[0]
     assert messages[0] == ("system", SYSTEM_PROMPT)
-    assert json.loads(messages[1][1]) == {"prompt_version": PROMPT_VERSION, "lesson": before}
+    assert json.loads(messages[1][1]) == {
+        "prompt_version": PROMPT_VERSION,
+        "lesson": before,
+        "visual_options": [
+            {"screen_number": i, "points": visual_options(screen.key_teaching_points)}
+            for i, screen in enumerate(lesson.screens, start=1)
+        ],
+    }
     assert lesson.model_dump() == before
     assert PresentationPlan.model_validate_json(result.model_dump_json()) == result
     for reference, screen in zip(result.screens, lesson.screens, strict=True):
@@ -83,6 +97,7 @@ def test_one_structured_call_references_screens_without_changing_lesson(lesson, 
             "point_indices",
             "comparison_groups",
             "shared_point_indices",
+            "blocks",
         }
 
 
@@ -282,4 +297,279 @@ def test_incomplete_ai_layout_falls_back_without_retry_or_content_loss(lesson, m
     result = plan_presentation(lesson, model)
     assert all(screen.presentation_type == "explanation" for screen in result.screens)
     model.with_structured_output.return_value.invoke.assert_called_once()
+    assert lesson.model_dump() == before
+
+
+def test_saved_compositions_preserve_content_metadata_and_citations(model):
+    examples = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())[
+        "cases"
+    ]
+    for example in examples:
+        lesson = Lesson.model_validate(example["lesson"])
+        expected = PresentationPlan.model_validate(example["presentation_plan"])
+        before = lesson.model_dump()
+        model.with_structured_output.return_value.invoke.return_value = expected
+        assert plan_presentation(lesson, model) == expected
+        assert lesson.model_dump() == before
+        assert PresentationPlan.model_validate_json(expected.model_dump_json()) == expected
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        ["$99 million (2026)"],  # invented amount
+        ["$12 billion (2026)"],  # changed scale
+        ["$12 million (2025)"],  # reassigned period
+        ["12% growth"],  # unsupported calculation
+        ["$12 million (2026)", "$12 million (2026)"],
+        ["$10 million (2025)", "$12 million (2026)"],  # reordered comparison
+    ],
+)
+def test_invalid_values_fall_back_to_complete_explanation(values):
+    points = ["Output was $12 million (2026) vs $10 million (2025)."]
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[VisualBlock(kind="statistic", point_indices=[1], values=values)],
+    )
+    assert resolve_screen_presentation(plan, 1, 1, points).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize("indices", [[1], [2, 1], [1, 1, 2], [1, 3]])
+def test_composition_requires_complete_ordered_point_mapping(indices):
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[VisualBlock(kind="explanation", point_indices=indices)],
+    )
+    points = ["Original first point.", "Original second point."]
+    assert resolve_screen_presentation(plan, 1, 2, points).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "point",
+    [
+        "Management expects output of 12 million (2026).",
+        "The target is 12 million (2026).",
+        "For example, output is 12 million (2026).",
+        "If demand holds, output is 12 million (2026).",
+        "Output was not 12 million (2026).",
+        "Output was 12 million in 2026, excluding returned items.",
+        "Output was 12 million during 2026.",  # ambiguous period attachment
+        "Output was 12 million in Q1.",
+        "Output was 12 million users.",  # incomplete compound unit
+        "Output was 12 million (2026), allocation was 7 million users vs 5 million (2025).",
+    ],
+)
+def test_uncertain_or_unbound_quantities_are_not_statistic_options(point):
+    assert numeric_options(point) == []
+
+
+@pytest.mark.parametrize(
+    "point",
+    [
+        "Output was $12 million (2026) vs €10 million (2025).",
+        "Output was 12 million (2026) vs 10 billion (2025).",
+        "Output was 12 million (2026) and 10 million (2025).",
+        "Output was 12 million (2026) vs input of 10 million (2025).",
+        "Output was 12 million (2026) vs 10 million (2026).",
+    ],
+)
+def test_comparisons_require_same_measure_unit_currency_and_distinct_explicit_periods(point):
+    assert comparison_pairs(point) == []
+
+
+def test_signed_values_and_qualifications_are_retained():
+    point = "Cash used was $(12) million (2026) vs $(10) million (2025)."
+    assert comparison_pairs(point) == [["$(12) million (2026)", "$(10) million (2025)"]]
+    assert numeric_options(point)[0]["amount"] == "$(12)"
+    assert numeric_options("Latency was 25 ms in 2026.")[0]["unit"] == "ms"
+    qualified = "Choose the simpler model; only when its grain meets the reporting need."
+    assert takeaway_option(qualified) == qualified
+
+
+def test_visuals_are_revalidated_after_adaptation_and_need_current_content():
+    original = ["Output was 12 million (2026) vs 10 million (2025)."]
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(
+                kind="value_comparison",
+                point_indices=[1],
+                values=["12 million (2026)", "10 million (2025)"],
+            )
+        ],
+    )
+    assert resolve_screen_presentation(plan, 1, 1, original) == plan
+    assert resolve_screen_presentation(plan, 1, 1).presentation_type == "explanation"
+    changed = ["Output was 12 million units in 2026, compared with 10 million in 2025."]
+    assert resolve_screen_presentation(plan, 1, 1, changed).presentation_type == "explanation"
+
+
+def test_takeaway_cannot_omit_known_qualification_or_add_content():
+    point = "Use the simpler model; only when the requirements allow it."
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[VisualBlock(kind="takeaway", point_indices=[1], takeaway="Use the simpler model")],
+    )
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+
+
+def test_visual_schema_forbids_generated_markup_and_zero_based_references():
+    with pytest.raises(ValidationError):
+        VisualBlock(kind="statistic", point_indices=[0])
+    with pytest.raises(ValidationError):
+        VisualBlock.model_validate({"kind": "takeaway", "point_indices": [1], "html": "<b>X</b>"})
+
+
+def test_ambiguous_duplicate_measure_strings_are_not_offered():
+    assert numeric_options("Input was 12 rows; output was 12 rows.") == []
+
+
+def test_legacy_layout_cannot_silently_ignore_composition_blocks():
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="timeline",
+        point_indices=[1, 2],
+        blocks=[VisualBlock(kind="explanation", point_indices=[1, 2])],
+    )
+    assert resolve_screen_presentation(plan, 1, 2).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize("kind", ["statistic", "value_comparison", "bar_comparison"])
+def test_short_labels_are_bound_to_selected_source_context(lesson, model, kind):
+    lesson.screens = lesson.screens[:1]
+    points = ["The measurement shows latency was 25 ms in 2026 vs 30 ms in 2025."]
+    lesson.screens[0].key_teaching_points = points
+    before = lesson.model_dump()
+    block = VisualBlock(
+        kind=kind,
+        point_indices=[1],
+        values=["25 ms in 2026", "30 ms in 2025"],
+        labels=["latency", "latency"],
+    )
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = expected
+    assert plan_presentation(lesson, model) == expected
+    model.with_structured_output.return_value.invoke.assert_called_once()
+    prompt = model.with_structured_output.return_value.invoke.call_args.args[0][0][1]
+    assert "bar_comparison" in prompt and "Copy each label verbatim" in prompt
+    assert lesson.model_dump() == before
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        ["throughput", "throughput"],  # not the selected measure
+        ["latency"],  # incomplete mapping
+        ["latency", "measurement shows latency"],  # conflicting chart titles
+        ["tency", "tency"],  # fragment of a word
+        ["25", "30"],  # not a meaningful label
+        ["latency improved", "latency improved"],  # invented conclusion
+    ],
+)
+def test_invalid_chart_labels_fall_back(labels):
+    point = "The measurement shows latency was 25 ms in 2026 vs 30 ms in 2025."
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(
+                kind="bar_comparison",
+                point_indices=[1],
+                values=["25 ms in 2026", "30 ms in 2025"],
+                labels=labels,
+            )
+        ],
+    )
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "point,values",
+    [
+        ("Output was 12 ms in 2026 vs 10 kg in 2025.", ["12 ms in 2026", "10 kg in 2025"]),
+        ("Output was 12 ms in 2026 vs 10 ms in 2026.", ["12 ms in 2026", "10 ms in 2026"]),
+        (
+            "Output was $12 million (2026) vs €10 million (2025).",
+            ["$12 million (2026)", "€10 million (2025)"],
+        ),
+        ("Output was 12 ms in 2026 vs 10 ms in 2025.", ["13 ms in 2026", "10 ms in 2025"]),
+        ("Output was 9,2,3 ms in 2026 vs 10 ms in 2025.", ["9,2,3 ms in 2026", "10 ms in 2025"]),
+    ],
+)
+def test_bar_charts_reuse_exact_comparison_safeguards(point, values):
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[VisualBlock(kind="bar_comparison", point_indices=[1], values=values)],
+    )
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "text,expected", [("$1,234.50", 1234.5), ("$(12)", -12), ("-25", -25), ("€0.5", 0.5), ("0", 0)]
+)
+def test_chart_numbers_preserve_source_sign_and_scale(text, expected):
+    assert chart_value(text) == expected
+
+
+@pytest.mark.parametrize("text", ["NaN", "Infinity", "1,2", "(12", "12)", "9007199254740992"])
+def test_unsupported_chart_numbers_are_rejected(text):
+    with pytest.raises(ValueError):
+        chart_value(text)
+
+
+@pytest.mark.parametrize("sign", ["-$", "−$", "+$", "$ "])
+def test_unsupported_sign_or_currency_notation_is_not_partially_extracted(sign):
+    point = f"Output was {sign}12 million (2026) vs {sign}10 million (2025)."
+    assert numeric_options(point) == []
+
+
+def test_labels_do_not_migrate_to_an_unrelated_measure():
+    point = "Latency was 25 ms in 2026, throughput was 30 rows in 2026."
+    plan = ScreenPresentation(
+        screen_number=1,
+        presentation_type="composition",
+        blocks=[
+            VisualBlock(
+                kind="statistic", point_indices=[1], values=["25 ms in 2026"], labels=["throughput"]
+            )
+        ],
+    )
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+
+
+def test_saved_process_checks_cannot_become_an_unsupported_numeric_visual(model):
+    case = json.loads(
+        Path("tests/fixtures/dimensional_modeling_learning_experience_cases.json").read_text()
+    )["cases"][3]
+    lesson = training_plan_to_lesson(
+        TrainingPlan.model_validate(case["input_training_plan"]), case["request"]["target_audience"]
+    )
+    lesson.screens = [lesson.screens[4]]
+    before = lesson.model_dump()
+    model.with_structured_output.return_value.invoke.return_value = PresentationPlan(
+        screens=[
+            ScreenPresentation(
+                screen_number=1,
+                presentation_type="composition",
+                blocks=[
+                    VisualBlock(kind="explanation", point_indices=[1, 2]),
+                    VisualBlock(
+                        kind="bar_comparison", point_indices=[3], values=["6 units", "110 units"]
+                    ),
+                    VisualBlock(kind="explanation", point_indices=[4, 5]),
+                ],
+            )
+        ]
+    )
+    result = plan_presentation(lesson, model)
+    assert result.screens[0].presentation_type == "explanation"
     assert lesson.model_dump() == before

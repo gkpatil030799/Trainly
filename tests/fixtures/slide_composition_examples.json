@@ -1,0 +1,499 @@
+{
+  "purpose": "Offline composition prototypes from saved content; visual choices are mocked, not human-approved or live model results.",
+  "cases": [
+    {
+      "case_id": "income_statement",
+      "provenance": {
+        "path": ".cache/trainly/training-design-run.json",
+        "sha256": "d8cb2cb9dce0f39c260421ab621a04698b8334f24af56f5e082394e598cd7acd",
+        "original_screen_number": 3
+      },
+      "lesson": {
+        "title": "Understanding Microsoft financials (using Microsoft Form 10‑Q excerpt)",
+        "target_audience": "knows basic finance but not expert",
+        "learning_objectives": [
+          "Explain: how the Microsoft 10‑Q excerpt is organized and where to find the primary financial statements and MD&A sections.",
+          "Explain: what Microsoft reports on the income statement (revenue mix, costs/expenses, operating income, net income, and EPS) for the three months ended September 30, 2026 vs 2025.",
+          "Explain: what Microsoft reports on the balance sheet at September 30, 2026 vs June 30, 2026 (selected asset, liability, and equity line items).",
+          "Explain: how to read Microsoft’s cash flow statement and management’s narrative about drivers of operating, investing, and financing cash flows for the quarter.",
+          "Explain: how Microsoft describes liquidity/capital resources and what “Microsoft Cloud revenue” and segment reporting changes indicate about how results may be discussed in MD&A."
+        ],
+        "screens": [
+          {
+            "title": "Income statement structure and key quarter results (GAAP)",
+            "key_teaching_points": [
+              "Income statement lines shown include: revenue split between Product and Service and other; cost of revenue; gross margin; operating expenses (R&D, Sales and marketing, G&A); operating income; other income (expense), net; income before income taxes; provision for income taxes; net income; and earnings per share (basic and diluted).",
+              "For the three months ended September 30, total revenue is shown as $92,279 million (2026) vs $77,673 million (2025), with operating income $45,915 million (2026) vs $37,961 million (2025) and net income $36,629 million (2026) vs $27,747 million (2025).",
+              "EPS shown: basic $4.93 and diluted $4.92 for 2026 vs basic $3.73 and diluted $3.72 for 2025 (three months ended September 30)."
+            ],
+            "citations": [
+              {
+                "source_id": "630822c9-4837-4f2b-af82-8b29562a767f",
+                "edition": "",
+                "pdf_sha256": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b",
+                "chunk_id": "630822c9-4837-4f2b-af82-8b29562a767f:pages-0001-0025:6",
+                "title": "microsoft_10_Q.pdf",
+                "source_pages": [
+                  3
+                ],
+                "section_headings": [
+                  "INCOME STATEMENTS"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/tables/1"
+                ],
+                "batch_file": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b/pages-0001-0025.json"
+              },
+              {
+                "source_id": "630822c9-4837-4f2b-af82-8b29562a767f",
+                "edition": "",
+                "pdf_sha256": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b",
+                "chunk_id": "630822c9-4837-4f2b-af82-8b29562a767f:pages-0026-0050:16",
+                "title": "microsoft_10_Q.pdf",
+                "source_pages": [
+                  32
+                ],
+                "section_headings": [
+                  "SUMMARY RESULTS OF OPERATIONS"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/tables/5",
+                  "#/texts/70"
+                ],
+                "batch_file": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b/pages-0026-0050.json"
+              }
+            ]
+          }
+        ],
+        "status": "incomplete",
+        "evidence_gaps": [
+          "Non‑GAAP reconciliation details are referenced (“Refer to the Non‑GAAP Financial Measures section below for a reconciliation…”) but the actual reconciliation table/text was not retrieved; slides avoid teaching how to compute/interpret adjusted measures beyond what is stated.",
+          "The excerpt references additional notes (e.g., “Note 16 - Segment Information and Geographic Data”, “Note 9 - Debt”), but those note contents were not retrieved; the plan avoids teaching the underlying segment note disclosures or debt terms.",
+          "Only selected MD&A excerpts were retrieved (summary results, segment structure description, liquidity/cash flow narrative). A fuller ‘understand Microsoft financials’ course would also need evidence from the remaining MD&A discussion, accounting policies, risk factors, and complete notes to the financial statements, which are not covered here.",
+          "Excluded teaching point: Use the filing index to locate the primary statements (Income Statements, Comprehensive Income Statements, Balance Sheets, Cash Flows Statements, Stockholders’ Equity Statements) and the MD&A section within Part I, Item 1/Item 2. — Insufficient supporting evidence: The index excerpt clearly identifies Item 1 financial statements and Item 2 MD&A, but it does not explicitly state these are within “Part I.” Because “Part I” is not shown in the provided index text (only “PART II” is explicitly shown), the claim “within Part I” is not fully supported by the supplied evidence.",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: content scope changed in 'Module 1 — Navigating the filing and its scope (interim reporting)'; its duration needs re-estimation.",
+          "Plan incomplete: total duration is unknown."
+        ],
+        "estimated_duration_minutes": null
+      },
+      "presentation_plan": {
+        "screens": [
+          {
+            "screen_number": 1,
+            "presentation_type": "composition",
+            "point_indices": [],
+            "comparison_groups": [],
+            "shared_point_indices": [],
+            "blocks": [
+              {
+                "kind": "explanation",
+                "point_indices": [
+                  1
+                ],
+                "values": [],
+                "takeaway": null
+              },
+              {
+                "kind": "statistic",
+                "point_indices": [
+                  2
+                ],
+                "values": [
+                  "$92,279 million (2026)",
+                  "$45,915 million (2026)",
+                  "$36,629 million (2026)"
+                ],
+                "takeaway": null
+              },
+              {
+                "kind": "takeaway",
+                "point_indices": [
+                  3
+                ],
+                "values": [],
+                "takeaway": "EPS shown: basic $4.93 and diluted $4.92 for 2026 vs basic $3.73 and diluted $3.72 for 2025 (three months ended September 30)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "revenue_comparison",
+      "provenance": {
+        "path": ".cache/trainly/training-design-run.json",
+        "sha256": "d8cb2cb9dce0f39c260421ab621a04698b8334f24af56f5e082394e598cd7acd",
+        "original_screen_number": 4
+      },
+      "lesson": {
+        "title": "Understanding Microsoft financials (using Microsoft Form 10‑Q excerpt)",
+        "target_audience": "knows basic finance but not expert",
+        "learning_objectives": [
+          "Explain: how the Microsoft 10‑Q excerpt is organized and where to find the primary financial statements and MD&A sections.",
+          "Explain: what Microsoft reports on the income statement (revenue mix, costs/expenses, operating income, net income, and EPS) for the three months ended September 30, 2026 vs 2025.",
+          "Explain: what Microsoft reports on the balance sheet at September 30, 2026 vs June 30, 2026 (selected asset, liability, and equity line items).",
+          "Explain: how to read Microsoft’s cash flow statement and management’s narrative about drivers of operating, investing, and financing cash flows for the quarter.",
+          "Explain: how Microsoft describes liquidity/capital resources and what “Microsoft Cloud revenue” and segment reporting changes indicate about how results may be discussed in MD&A."
+        ],
+        "screens": [
+          {
+            "title": "Revenue mix example: Microsoft Cloud revenue and selected revenue categories",
+            "key_teaching_points": [
+              "The excerpt shows selected revenue categories for the three months ended September 30, including Azure ($33,165 million in 2026 vs $22,384 million in 2025), Microsoft 365 cloud ($27,778 million in 2026 vs $23,694 million in 2025), and other listed categories, summing to a total of $92,279 million (2026) vs $77,673 million (2025).",
+              "The excerpt defines “Microsoft Cloud revenue” (includes Azure, Microsoft 365 commercial cloud, and Industry solutions cloud) and reports it as $63.9 billion (three months ended September 30, 2026) vs $49.1 billion (three months ended September 30, 2025)."
+            ],
+            "citations": [
+              {
+                "source_id": "630822c9-4837-4f2b-af82-8b29562a767f",
+                "edition": "",
+                "pdf_sha256": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b",
+                "chunk_id": "630822c9-4837-4f2b-af82-8b29562a767f:pages-0026-0050:2",
+                "title": "microsoft_10_Q.pdf",
+                "source_pages": [
+                  26
+                ],
+                "section_headings": [
+                  "PART I Item 1"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/tables/2",
+                  "#/texts/5",
+                  "#/texts/6"
+                ],
+                "batch_file": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b/pages-0026-0050.json"
+              }
+            ]
+          }
+        ],
+        "status": "incomplete",
+        "evidence_gaps": [
+          "Non‑GAAP reconciliation details are referenced (“Refer to the Non‑GAAP Financial Measures section below for a reconciliation…”) but the actual reconciliation table/text was not retrieved; slides avoid teaching how to compute/interpret adjusted measures beyond what is stated.",
+          "The excerpt references additional notes (e.g., “Note 16 - Segment Information and Geographic Data”, “Note 9 - Debt”), but those note contents were not retrieved; the plan avoids teaching the underlying segment note disclosures or debt terms.",
+          "Only selected MD&A excerpts were retrieved (summary results, segment structure description, liquidity/cash flow narrative). A fuller ‘understand Microsoft financials’ course would also need evidence from the remaining MD&A discussion, accounting policies, risk factors, and complete notes to the financial statements, which are not covered here.",
+          "Excluded teaching point: Use the filing index to locate the primary statements (Income Statements, Comprehensive Income Statements, Balance Sheets, Cash Flows Statements, Stockholders’ Equity Statements) and the MD&A section within Part I, Item 1/Item 2. — Insufficient supporting evidence: The index excerpt clearly identifies Item 1 financial statements and Item 2 MD&A, but it does not explicitly state these are within “Part I.” Because “Part I” is not shown in the provided index text (only “PART II” is explicitly shown), the claim “within Part I” is not fully supported by the supplied evidence.",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: content scope changed in 'Module 1 — Navigating the filing and its scope (interim reporting)'; its duration needs re-estimation.",
+          "Plan incomplete: total duration is unknown."
+        ],
+        "estimated_duration_minutes": null
+      },
+      "presentation_plan": {
+        "screens": [
+          {
+            "screen_number": 1,
+            "presentation_type": "composition",
+            "point_indices": [],
+            "comparison_groups": [],
+            "shared_point_indices": [],
+            "blocks": [
+              {
+                "kind": "value_comparison",
+                "point_indices": [
+                  1
+                ],
+                "values": [
+                  "$33,165 million in 2026",
+                  "$22,384 million in 2025"
+                ],
+                "takeaway": null
+              },
+              {
+                "kind": "value_comparison",
+                "point_indices": [
+                  2
+                ],
+                "values": [
+                  "$63.9 billion (three months ended September 30, 2026)",
+                  "$49.1 billion (three months ended September 30, 2025)"
+                ],
+                "takeaway": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "cash_flow",
+      "provenance": {
+        "path": ".cache/trainly/training-design-run.json",
+        "sha256": "d8cb2cb9dce0f39c260421ab621a04698b8334f24af56f5e082394e598cd7acd",
+        "original_screen_number": 8
+      },
+      "lesson": {
+        "title": "Understanding Microsoft financials (using Microsoft Form 10‑Q excerpt)",
+        "target_audience": "knows basic finance but not expert",
+        "learning_objectives": [
+          "Explain: how the Microsoft 10‑Q excerpt is organized and where to find the primary financial statements and MD&A sections.",
+          "Explain: what Microsoft reports on the income statement (revenue mix, costs/expenses, operating income, net income, and EPS) for the three months ended September 30, 2026 vs 2025.",
+          "Explain: what Microsoft reports on the balance sheet at September 30, 2026 vs June 30, 2026 (selected asset, liability, and equity line items).",
+          "Explain: how to read Microsoft’s cash flow statement and management’s narrative about drivers of operating, investing, and financing cash flows for the quarter.",
+          "Explain: how Microsoft describes liquidity/capital resources and what “Microsoft Cloud revenue” and segment reporting changes indicate about how results may be discussed in MD&A."
+        ],
+        "screens": [
+          {
+            "title": "Cash flow statement: operating, investing, and financing cash flows",
+            "key_teaching_points": [
+              "The cash flow statement excerpt shows net cash from operations of $58,000 million (2026) vs $45,057 million (2025) for the three months ended September 30.",
+              "The excerpt shows investing cash flows including “additions to property and equipment” of $(39,367) million (2026) vs $(19,394) million (2025), with net cash used in investing of $(41,965) million (2026) vs $(34,559) million (2025).",
+              "The excerpt shows financing cash flows including repayments of debt of $(4,850) million (2026), common stock repurchased of $(4,379) million (2026), and common stock cash dividends paid of $(6,757) million (2026), with net cash used in financing of $(16,640) million (2026) vs $(11,799) million (2025).",
+              "The excerpt shows cash and cash equivalents decreased by $654 million in 2026 for the quarter, ending at $20,281 million."
+            ],
+            "citations": [
+              {
+                "source_id": "630822c9-4837-4f2b-af82-8b29562a767f",
+                "edition": "",
+                "pdf_sha256": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b",
+                "chunk_id": "630822c9-4837-4f2b-af82-8b29562a767f:pages-0001-0025:12",
+                "title": "microsoft_10_Q.pdf",
+                "source_pages": [
+                  6
+                ],
+                "section_headings": [
+                  "CASH FLOWS STATEMENTS"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/tables/4"
+                ],
+                "batch_file": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b/pages-0001-0025.json"
+              },
+              {
+                "source_id": "630822c9-4837-4f2b-af82-8b29562a767f",
+                "edition": "",
+                "pdf_sha256": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b",
+                "chunk_id": "630822c9-4837-4f2b-af82-8b29562a767f:pages-0001-0025:13",
+                "title": "microsoft_10_Q.pdf",
+                "source_pages": [
+                  6
+                ],
+                "section_headings": [
+                  "CASH FLOWS STATEMENTS"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/tables/4"
+                ],
+                "batch_file": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b/pages-0001-0025.json"
+              },
+              {
+                "source_id": "630822c9-4837-4f2b-af82-8b29562a767f",
+                "edition": "",
+                "pdf_sha256": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b",
+                "chunk_id": "630822c9-4837-4f2b-af82-8b29562a767f:pages-0001-0025:14",
+                "title": "microsoft_10_Q.pdf",
+                "source_pages": [
+                  6
+                ],
+                "section_headings": [
+                  "CASH FLOWS STATEMENTS"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/tables/4",
+                  "#/texts/58"
+                ],
+                "batch_file": "12ba3cb6e538149bbee8b0c539669facb7bd339ee065397e819472753c06561b/pages-0001-0025.json"
+              }
+            ]
+          }
+        ],
+        "status": "incomplete",
+        "evidence_gaps": [
+          "Non‑GAAP reconciliation details are referenced (“Refer to the Non‑GAAP Financial Measures section below for a reconciliation…”) but the actual reconciliation table/text was not retrieved; slides avoid teaching how to compute/interpret adjusted measures beyond what is stated.",
+          "The excerpt references additional notes (e.g., “Note 16 - Segment Information and Geographic Data”, “Note 9 - Debt”), but those note contents were not retrieved; the plan avoids teaching the underlying segment note disclosures or debt terms.",
+          "Only selected MD&A excerpts were retrieved (summary results, segment structure description, liquidity/cash flow narrative). A fuller ‘understand Microsoft financials’ course would also need evidence from the remaining MD&A discussion, accounting policies, risk factors, and complete notes to the financial statements, which are not covered here.",
+          "Excluded teaching point: Use the filing index to locate the primary statements (Income Statements, Comprehensive Income Statements, Balance Sheets, Cash Flows Statements, Stockholders’ Equity Statements) and the MD&A section within Part I, Item 1/Item 2. — Insufficient supporting evidence: The index excerpt clearly identifies Item 1 financial statements and Item 2 MD&A, but it does not explicitly state these are within “Part I.” Because “Part I” is not shown in the provided index text (only “PART II” is explicitly shown), the claim “within Part I” is not fully supported by the supplied evidence.",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: content scope changed in 'Module 1 — Navigating the filing and its scope (interim reporting)'; its duration needs re-estimation.",
+          "Plan incomplete: total duration is unknown."
+        ],
+        "estimated_duration_minutes": null
+      },
+      "presentation_plan": {
+        "screens": [
+          {
+            "screen_number": 1,
+            "presentation_type": "composition",
+            "point_indices": [],
+            "comparison_groups": [],
+            "shared_point_indices": [],
+            "blocks": [
+              {
+                "kind": "value_comparison",
+                "point_indices": [
+                  1
+                ],
+                "values": [
+                  "$58,000 million (2026)",
+                  "$45,057 million (2025)"
+                ],
+                "takeaway": null
+              },
+              {
+                "kind": "statistic",
+                "point_indices": [
+                  2
+                ],
+                "values": [
+                  "$(41,965) million (2026)"
+                ],
+                "takeaway": null
+              },
+              {
+                "kind": "statistic",
+                "point_indices": [
+                  3
+                ],
+                "values": [
+                  "$(16,640) million (2026)"
+                ],
+                "takeaway": null
+              },
+              {
+                "kind": "takeaway",
+                "point_indices": [
+                  4
+                ],
+                "values": [],
+                "takeaway": "The excerpt shows cash and cash equivalents decreased by $654 million in 2026 for the quarter, ending at $20,281 million."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "facts_and_dimensions",
+      "provenance": {
+        "path": "tests/fixtures/dimensional_modeling_learning_experience_cases.json",
+        "sha256": "55839e42acbde0c9e0148051be60f984fcff9ff78743e6a83c1092b015a20772",
+        "case_id": "dimensional-modeling-learning-experience-1",
+        "original_screen_number": 2
+      },
+      "lesson": {
+        "title": "Fact tables vs. dimension tables (Online Sales model)",
+        "target_audience": "Beginner BI analysts learning dimensional modeling",
+        "learning_objectives": [
+          "Explain: How the declared grain determines what a fact table row represents in the online sales model.",
+          "Explain: What belongs in a fact table (measured events, measures, and dimension keys) versus what belongs in dimension tables (descriptive attributes used to filter/label/group).",
+          "Explain: How FactSalesLine connects to DimDate and DimProduct via keys/relationships and how to validate that aggregations reconcile to the line-level source.",
+          "Explain: How a star schema product dimension differs from a snowflaked product dimension in relationship path complexity for report authors."
+        ],
+        "screens": [
+          {
+            "title": "Fact tables vs dimension tables: purpose and contents",
+            "key_teaching_points": [
+              "Fact table role: holds measured events/observations at a declared grain; in the simple online sales model, each row could describe one order line (purchased item, date, quantity, net sales amount).",
+              "Fact table structure: dimension keys connect each event to descriptive context.",
+              "Dimension table role: describes entities used to filter, label, or group facts (e.g., product attributes like name/category/brand; calendar attributes like month/quarter)."
+            ],
+            "citations": [
+              {
+                "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                "edition": "",
+                "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:7",
+                "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                "source_pages": [
+                  3
+                ],
+                "section_headings": [
+                  "Fact table"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/texts/24"
+                ],
+                "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+              },
+              {
+                "source_id": "6dafe99f-2dce-4064-8c68-82a74d340101",
+                "edition": "",
+                "pdf_sha256": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e",
+                "chunk_id": "6dafe99f-2dce-4064-8c68-82a74d340101:pages-0001-0012:8",
+                "title": "Trainly_Dimensional_Modeling_4_Layouts_Training_Guide.pdf",
+                "source_pages": [
+                  3
+                ],
+                "section_headings": [
+                  "Dimension table"
+                ],
+                "url": null,
+                "context_uncertain": false,
+                "missing_page_references": false,
+                "source_item_refs": [
+                  "#/texts/26"
+                ],
+                "batch_file": "d0ba106a0a33e3b5d1c38b736c19037cfcb20e76018385d8c1971d39c05c475e/pages-0001-0012.json"
+              }
+            ]
+          }
+        ],
+        "status": "incomplete",
+        "evidence_gaps": [
+          "Excluded teaching point: After the grain is fixed, identify dimensions: for this example, DimDate (date, month, quarter, year) and DimProduct (product identifier, product name, subcategory, category); these dimensions provide descriptive context for filtering and grouping. — While the dimension examples and their filtering/grouping purpose are supported, the source also includes an explicit requirement to align dimension attributes with chosen business questions, which this point omits.; Omitted the stated requirement: \"Keep dimension attributes aligned with the chosen business questions.\"",
+          "Plan incomplete: original headings and learning objectives were retained; review their coverage after teaching content changes.",
+          "Plan incomplete: content scope changed in 'Applying the distinction in the simple online sales model'; its duration needs re-estimation.",
+          "Plan incomplete: total duration is unknown."
+        ],
+        "estimated_duration_minutes": null
+      },
+      "presentation_plan": {
+        "screens": [
+          {
+            "screen_number": 1,
+            "presentation_type": "composition",
+            "point_indices": [],
+            "comparison_groups": [],
+            "shared_point_indices": [],
+            "blocks": [
+              {
+                "kind": "explanation",
+                "point_indices": [
+                  1
+                ],
+                "values": [],
+                "takeaway": null
+              },
+              {
+                "kind": "takeaway",
+                "point_indices": [
+                  2
+                ],
+                "values": [],
+                "takeaway": "Fact table structure: dimension keys connect each event to descriptive context."
+              },
+              {
+                "kind": "takeaway",
+                "point_indices": [
+                  3
+                ],
+                "values": [],
+                "takeaway": "Dimension table role: describes entities used to filter, label, or group facts"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -658,7 +658,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             await first.should_see(lesson.learning_objectives[0])
             await first.should_see(lesson.evidence_gaps[0])
             await first.should_see("Screen 1 of 2")
-            await first.should_see("Presentation: timeline")
+            await first.should_see(marker="timeline-layout")
             await first.should_see(lesson.screens[0].key_teaching_points[0])
             await first.should_see("Source: Technical guide · PDF pages 2, 3")
             first.find("Source: Technical guide · PDF pages 2, 3").click()
@@ -667,7 +667,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             assert not next(iter(first.find(marker="previous").elements)).enabled
             first.find(marker="next").click()
             await first.should_see("Screen 2 of 2")
-            await first.should_see("Presentation: comparison")
+            await first.should_see(marker="comparison-layout")
             await first.should_see(lesson.screens[1].key_teaching_points[0])
             assert not next(iter(first.find(marker="next").elements)).enabled
             first.find(marker="previous").click()
@@ -799,7 +799,7 @@ def test_subsequent_generation_replaces_presentation_in_client_storage(generatio
             user.find(marker="training-submit").click()
             await user.should_see("Your training draft is ready!")
             user.find(marker="preview-training").click()
-            await user.should_see("Presentation: explanation")
+            await user.should_see(marker="explanation-layout")
             user.find(marker="close-preview").click()
             replacement = PresentationPlan(
                 screens=[
@@ -822,8 +822,8 @@ def test_subsequent_generation_replaces_presentation_in_client_storage(generatio
             await user.should_see("Your training draft is ready!")
             assert user.client.storage["presentation_plan"] is replacement
             user.find(marker="preview-training").click()
-            await user.should_see("Presentation: comparison")
-            await user.should_not_see("Presentation: explanation")
+            await user.should_see(marker="comparison-layout")
+            await user.should_not_see(marker="explanation-layout")
 
     asyncio.run(scenario())
     assert graph.stream.call_count == 2

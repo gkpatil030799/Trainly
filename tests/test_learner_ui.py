@@ -1,15 +1,22 @@
 """Validate read-only loading and per-client navigation with NiceGUI's native test user."""
 
 import asyncio
+import json
+from pathlib import Path
 
 import pytest
 from nicegui import ui
 from nicegui.testing.user import User
 from nicegui.testing.user_simulation import user_simulation
 
-from trainly.learner_ui import learner_page, load_lesson, show_lesson_preview
+from trainly.learner_ui import (
+    comparison_chart_options,
+    learner_page,
+    load_lesson,
+    show_lesson_preview,
+)
 from trainly.lesson import Lesson
-from trainly.presentation import PresentationPlan, ScreenPresentation
+from trainly.presentation import PresentationPlan, ScreenPresentation, VisualBlock
 from trainly.training_design import SlideOutline, SourceCitation
 
 
@@ -52,6 +59,107 @@ def lesson_file(tmp_path, monkeypatch):
 def test_load_preserves_all_lesson_content_and_citations(lesson_file):
     path, lesson = lesson_file
     assert load_lesson(path).model_dump() == lesson.model_dump()
+
+
+@pytest.mark.parametrize("case_index", range(4))
+def test_composition_renders_saved_values_full_details_and_sources(case_index):
+    case = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())["cases"][
+        case_index
+    ]
+    lesson = Lesson.model_validate(case["lesson"])
+    plan = PresentationPlan.model_validate(case["presentation_plan"])
+    before = lesson.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            await user.should_see(marker="composition-layout")
+            await user.should_not_see(marker="presentation-type")
+            for block in plan.screens[0].blocks:
+                if block.kind in {"statistic", "value_comparison"}:
+                    await user.should_see(marker=f"{block.kind}-block")
+                elif block.kind == "takeaway":
+                    await user.should_see(block.takeaway)
+            # Native simulation checks presence; the browser prototype also opens details.
+            for point in lesson.screens[0].key_teaching_points:
+                await user.should_see(point)
+            for citation in lesson.screens[0].citations:
+                await user.should_see(citation.chunk_id)
+                await user.should_see(citation.pdf_sha256)
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+    assert plan == PresentationPlan.model_validate(case["presentation_plan"])
+
+
+def test_echarts_renders_signed_source_values_and_preserves_details_and_citations(lesson_file):
+    _, lesson = lesson_file
+    lesson.screens = lesson.screens[:1]
+    point = "The excerpt shows output was $(12) million (2026) vs $(10) million (2025)."
+    lesson.screens[0].key_teaching_points = [point]
+    before = lesson.model_dump()
+    block = VisualBlock(
+        kind="bar_comparison",
+        point_indices=[1],
+        values=["$(12) million (2026)", "$(10) million (2025)"],
+        labels=["output", "output"],
+    )
+    plan = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+        ]
+    )
+    options = comparison_chart_options(point, block)
+    assert options["xAxis"]["data"] == ["(2026)", "(2025)"]
+    assert options["yAxis"]["name"] == "$ million"
+    assert options["yAxis"]["scale"] is False
+    assert [item["value"] for item in options["series"][0]["data"]] == [-12, -10]
+    assert [item["label"]["formatter"] for item in options["series"][0]["data"]] == [
+        "$(12)",
+        "$(10)",
+    ]
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            await user.should_see(marker="value-chart")
+            await user.should_see("output")
+            await user.should_see("The excerpt shows output was")  # scope stays visible
+            await user.should_see(point)
+            await user.should_see(lesson.screens[0].citations[0].pdf_sha256)
+            chart = next(iter(user.find(marker="value-chart").elements))
+            assert chart.options == options
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+
+
+def test_stale_numeric_visual_renders_all_current_wording(lesson_file):
+    _, lesson = lesson_file
+    lesson.screens = lesson.screens[:1]
+    lesson.screens[0].key_teaching_points = ["Current content has no verified numerical value."]
+    plan = PresentationPlan.model_validate(
+        {
+            "screens": [
+                {
+                    "screen_number": 1,
+                    "presentation_type": "composition",
+                    "blocks": [
+                        {"kind": "statistic", "point_indices": [1], "values": ["99 million (2026)"]}
+                    ],
+                }
+            ]
+        }
+    )
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            await user.should_see(marker="explanation-layout")
+            await user.should_not_see(marker="stat-value")
+            await user.should_see(lesson.screens[0].key_teaching_points[0])
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("content", ["not json", '{"title":"Incomplete schema"}'])
@@ -133,7 +241,9 @@ def test_preview_maps_presentation_types_and_preserves_lesson(lesson_file, types
     async def scenario():
         async with user_simulation(root=preview) as first:
             await first.open("/")
-            await first.should_see(f"Presentation: {types[0].replace('_', ' ')}")
+            await first.should_see(
+                marker={"step_by_step_process": "process"}.get(types[0], types[0]) + "-layout"
+            )
             if types[0] == "explanation":
                 await first.should_see(marker="explanation-layout")
             else:
@@ -141,15 +251,23 @@ def test_preview_maps_presentation_types_and_preserves_lesson(lesson_file, types
             await first.should_see(lesson.screens[0].key_teaching_points[0])
             await first.should_see("Source: Technical guide · PDF pages 2, 3")
             first.find(marker="next").click()
-            await first.should_see(f"Presentation: {types[1].replace('_', ' ')}")
+            await first.should_see(
+                marker={"step_by_step_process": "process"}.get(types[1], types[1]) + "-layout"
+            )
             await first.should_not_see(marker="explanation-layout")
             await first.should_see(lesson.screens[1].key_teaching_points[0])
             second = User(first.http_client)
             await second.open("/")
-            await second.should_see(f"Presentation: {types[0].replace('_', ' ')}")
-            await first.should_see(f"Presentation: {types[1].replace('_', ' ')}")
+            await second.should_see(
+                marker={"step_by_step_process": "process"}.get(types[0], types[0]) + "-layout"
+            )
+            await first.should_see(
+                marker={"step_by_step_process": "process"}.get(types[1], types[1]) + "-layout"
+            )
             first.find(marker="previous").click()
-            await first.should_see(f"Presentation: {types[0].replace('_', ' ')}")
+            await first.should_see(
+                marker={"step_by_step_process": "process"}.get(types[0], types[0]) + "-layout"
+            )
 
     asyncio.run(scenario())
     assert lesson.model_dump() == before
@@ -378,9 +496,7 @@ def test_legacy_specialized_screen_uses_explanation_without_losing_text(lesson_f
     async def scenario():
         async with user_simulation(root=preview) as user:
             await user.open("/")
-            await user.should_see(
-                "Using Explanation: presentation structure is incomplete or invalid."
-            )
+            await user.should_see("Showing complete teaching content.")
             await user.should_see(marker="explanation-layout")
             await user.should_see(lesson.screens[0].key_teaching_points[0])
             await user.should_see("Source: Technical guide · PDF pages 2, 3")
