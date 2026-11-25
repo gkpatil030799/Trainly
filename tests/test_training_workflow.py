@@ -1,5 +1,6 @@
 """Execute the real LangGraph runtime without external provider calls."""
 
+import json
 from functools import partial
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -518,6 +519,14 @@ def test_learning_experience_uses_real_conversion_and_structured_planner(
         PresentationPlan, method="json_schema", strict=True
     )
     dependencies.model.with_structured_output.return_value.invoke.assert_called_once()
+    messages = dependencies.model.with_structured_output.return_value.invoke.call_args.args[0]
+    payload = json.loads(messages[1][1])
+    assert payload["training_context"] == {
+        "topic": request.topic,
+        "requested_duration_minutes": request.duration_minutes,
+    }
+    assert payload["lesson"]["estimated_duration_minutes"] is None
+    assert payload["lesson"]["screens"][0]["citations"][0] == citation.model_dump()
 
 
 @pytest.mark.parametrize("missing_key", ["training_request", "training_plan"])
@@ -554,7 +563,9 @@ def test_presentation_failure_propagates_without_rerunning_training(
     assert error.value is failure
     agent.assert_called_once()
     presentation_planner.assert_called_once_with(
-        training_plan_to_lesson(plan, request.target_audience), dependencies.model
+        training_plan_to_lesson(plan, request.target_audience),
+        dependencies.model,
+        training_request=request,
     )
 
 

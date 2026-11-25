@@ -86,7 +86,9 @@ def learning_experience_node(
     lesson = training_plan_to_lesson(
         state["training_plan"], state["training_request"].target_audience
     )
-    presentation = plan_presentation(lesson, runtime.context.model)
+    presentation = plan_presentation(
+        lesson, runtime.context.model, training_request=state["training_request"]
+    )
     runtime.stream_writer({"stage": "learning_experience", "status": "Completed"})
     return {"lesson": lesson, "presentation_plan": presentation}
 

@@ -4,6 +4,7 @@ import json
 import os
 from collections.abc import Callable
 from functools import partial
+from itertools import groupby
 from pathlib import Path
 
 from nicegui import ui
@@ -49,6 +50,8 @@ body {background:#F6F8FC;color:#14213D;font-family:Arial,sans-serif;}
 .explanation-copy {font-size:18px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;}
 .stat-card {padding:24px;border-radius:18px;border:1px solid #DCE7F6;
   background:linear-gradient(140deg,#F0F6FF,white);box-shadow:none;gap:10px;}
+.numeric-panels .explanation-card {padding:18px;gap:12px;}
+.numeric-panels .stat-card {padding:18px;gap:8px;}
 .stat-number {font-size:clamp(26px,3vw,42px);font-weight:750;line-height:1.15;
   color:#174FBC;overflow-wrap:anywhere;}
 .takeaway-card {padding:26px;border-radius:18px;background:#EEF6FF;
@@ -269,7 +272,7 @@ def show_value_chart(point: str, block: VisualBlock) -> None:
     with ui.card().classes("explanation-card w-full").mark("bar_comparison-block"):
         ui.label(label).classes("text-lg font-semibold").mark("numeric-label")
         ui.echart(comparison_chart_options(point, block), renderer="svg").classes(
-            "w-full h-72"
+            "w-full h-60"
         ).mark("value-chart")
         ui.label(" · ".join(block.values)).classes("text-sm text-slate-600")
         if label != option["context"]:
@@ -282,21 +285,41 @@ def show_takeaway(block: VisualBlock) -> None:
         ui.label(block.takeaway or "").classes("takeaway-copy")
 
 
+def show_numeric_group(point: str, blocks: list[VisualBlock]) -> None:
+    """Keep shared context above responsive panels without duplicating the source point."""
+    with (
+        ui.expansion("Full teaching point", icon="notes")
+        .classes("supporting-detail")
+        .mark("supporting-detail")
+    ):
+        ui.label(point).classes("explanation-copy").mark("original-point")
+    with (
+        ui.grid(columns="repeat(auto-fit,minmax(min(100%,320px),1fr))")
+        .classes("numeric-panels w-full gap-4 items-start")
+        .mark("numeric-panels")
+    ):
+        for block in blocks:
+            with ui.column().classes("w-full min-w-0 gap-0"):
+                if block.kind == "bar_comparison":
+                    show_value_chart(point, block)
+                else:
+                    show_numeric_block(point, block)
+
+
 def show_composition(points: list[str], presentation: ScreenPresentation) -> None:
-    """Keep original points ordered and available underneath each visual emphasis."""
+    """Render consecutive numeric selections with one complete supporting point."""
     with ui.column().classes("w-full gap-5").mark("composition-layout"):
-        for block in presentation.blocks:
-            originals = [points[i - 1] for i in block.point_indices]
-            if block.kind == "explanation":
+        for indices, group in groupby(presentation.blocks, key=lambda block: block.point_indices):
+            grouped = list(group)
+            originals = [points[i - 1] for i in indices]
+            if grouped[0].kind in {"statistic", "value_comparison", "bar_comparison"}:
+                show_numeric_group(originals[0], grouped)
+                continue
+            if grouped[0].kind == "explanation":
                 show_explanation(originals)
                 continue
-            if block.kind == "takeaway":
-                show_takeaway(block)
-            elif block.kind == "bar_comparison":
-                show_value_chart(originals[0], block)
-            else:
-                show_numeric_block(originals[0], block)
-            if block.takeaway != originals[0]:
+            show_takeaway(grouped[0])
+            if grouped[0].takeaway != originals[0]:
                 with (
                     ui.expansion("Full teaching point", icon="notes")
                     .classes("supporting-detail")
@@ -410,12 +433,12 @@ def show_lesson_preview(
                 ui.label(
                     "Presentation plan unavailable or invalid. Showing text-only content."
                 ).classes("text-sm text-slate-500").mark("presentation-unavailable")
-            with ui.expansion("Learning Objectives", value=True).classes("w-full"):
+            with ui.expansion("Learning Objectives", value=False).classes("w-full"):
                 for objective in lesson.learning_objectives:
                     ui.label(objective)
             if lesson.status == "incomplete" or lesson.evidence_gaps:
                 ui.label("Incomplete lesson · human review required").classes("text-amber-900")
-            with ui.expansion("Evidence Gaps", value=bool(lesson.evidence_gaps)).classes("w-full"):
+            with ui.expansion("Evidence Gaps", value=False).classes("w-full"):
                 for gap in lesson.evidence_gaps:
                     ui.label(gap)
                 if not lesson.evidence_gaps:

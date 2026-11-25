@@ -16,7 +16,7 @@ from trainly.learner_ui import (
     show_lesson_preview,
 )
 from trainly.lesson import Lesson
-from trainly.presentation import PresentationPlan, ScreenPresentation, VisualBlock
+from trainly.presentation import PresentationPlan, ScreenPresentation, VisualBlock, comparison_pairs
 from trainly.training_design import SlideOutline, SourceCitation
 
 
@@ -59,6 +59,32 @@ def lesson_file(tmp_path, monkeypatch):
 def test_load_preserves_all_lesson_content_and_citations(lesson_file):
     path, lesson = lesson_file
     assert load_lesson(path).model_dump() == lesson.model_dump()
+
+
+def test_preview_overview_starts_collapsed_and_preserves_information_and_warnings(lesson_file):
+    _, lesson = lesson_file
+    before = lesson.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson)) as user:
+            await user.open("/")
+            await user.should_see("DRAFT")
+            await user.should_see("Incomplete lesson · human review required")
+            for title, information in (
+                ("Learning Objectives", lesson.learning_objectives),
+                ("Evidence Gaps", lesson.evidence_gaps),
+            ):
+                section = user.find(kind=ui.expansion, content=title)
+                assert not next(iter(section.elements)).value
+                section.trigger("update:model-value", True)
+                assert next(iter(section.elements)).value
+                for text in information:
+                    await user.should_see(text)
+                section.trigger("update:model-value", False)
+                assert not next(iter(section.elements)).value
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
 
 
 @pytest.mark.parametrize("case_index", range(4))
@@ -129,6 +155,175 @@ def test_echarts_renders_signed_source_values_and_preserves_details_and_citation
             await user.should_see(lesson.screens[0].citations[0].pdf_sha256)
             chart = next(iter(user.find(marker="value-chart").elements))
             assert chart.options == options
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+
+
+@pytest.mark.parametrize("kind", ["statistic", "value_comparison", "bar_comparison"])
+def test_preview_discards_invalid_labels_and_keeps_numeric_content(lesson_file, kind):
+    _, lesson = lesson_file
+    lesson.screens = lesson.screens[:1]
+    point = "The measurement shows latency was 25 ms in 2026 vs 30 ms in 2025."
+    lesson.screens[0].key_teaching_points = [point]
+    plan = PresentationPlan(
+        screens=[
+            ScreenPresentation(
+                screen_number=1,
+                presentation_type="composition",
+                blocks=[
+                    VisualBlock(
+                        kind=kind,
+                        point_indices=[1],
+                        values=["25 ms in 2026", "30 ms in 2025"],
+                        labels=["Unsupported label"],
+                    )
+                ],
+            )
+        ]
+    )
+    before = lesson.model_dump()
+    plan_before = plan.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            await user.should_see(marker="composition-layout")
+            await user.should_not_see("Unsupported label")
+            await user.should_see("The measurement shows latency was")
+            await user.should_see(point)
+            originals = user.find(marker="original-point").elements
+            assert [element.text for element in originals] == [point]
+            codes = sorted(user.find(ui.code).elements, key=lambda element: element.id)
+            assert [json.loads(code.content) for code in codes] == [
+                citation.model_dump() for citation in lesson.screens[0].citations
+            ]
+            if kind == "bar_comparison":
+                chart = next(iter(user.find(marker="value-chart").elements))
+                default_block = plan.screens[0].blocks[0].model_copy(update={"labels": []})
+                assert chart.options == comparison_chart_options(point, default_block)
+            else:
+                values = sorted(user.find(marker="stat-value").elements, key=lambda e: e.id)
+                assert [element.text for element in values] == ["25", "30"]
+                await user.should_see("in 2026")
+                await user.should_see("in 2025")
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+    assert plan.model_dump() == plan_before
+
+
+def test_saved_financial_statistic_labels_keep_values_context_and_sources():
+    case = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())["cases"][
+        0
+    ]
+    lesson = Lesson.model_validate(case["lesson"])
+    plan = PresentationPlan.model_validate(case["presentation_plan"])
+    plan.screens[0].blocks[1].labels = ["total revenue", "operating income", "net income"]
+    before = lesson.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            labels = sorted(user.find(marker="numeric-label").elements, key=lambda item: item.id)
+            assert [label.text for label in labels] == [
+                "total revenue",
+                "operating income",
+                "net income",
+            ]
+            values = sorted(user.find(marker="stat-value").elements, key=lambda item: item.id)
+            assert [value.text for value in values] == ["$92,279", "$45,915", "$36,629"]
+            await user.should_see("million")
+            await user.should_see("(2026)")
+            await user.should_see("with operating income")
+            for point in lesson.screens[0].key_teaching_points:
+                await user.should_see(point)
+            for citation in lesson.screens[0].citations:
+                await user.should_see(citation.chunk_id)
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+
+
+def test_three_financial_charts_render_one_original_point_and_unchanged_citations():
+    case = json.loads(Path("tests/fixtures/slide_composition_examples.json").read_text())["cases"][
+        0
+    ]
+    lesson = Lesson.model_validate(case["lesson"])
+    plan = PresentationPlan.model_validate(case["presentation_plan"])
+    points = lesson.screens[0].key_teaching_points
+    plan.screens[0].blocks[1:2] = [
+        VisualBlock(kind="bar_comparison", point_indices=[2], values=pair)
+        for pair in comparison_pairs(points[1])
+    ]
+    before = lesson.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            assert len(user.find(marker="value-chart").elements) == 3
+            assert len(user.find(marker="supporting-detail").elements) == 1
+            details = next(iter(user.find(marker="supporting-detail").elements))
+            panels = next(iter(user.find(marker="numeric-panels").elements))
+            assert details.id < panels.id
+            assert len(panels.default_slot.children) == 3
+            assert details.id < min(chart.id for chart in user.find(marker="value-chart").elements)
+            originals = user.find(marker="original-point").elements
+            assert [element.text for element in originals] == [points[1]]
+            for point in points:
+                exact_labels = [
+                    element for element in user.find(ui.label).elements if element.text == point
+                ]
+                assert len(exact_labels) == 1
+            codes = sorted(user.find(ui.code).elements, key=lambda element: element.id)
+            assert [json.loads(code.content) for code in codes] == [
+                citation.model_dump() for citation in lesson.screens[0].citations
+            ]
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+
+
+def test_mixed_numeric_blocks_share_details_and_keep_other_points_and_metadata(lesson_file):
+    _, lesson = lesson_file
+    lesson.screens = lesson.screens[:1]
+    points = [
+        "Latency was 25 ms in 2026 vs 30 ms in 2025; throughput was 40 rows in 2026.",
+        "Keep the original <literal> qualification.",
+    ]
+    lesson.screens[0].key_teaching_points = points
+    plan = PresentationPlan(
+        screens=[
+            ScreenPresentation(
+                screen_number=1,
+                presentation_type="composition",
+                blocks=[
+                    VisualBlock(
+                        kind="bar_comparison",
+                        point_indices=[1],
+                        values=["25 ms in 2026", "30 ms in 2025"],
+                    ),
+                    VisualBlock(kind="statistic", point_indices=[1], values=["40 rows in 2026"]),
+                    VisualBlock(kind="explanation", point_indices=[2]),
+                ],
+            )
+        ]
+    )
+    before = lesson.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            assert len(user.find(marker="value-chart").elements) == 1
+            assert len(user.find(marker="stat-value").elements) == 1
+            assert len(user.find(marker="supporting-detail").elements) == 1
+            panels = next(iter(user.find(marker="numeric-panels").elements))
+            assert len(panels.default_slot.children) == 2
+            assert next(iter(user.find(marker="supporting-detail").elements)).id < panels.id
+            assert [e.text for e in user.find(marker="original-point").elements] == [points[0]]
+            await user.should_see(points[1])
+            code = next(iter(user.find(ui.code).elements))
+            assert json.loads(code.content) == lesson.screens[0].citations[0].model_dump()
 
     asyncio.run(scenario())
     assert lesson.model_dump() == before
