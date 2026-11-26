@@ -911,6 +911,8 @@ def test_failure_marks_actual_stage_and_retry_can_succeed(generation_setup):
     def fail(*args, **kwargs):
         yield "custom", {"stage": "training_design", "status": "Running"}
         yield "custom", {"stage": "training_design", "status": "Completed"}
+        yield "custom", {"stage": "content_adaptation", "status": "Running"}
+        yield "custom", {"stage": "content_adaptation", "status": "Completed"}
         yield "custom", {"stage": "learning_experience", "status": "Running"}
         raise RuntimeError("Private provider diagnostics")
 
@@ -926,7 +928,7 @@ def test_failure_marks_actual_stage_and_retry_can_succeed(generation_setup):
             progress = user.client.storage["current_run"]
             assert progress["training_design"] == "Completed"
             assert progress["learning_experience"] == "Failed"
-            assert progress["content_adaptation"] == "Pending"
+            assert progress["content_adaptation"] == "Completed"
             await user.should_see("Retry")
             graph.stream.side_effect = initial_stream
             user.find(marker="training-submit").click()

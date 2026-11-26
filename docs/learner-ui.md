@@ -113,7 +113,7 @@ Use the same PostgreSQL/OpenAI variables as uploads, plus these optional setting
 - `TRAINLY_TRAINING_REASONING_EFFORT`: default `medium`; must suit the selected model.
 
 After submission, the form gives way to three actual workflow stages: Training
-Design, Learning Experience, and Adaptation & Verification. Generation runs through
+Design, Adaptation & Verification, and Learning Experience. Generation runs through
 NiceGUI's `run.io_bound()`. Submit is disabled while running; Close stays enabled.
 The homepage's Current Run remains visible, and **Generate Training** or **View
 progress** reopens the same running dialog. Other clients remain independent.
@@ -150,7 +150,20 @@ All formats preserve citations in the existing collapsible source section.
 `comparison_groups` (exactly two nonempty index lists for comparison), and
 `shared_point_indices`. The existing structured planning call fills these fields;
 no extra model calls are added. It returns references only, never new teaching text.
-The planner prompt is versioned as `presentation-planning-v2`.
+The planner prompt is versioned as `presentation-planning-v10`.
+
+Numeric bar blocks can optionally carry a `NumericComparison` with a copied
+measure, unit, two periods and the complete supporting teaching point. Their
+existing `values` field holds the two exact amounts, including signs/currency.
+This pilot supports only `In <period>, <measure> was/were <amount> <unit>, compared
+with <amount> <unit> in <period>.` Both periods must be distinct years or quarters;
+the measure is a plain word phrase and the shared unit a single word. Python
+reconstructs the complete sentence to verify the associations independently of
+`numeric_options()`. Qualified, ambiguous or other sentence forms keep Explanation.
+Only one such block may reference that point; original wording and citations stay
+available through the existing components. Existing plans omit `comparison` and
+continue using the original extraction/validation path. There is still one
+planning call, with no additional judge call.
 
 `resolve_screen_presentation()` validates coverage of every point exactly once,
 index bounds, group count and original order within each group. Timeline and

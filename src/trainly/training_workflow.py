@@ -73,24 +73,30 @@ def training_design_node(state: TrainlyState, runtime: Runtime[TrainingContext])
     return {"training_request": request, "training_plan": plan}
 
 
+def prepare_lesson_node(state: TrainlyState) -> TrainlyState:
+    """Prepare the original lesson without changing training content or making model calls."""
+    if "training_request" not in state or "training_plan" not in state:
+        raise ValueError("Lesson preparation requires a training_request and training_plan")
+    return {
+        "lesson": training_plan_to_lesson(
+            state["training_plan"], state["training_request"].target_audience
+        )
+    }
+
+
 def learning_experience_node(
     state: TrainlyState, runtime: Runtime[TrainingContext]
 ) -> TrainlyState:
     if runtime.context is None:
         raise ValueError("Provide TrainingContext with an existing vector store and model")
     runtime.stream_writer({"stage": "learning_experience", "status": "Running"})
-    if "training_request" not in state or "training_plan" not in state:
-        raise ValueError(
-            "Learning experience planning requires a training_request and training_plan"
-        )
-    lesson = training_plan_to_lesson(
-        state["training_plan"], state["training_request"].target_audience
-    )
+    if "training_request" not in state or "adapted_lesson" not in state:
+        raise ValueError("Visual planning requires a training_request and adapted_lesson")
     presentation = plan_presentation(
-        lesson, runtime.context.model, training_request=state["training_request"]
+        state["adapted_lesson"], runtime.context.model, training_request=state["training_request"]
     )
     runtime.stream_writer({"stage": "learning_experience", "status": "Completed"})
-    return {"lesson": lesson, "presentation_plan": presentation}
+    return {"presentation_plan": presentation}
 
 
 def adapt_learning_screen(
@@ -131,10 +137,12 @@ def build_training_workflow() -> CompiledStateGraph[
 ]:
     workflow = StateGraph(TrainlyState, context_schema=TrainingContext)
     workflow.add_node("training_design", training_design_node)
+    workflow.add_node("lesson_preparation", prepare_lesson_node)
     workflow.add_node("learning_experience", learning_experience_node)
     workflow.add_node("content_adaptation", content_adaptation_node)
     workflow.add_edge(START, "training_design")
-    workflow.add_edge("training_design", "learning_experience")
-    workflow.add_edge("learning_experience", "content_adaptation")
-    workflow.add_edge("content_adaptation", END)
+    workflow.add_edge("training_design", "lesson_preparation")
+    workflow.add_edge("lesson_preparation", "content_adaptation")
+    workflow.add_edge("content_adaptation", "learning_experience")
+    workflow.add_edge("learning_experience", END)
     return workflow.compile()
