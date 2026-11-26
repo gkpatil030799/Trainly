@@ -27,13 +27,13 @@ TRAINING_STAGES = {
         "Training Design",
         "Generating source-grounded learning objectives and lesson structure.",
     ),
-    "learning_experience": (
-        "Learning Experience",
-        "Creating lesson screens and selecting presentation formats.",
-    ),
     "content_adaptation": (
         "Adaptation & Verification",
         "Making content learner-friendly and checking accuracy.",
+    ),
+    "learning_experience": (
+        "Learning Experience",
+        "Creating lesson screens and selecting presentation formats.",
     ),
 }
 

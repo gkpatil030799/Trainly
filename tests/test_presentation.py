@@ -17,6 +17,7 @@ from trainly.presentation import (
     VisualBlock,
     chart_value,
     comparison_pairs,
+    comparison_plot_values,
     numeric_options,
     plan_presentation,
     resolve_screen_presentation,
@@ -927,6 +928,156 @@ def test_labels_do_not_migrate_to_an_unrelated_measure():
     assert result.presentation_type == "composition"
     assert result.blocks[0].labels == []
     assert result.blocks[0].values == ["25 ms in 2026"]
+
+
+@pytest.mark.parametrize("case_index", [0, 1])
+def test_proposed_comparison_is_independent_of_numeric_options(case_index, monkeypatch):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][case_index]
+    block = VisualBlock.model_validate(case["block"])
+    points = case["screen"]["key_teaching_points"]
+    point = points[block.point_indices[0] - 1]
+    assert numeric_options(point) == []
+    blocks = [VisualBlock(kind="explanation", point_indices=[i]) for i in range(1, len(points) + 1)]
+    blocks[block.point_indices[0] - 1] = block
+    reference = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=blocks)
+    before = reference.model_dump()
+    monkeypatch.setattr(
+        "trainly.presentation.numeric_options",
+        MagicMock(side_effect=AssertionError("New comparison validation must be independent")),
+    )
+
+    result = resolve_screen_presentation(reference, 1, len(points), points)
+
+    assert result == reference
+    assert reference.model_dump() == before
+    options = comparison_plot_values(point, result.blocks[block.point_indices[0] - 1])
+    assert [option["amount"] for option in options] == block.values
+    assert [option["period"] for option in options] == block.comparison.periods
+
+
+@pytest.mark.parametrize("case_index", [0, 1])
+def test_existing_planning_call_can_propose_comparison_without_offered_pair(
+    lesson, model, case_index
+):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][case_index]
+    lesson.screens = [SlideOutline.model_validate(case["screen"])]
+    points = lesson.screens[0].key_teaching_points
+    block = VisualBlock.model_validate(case["block"])
+    blocks = [VisualBlock(kind="explanation", point_indices=[i]) for i in range(1, len(points) + 1)]
+    blocks[block.point_indices[0] - 1] = block
+    response = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="composition", blocks=blocks)
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = response
+    before = lesson.model_dump()
+
+    result = plan_presentation(lesson, model)
+
+    assert result == response
+    invocation = model.with_structured_output.return_value.invoke
+    invocation.assert_called_once()
+    payload = json.loads(invocation.call_args.args[0][1][1])
+    assert (
+        payload["visual_options"][0]["points"][block.point_indices[0] - 1]["comparison_pairs"] == []
+    )
+    assert "even when visual_options offers no pair" in invocation.call_args.args[0][0][1]
+    assert lesson.model_dump() == before
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"values": ["$127,578", "$102,346"]},
+        {"values": ["$(127,577)", "$102,346"]},
+        {"values": ["$102,346", "$127,577"]},
+        {"values": ["$127,577", "€102,346"]},
+        {"measure": "operating income"},
+        {"unit": "billion"},
+        {"periods": ["Q3 2025", "Q3 2026"]},
+        {"periods": ["Q3 2026", "Q3 2024"]},
+        {"periods": ["Q3 2026", "Q3 2026"]},
+        {"periods": ["2026", "Q3 2025"]},
+        {"periods": ["Q3 2026"]},
+        {"supporting_text": "revenues were $127,577 million"},
+    ],
+)
+def test_proposed_comparison_rejects_incorrect_associations(changes):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][0]
+    data = case["block"]
+    if "values" in changes:
+        data.update(changes)
+    else:
+        data["comparison"].update(changes)
+    reference = ScreenPresentation(
+        screen_number=1, presentation_type="composition", blocks=[VisualBlock.model_validate(data)]
+    )
+    point = case["screen"]["key_teaching_points"][1]
+    reference.blocks[0].point_indices = [1]
+
+    assert resolve_screen_presentation(reference, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "point",
+    [
+        "In 2026, latency was 25 ms, compared with throughput of 30 ms in 2025.",
+        "In 2026, latency was 25 ms, compared with 30 seconds in 2025.",
+        "In 2026, latency was 25 ms, compared with 30 ms in 2025, excluding setup time.",
+        "In 2026, latency may have been 25 ms, compared with 30 ms in 2025.",
+        "Latency observations: 25 ms in 2026; throughput: 30 ms in 2025.",
+    ],
+)
+def test_numbers_appearing_in_evidence_do_not_establish_a_comparison(point):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][1]
+    data = case["block"]
+    data["comparison"]["supporting_text"] = point
+    reference = ScreenPresentation(
+        screen_number=1, presentation_type="composition", blocks=[VisualBlock.model_validate(data)]
+    )
+    assert resolve_screen_presentation(reference, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize("kind", ["statistic", "value_comparison", "explanation", "takeaway"])
+def test_explicit_comparison_cannot_be_ignored_by_another_block_kind(kind):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][1]
+    block = VisualBlock.model_validate(case["block"])
+    block.kind = kind
+    reference = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+    assert (
+        resolve_screen_presentation(
+            reference, 1, 1, case["screen"]["key_teaching_points"]
+        ).presentation_type
+        == "explanation"
+    )
+
+
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_proposed_comparison_keeps_coverage_and_duplicate_guards(duplicate):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][1]
+    block = VisualBlock.model_validate(case["block"])
+    blocks = [block, block.model_copy(deep=True)] if duplicate else [block]
+    points = case["screen"]["key_teaching_points"]
+    if not duplicate:
+        points.append("Keep the original separate technical qualification.")
+    reference = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=blocks)
+    assert (
+        resolve_screen_presentation(reference, 1, len(points), points).presentation_type
+        == "explanation"
+    )
 
 
 def test_saved_process_checks_cannot_become_an_unsupported_numeric_visual(model):

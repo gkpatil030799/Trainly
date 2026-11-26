@@ -25,7 +25,13 @@ from trainly.knowledge_base_documents import (
 )
 from trainly.knowledge_bases import create_knowledge_base
 from trainly.lesson import training_plan_to_lesson
-from trainly.presentation import PresentationPlan, ScreenPresentation, plan_presentation
+from trainly.presentation import (
+    PresentationPlan,
+    ScreenPresentation,
+    numeric_options,
+    plan_presentation,
+    resolve_screen_presentation,
+)
 from trainly.retrieval import chunk_vector_id
 from trainly.training_design import (
     SlideOutline,
@@ -42,6 +48,7 @@ from trainly.training_workflow import (
     build_training_workflow,
     content_adaptation_node,
     learning_experience_node,
+    prepare_lesson_node,
     training_design_node,
 )
 from trainly.versioning import record_version
@@ -112,15 +119,17 @@ def test_graph_compiles_with_training_and_learning_experience_nodes():
     assert set(graph.nodes) == {
         START,
         "training_design",
+        "lesson_preparation",
         "learning_experience",
         "content_adaptation",
         END,
     }
     assert {(edge.source, edge.target) for edge in graph.edges} == {
         (START, "training_design"),
-        ("training_design", "learning_experience"),
-        ("learning_experience", "content_adaptation"),
-        ("content_adaptation", END),
+        ("training_design", "lesson_preparation"),
+        ("lesson_preparation", "content_adaptation"),
+        ("content_adaptation", "learning_experience"),
+        ("learning_experience", END),
     }
     assert workflow.checkpointer is None
 
@@ -530,13 +539,35 @@ def test_learning_experience_uses_real_conversion_and_structured_planner(
 
 
 @pytest.mark.parametrize("missing_key", ["training_request", "training_plan"])
+def test_lesson_preparation_requires_request_and_plan(request_and_plan, missing_key):
+    request, plan = request_and_plan
+    state = {"training_request": request, "training_plan": plan}
+    del state[missing_key]
+    with pytest.raises(ValueError, match="Lesson preparation requires"):
+        prepare_lesson_node(state)
+
+
+def test_lesson_preparation_preserves_originals_without_model_calls(request_and_plan):
+    request, plan = request_and_plan
+    before = plan.model_dump()
+    result = prepare_lesson_node({"training_request": request, "training_plan": plan})
+
+    assert result == {"lesson": training_plan_to_lesson(plan, request.target_audience)}
+    result["lesson"].screens[0].key_teaching_points.append("Local edit.")
+    assert plan.model_dump() == before
+
+
+@pytest.mark.parametrize("missing_key", ["training_request", "adapted_lesson"])
 def test_learning_experience_missing_inputs_fail_before_planning(
     request_and_plan, dependencies, presentation_planner, missing_key
 ):
     request, plan = request_and_plan
-    state = {"training_request": request, "training_plan": plan}
+    state = {
+        "training_request": request,
+        "adapted_lesson": training_plan_to_lesson(plan, request.target_audience),
+    }
     del state[missing_key]
-    with pytest.raises(ValueError, match="requires a training_request and training_plan"):
+    with pytest.raises(ValueError, match="requires a training_request and adapted_lesson"):
         learning_experience_node(state, Runtime(context=dependencies))
     presentation_planner.assert_not_called()
 
@@ -636,11 +667,63 @@ def test_graph_adapts_only_verified_wording_and_preserves_originals(
     assert adapted.screens[0].citations == screen.citations
     assert adapted.screens[0].title == screen.title
     assert result["presentation_plan"] is presentation_planner.return_value
+    presentation_planner.assert_called_once_with(
+        adapted, dependencies.model, training_request=request
+    )
     dependencies.store.get_by_ids.assert_called_once_with([chunk_vector_id(citation.model_dump())])
     dependencies.store.similarity_search_with_relevance_scores.assert_not_called()
     assert dependencies.model.with_structured_output.return_value.invoke.call_count == (
         2 if outcome == "meaning_rejected" else 3
     )
+
+
+def test_saved_google_visual_plan_uses_final_adapted_wording_once(
+    request_and_plan, dependencies, monkeypatch, screen_adapter
+):
+    saved = json.loads(Path("tests/fixtures/google_visual_planning_sequence.json").read_text())
+    request = TrainingRequest.model_validate(saved["training_request"])
+    _, plan = request_and_plan
+    original = SlideOutline.model_validate(saved["original_screen"])
+    adapted = SlideOutline.model_validate(saved["adapted_screen"])
+    plan.modules[0].slides = [original]
+    previous = ScreenPresentation.model_validate(saved["previous_presentation"])
+    assert (
+        resolve_screen_presentation(
+            previous, 1, len(adapted.key_teaching_points), adapted.key_teaching_points
+        ).presentation_type
+        == "explanation"
+    )
+    assert original.key_teaching_points != adapted.key_teaching_points
+    before = plan.model_dump()
+    screen_adapter.return_value = adapted
+    screen_adapter.side_effect = None
+    monkeypatch.setattr(training_workflow, "design_training", MagicMock(return_value=plan))
+    monkeypatch.setattr(training_workflow, "plan_presentation", plan_presentation)
+    current = previous.model_copy(deep=True)
+    current.blocks[1].values = [numeric_options(adapted.key_teaching_points[1])[0]["text"]]
+    response = PresentationPlan(screens=[current])
+    dependencies.model.with_structured_output.return_value.invoke.return_value = response
+
+    result = build_training_workflow().invoke({"training_request": request}, context=dependencies)
+
+    screen_adapter.assert_called_once()
+    invocation = dependencies.model.with_structured_output.return_value.invoke
+    invocation.assert_called_once()
+    payload = json.loads(invocation.call_args.args[0][1][1])
+    assert payload["lesson"] == result["adapted_lesson"].model_dump()
+    assert payload["lesson"]["screens"][0] == adapted.model_dump()
+    assert result["lesson"].screens[0] == original
+    assert plan.model_dump() == before
+    assert result["adapted_lesson"].screens[0].citations == original.citations
+    assert result["training_request"] == request
+    assert result["presentation_plan"] == response
+    rendered = resolve_screen_presentation(
+        result["presentation_plan"].screens[0],
+        1,
+        len(adapted.key_teaching_points),
+        result["adapted_lesson"].screens[0].key_teaching_points,
+    )
+    assert rendered == current
 
 
 @pytest.mark.parametrize("problem", ["missing", "wrong_version", "blank", "no_citations"])
@@ -741,15 +824,20 @@ def test_real_graph_streams_stage_boundaries_without_checkpointing(
         )
     )
 
-    stages = ["training_design", "learning_experience", "content_adaptation"]
+    stages = ["training_design", "content_adaptation", "learning_experience"]
     assert [event for mode, event in events if mode == "custom"] == [
         {"stage": stage, "status": status}
         for stage in stages
         for status in ("Running", "Completed")
     ]
     updates = [event for mode, event in events if mode == "updates"]
-    assert [list(update) for update in updates] == [[stage] for stage in stages]
-    assert updates[-1]["content_adaptation"]["adapted_lesson"].screens[0].key_teaching_points == (
+    assert [list(update) for update in updates] == [
+        ["training_design"],
+        ["lesson_preparation"],
+        ["content_adaptation"],
+        ["learning_experience"],
+    ]
+    assert updates[-2]["content_adaptation"]["adapted_lesson"].screens[0].key_teaching_points == (
         plan.modules[0].slides[0].key_teaching_points
     )
     assert workflow.checkpointer is None

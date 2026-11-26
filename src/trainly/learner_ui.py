@@ -16,6 +16,7 @@ from trainly.presentation import (
     ScreenPresentation,
     VisualBlock,
     chart_value,
+    comparison_plot_values,
     numeric_options,
     resolve_screen_presentation,
     validate_screen_order,
@@ -218,8 +219,7 @@ def show_numeric_block(point: str, block: VisualBlock) -> None:
 
 def comparison_chart_options(point: str, block: VisualBlock) -> dict[str, object]:
     """Adapt a validated pair to ECharts; keep source signs, scale and display text."""
-    offered = {option["text"]: option for option in numeric_options(point)}
-    options = [offered[value] for value in block.values]
+    options = comparison_plot_values(point, block)
     currency = next((c for c in "$€£" if options[0]["amount"].startswith(c)), "")
     data = []
     for option in options:
@@ -267,14 +267,15 @@ def comparison_chart_options(point: str, block: VisualBlock) -> dict[str, object
 
 def show_value_chart(point: str, block: VisualBlock) -> None:
     """Delegate plotting to NiceGUI/ECharts, with complete source context visible."""
-    option = next(option for option in numeric_options(point) if option["text"] == block.values[0])
+    options = comparison_plot_values(point, block)
+    option = options[0]
     label = block.labels[0] if block.labels else option["context"]
     with ui.card().classes("explanation-card w-full").mark("bar_comparison-block"):
         ui.label(label).classes("text-lg font-semibold").mark("numeric-label")
         ui.echart(comparison_chart_options(point, block), renderer="svg").classes(
             "w-full h-60"
         ).mark("value-chart")
-        ui.label(" · ".join(block.values)).classes("text-sm text-slate-600")
+        ui.label(" · ".join(value["text"] for value in options)).classes("text-sm text-slate-600")
         if label != option["context"]:
             ui.label(option["context"]).classes("text-xs text-slate-600 leading-relaxed")
 

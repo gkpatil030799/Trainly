@@ -1,0 +1,123 @@
+{
+  "description": "Google screen excerpt from the saved real end-to-end adapted lesson; the nonfinancial benchmark is a clearly labelled technical fixture. Comparison selections are offline test proposals, not live LLM results.",
+  "cases": [
+    {
+      "case_id": "google",
+      "target_audience": "students having basic financial knowledge",
+      "screen": {
+        "title": "Consolidated results (Q3 2026 vs Q3 2025): revenue to operating income",
+        "key_teaching_points": [
+          "The Consolidated Statements of Income report revenues, costs and expenses, and income from operations for the three months ended September 30, 2026 and 2025.",
+          "In Q3 2026, revenues were $127,577 million, compared with $102,346 million in Q3 2025.",
+          "In Q3 2026, total costs and expenses were $87,001 million, compared with $71,118 million in Q3 2025; the table separates cost of revenues, R&D, sales & marketing, and G&A.",
+          "In Q3 2026, income from operations was $40,576 million, compared with $31,228 million in Q3 2025 (operating income as shown on the statement)."
+        ],
+        "citations": [
+          {
+            "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+            "edition": "",
+            "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80",
+            "chunk_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb:pages-0001-0025:19",
+            "title": "GOOG-10-Q-Q3-2026.pdf",
+            "source_pages": [
+              6
+            ],
+            "section_headings": [
+              "Alphabet Inc. CONSOLIDATED STATEMENTS OF INCOME"
+            ],
+            "url": null,
+            "context_uncertain": false,
+            "missing_page_references": false,
+            "source_item_refs": [
+              "#/tables/4"
+            ],
+            "batch_file": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80/pages-0001-0025.json"
+          },
+          {
+            "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+            "edition": "",
+            "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80",
+            "chunk_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb:pages-0001-0025:20",
+            "title": "GOOG-10-Q-Q3-2026.pdf",
+            "source_pages": [
+              6
+            ],
+            "section_headings": [
+              "Alphabet Inc. CONSOLIDATED STATEMENTS OF INCOME"
+            ],
+            "url": null,
+            "context_uncertain": false,
+            "missing_page_references": false,
+            "source_item_refs": [
+              "#/tables/4"
+            ],
+            "batch_file": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80/pages-0001-0025.json"
+          }
+        ]
+      },
+      "block": {
+        "kind": "bar_comparison",
+        "point_indices": [
+          2
+        ],
+        "values": [
+          "$127,577",
+          "$102,346"
+        ],
+        "comparison": {
+          "measure": "revenues",
+          "unit": "million",
+          "periods": [
+            "Q3 2026",
+            "Q3 2025"
+          ],
+          "supporting_text": "In Q3 2026, revenues were $127,577 million, compared with $102,346 million in Q3 2025."
+        }
+      }
+    },
+    {
+      "case_id": "technical",
+      "target_audience": "Technical staff",
+      "screen": {
+        "title": "Latency benchmark — technical fixture",
+        "key_teaching_points": [
+          "In 2026, latency was 25 ms, compared with 30 ms in 2025."
+        ],
+        "citations": [
+          {
+            "source_id": "benchmark-fixture",
+            "edition": "1",
+            "pdf_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "chunk_id": "benchmark-fixture:1",
+            "title": "Technical benchmark fixture",
+            "source_pages": [
+              2
+            ],
+            "source_item_refs": [
+              "#/texts/1"
+            ]
+          }
+        ]
+      },
+      "block": {
+        "kind": "bar_comparison",
+        "point_indices": [
+          1
+        ],
+        "values": [
+          "25",
+          "30"
+        ],
+        "comparison": {
+          "measure": "latency",
+          "unit": "ms",
+          "periods": [
+            "2026",
+            "2025"
+          ],
+          "supporting_text": "In 2026, latency was 25 ms, compared with 30 ms in 2025."
+        }
+      }
+    }
+  ]
+}

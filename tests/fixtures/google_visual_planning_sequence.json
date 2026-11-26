@@ -1,0 +1,115 @@
+{
+  "description": "Real saved Google end-to-end screen 2 excerpt. Presentation screen number is normalized to 1 for a single-screen offline regression. No new generated content.",
+  "training_request": {
+    "topic": "google financial performance this quarter",
+    "target_audience": "students having basic financial knowledge",
+    "duration_minutes": 30,
+    "selected_sources": [
+      {
+        "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+        "edition": "",
+        "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80"
+      }
+    ]
+  },
+  "original_screen": {
+    "title": "Below operating income: other income/expense, taxes, and net income (Q3)",
+    "key_teaching_points": [
+      "The Consolidated Statements of Income list the following line items for the three months ended September 30: other income (expense), net; income before income taxes; provision for income taxes; and net income.",
+      "For Q3 2026, other income (expense), net was $(8,221) million (vs $12,759 million in Q3 2025).",
+      "For Q3 2026, income before income taxes was $32,355 million; provision for income taxes was $5,887 million; net income was $26,468 million (vs $34,979 million net income in Q3 2025)."
+    ],
+    "citations": [
+      {
+        "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+        "edition": "",
+        "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80",
+        "chunk_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb:pages-0001-0025:20",
+        "title": "GOOG-10-Q-Q3-2026.pdf",
+        "source_pages": [
+          6
+        ],
+        "section_headings": [
+          "Alphabet Inc. CONSOLIDATED STATEMENTS OF INCOME"
+        ],
+        "url": null,
+        "context_uncertain": false,
+        "missing_page_references": false,
+        "source_item_refs": [
+          "#/tables/4"
+        ],
+        "batch_file": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80/pages-0001-0025.json"
+      }
+    ]
+  },
+  "adapted_screen": {
+    "title": "Below operating income: other income/expense, taxes, and net income (Q3)",
+    "key_teaching_points": [
+      "In the Consolidated Statements of Income, for the three months ended September 30, the line items shown include: other income (expense), net; income before income taxes; provision for income taxes; and net income.",
+      "In Q3 2026, other income (expense), net was $(8,221) million (compared with $12,759 million in Q3 2025).",
+      "In Q3 2026, income before income taxes was $32,355 million, provision for income taxes was $5,887 million, and net income was $26,468 million (compared with net income of $34,979 million in Q3 2025)."
+    ],
+    "citations": [
+      {
+        "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+        "edition": "",
+        "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80",
+        "chunk_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb:pages-0001-0025:20",
+        "title": "GOOG-10-Q-Q3-2026.pdf",
+        "source_pages": [
+          6
+        ],
+        "section_headings": [
+          "Alphabet Inc. CONSOLIDATED STATEMENTS OF INCOME"
+        ],
+        "url": null,
+        "context_uncertain": false,
+        "missing_page_references": false,
+        "source_item_refs": [
+          "#/tables/4"
+        ],
+        "batch_file": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80/pages-0001-0025.json"
+      }
+    ]
+  },
+  "previous_presentation": {
+    "screen_number": 1,
+    "presentation_type": "composition",
+    "point_indices": [],
+    "comparison_groups": [],
+    "shared_point_indices": [],
+    "blocks": [
+      {
+        "kind": "explanation",
+        "point_indices": [
+          1
+        ],
+        "values": [],
+        "labels": [],
+        "takeaway": null
+      },
+      {
+        "kind": "statistic",
+        "point_indices": [
+          2
+        ],
+        "values": [
+          "$(8,221) million (vs $12,759 million in Q3 2025)"
+        ],
+        "labels": [
+          "other income (expense), net"
+        ],
+        "takeaway": null
+      },
+      {
+        "kind": "explanation",
+        "point_indices": [
+          3
+        ],
+        "values": [],
+        "labels": [],
+        "takeaway": null
+      }
+    ]
+  }
+}

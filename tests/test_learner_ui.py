@@ -697,3 +697,97 @@ def test_legacy_specialized_screen_uses_explanation_without_losing_text(lesson_f
             await user.should_see("Source: Technical guide · PDF pages 2, 3")
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("case_index", [0, 1])
+@pytest.mark.parametrize("valid", [True, False])
+def test_discovered_comparison_renders_or_safely_keeps_original_content(case_index, valid):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][case_index]
+    screen = SlideOutline.model_validate(case["screen"])
+    lesson = Lesson(
+        title=screen.title,
+        target_audience=case["target_audience"],
+        learning_objectives=["Review the supplied comparison."],
+        screens=[screen],
+        status="incomplete",
+        evidence_gaps=["Offline visual validation only."],
+    )
+    block = VisualBlock.model_validate(case["block"])
+    block.labels = ["Unsupported optional label"]
+    if not valid:
+        block.comparison.measure = "unrelated measure"
+    blocks = [
+        VisualBlock(kind="explanation", point_indices=[i])
+        for i in range(1, len(screen.key_teaching_points) + 1)
+    ]
+    blocks[block.point_indices[0] - 1] = block
+    plan = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="composition", blocks=blocks)
+        ]
+    )
+    before = lesson.model_dump()
+    before_plan = plan.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            await user.should_see("DRAFT")
+            await user.should_not_see("Unsupported optional label")
+            if valid:
+                chart = next(iter(user.find(marker="value-chart").elements))
+                assert chart.options["xAxis"]["data"] == block.comparison.periods
+                assert [item["value"] for item in chart.options["series"][0]["data"]] == [
+                    float(value.lstrip("$").replace(",", "")) for value in block.values
+                ]
+                assert (
+                    next(iter(user.find(marker="numeric-label").elements)).text
+                    == block.comparison.measure
+                )
+            else:
+                await user.should_not_see(marker="value-chart")
+                await user.should_see("Showing complete teaching content.")
+            for point in screen.key_teaching_points:
+                labels = [
+                    element for element in user.find(ui.label).elements if element.text == point
+                ]
+                assert len(labels) == 1
+            codes = sorted(user.find(ui.code).elements, key=lambda element: element.id)
+            assert [json.loads(code.content) for code in codes] == [
+                citation.model_dump() for citation in screen.citations
+            ]
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == before
+    assert plan.model_dump() == before_plan
+
+
+@pytest.mark.parametrize(
+    "measure,unit,values,expected",
+    [
+        ("offset", "ms", ["-25", "-30"], [-25, -30]),
+        ("balance", "million", ["$(25)", "$(30)"], [-25, -30]),
+        ("latency", "ms", ["25", "25"], [25, 25]),
+    ],
+)
+def test_discovered_chart_keeps_exact_signs_and_separate_periods(measure, unit, values, expected):
+    point = f"In 2026, {measure} was {values[0]} {unit}, compared with {values[1]} {unit} in 2025."
+    block = VisualBlock.model_validate(
+        {
+            "kind": "bar_comparison",
+            "point_indices": [1],
+            "values": values,
+            "comparison": {
+                "measure": measure,
+                "unit": unit,
+                "periods": ["2026", "2025"],
+                "supporting_text": point,
+            },
+        }
+    )
+    options = comparison_chart_options(point, block)
+    assert options["xAxis"]["data"] == ["2026", "2025"]
+    assert [item["value"] for item in options["series"][0]["data"]] == expected
+    assert [item["label"]["formatter"] for item in options["series"][0]["data"]] == values

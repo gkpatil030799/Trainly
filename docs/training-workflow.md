@@ -3,7 +3,7 @@
 `training_workflow.py` connects the existing design, planning and adaptation functions:
 
 ```text
-START → training_design → learning_experience → content_adaptation → END
+START → training_design → lesson_preparation → content_adaptation → learning_experience → END
 ```
 
 `TrainlyState` is a `TypedDict` supporting either knowledge-base inputs
@@ -65,13 +65,17 @@ finalization and auditing remain owned by that existing function. Its errors
 propagate without a wrapper retry or substitute plan. Its existing default audit
 file behavior is unchanged: the latest run replaces the previous default audit.
 
-`learning_experience_node()` converts the plan with `training_plan_to_lesson()`,
-using the resolved request's target audience, then calls `plan_presentation()`
-with the same injected model. Conversion preserves ordered teaching content,
-citations, evidence gaps, incomplete status and unknown duration. Presentation
-planning makes one structured model call and returns screen references and format
-choices; it does not rewrite content. Missing inputs, conversion failures and
-planner errors propagate without placeholder results or rerunning training.
+`prepare_lesson_node()` converts the plan with `training_plan_to_lesson()`, using
+the resolved request's target audience. This deterministic node makes no model
+calls. Conversion preserves ordered teaching content, citations, evidence gaps,
+incomplete status and unknown duration.
+
+After adaptation, `learning_experience_node()` calls `plan_presentation()` once
+with `adapted_lesson`, the original request and the same injected model. It returns
+only `presentation_plan`. Visual references therefore use the final verified
+wording that NiceGUI renders; no later adaptation invalidates them. Missing inputs,
+conversion failures and planner errors propagate without placeholder results or
+rerunning training.
 
 `adapt_learning_screen()` retrieves only the exact cited chunks with
 `retrieve_cited_chunks()`, proposes wording with `propose_screen_adaptation()`,
@@ -82,7 +86,7 @@ propagate instead of being reported as successful adaptation.
 
 `content_adaptation_node()` processes screens sequentially on a deep lesson copy
 and returns only `adapted_lesson`. The original `lesson` and `training_plan` remain
-unchanged, as do citations, screen order, presentation formats, objectives, evidence
+unchanged, as do citations, screen order, objectives, evidence
 gaps, status and duration. It uses the same injected store and model, creates no
 clients, and performs no similarity search. A successfully adapted screen normally
 uses three structured calls: proposal, meaning verification and source grounding.
@@ -99,8 +103,8 @@ the existing lesson renderer; it writes no shared lesson file. Workflow presenta
 formats are associated with screens by `screen_number`. Validated point references
 select Explanation cards, comparison columns, a stepper or a timeline. Missing or
 incomplete structures fall back to Explanation while preserving every point and
-citation. The existing planning call now supplies point-index structures; no extra
-planner calls or workflow nodes are added.
+citation. The same single planning call supplies point-index structures after
+adaptation; the added lesson-preparation node is deterministic, not another agent.
 A planner failure fails the overall workflow and is shown through existing UI error
 handling, even if Training Design already completed its audit.
 
@@ -130,11 +134,12 @@ dependency (`langgraph>=1,<2`), with the existing locked version retained.
 
 ## Stage events
 
-Each existing node emits `{"stage": node_name, "status": "Running"}` immediately
+Each of the three AI stages emits `{"stage": node_name, "status": "Running"}` immediately
 before its work and `"Completed"` only after it returns successfully, using the
 public `Runtime.stream_writer`. Callers may consume `stream_mode=["custom",
 "updates"]` to receive progress and model updates in one run. Ordinary `invoke()`
 callers retain the same results. Errors still propagate; consumers mark only the
-last active stage failed. No checkpointing or extra nodes are required.
+last active stage failed. Lesson preparation appears in state updates but adds no
+AI progress stage or model calls. There is no checkpointing.
 
 See the official [LangGraph streaming documentation](https://docs.langchain.com/oss/python/langgraph/streaming).
