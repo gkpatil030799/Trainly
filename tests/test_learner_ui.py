@@ -791,3 +791,51 @@ def test_discovered_chart_keeps_exact_signs_and_separate_periods(measure, unit, 
     assert options["xAxis"]["data"] == ["2026", "2025"]
     assert [item["value"] for item in options["series"][0]["data"]] == expected
     assert [item["label"]["formatter"] for item in options["series"][0]["data"]] == values
+
+
+@pytest.mark.parametrize("case_index", [2, 3, 4])
+def test_flexible_evidence_comparisons_render_with_exact_original_wording_and_citations(case_index):
+    from trainly.presentation import chart_value
+
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][case_index]
+    screen = SlideOutline.model_validate(case["screen"])
+    block = VisualBlock.model_validate(case["block"])
+    blocks = [
+        block if i == block.point_indices[0] else VisualBlock(kind="explanation", point_indices=[i])
+        for i in range(1, len(screen.key_teaching_points) + 1)
+    ]
+    plan = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="composition", blocks=blocks)
+        ]
+    )
+    lesson = Lesson(
+        title=screen.title,
+        target_audience=case["target_audience"],
+        learning_objectives=["Review the original evidence."],
+        screens=[screen],
+        status="incomplete",
+        evidence_gaps=["Offline visual validation only."],
+    )
+    original = lesson.model_dump()
+
+    async def scenario():
+        async with user_simulation(root=lambda: show_lesson_preview(lesson, plan)) as user:
+            await user.open("/")
+            chart = next(iter(user.find(marker="value-chart").elements))
+            assert chart.options["xAxis"]["data"] == block.comparison.periods
+            assert [item["value"] for item in chart.options["series"][0]["data"]] == [
+                chart_value(value) for value in block.values
+            ]
+            for point in screen.key_teaching_points:
+                assert sum(e.text == point for e in user.find(ui.label).elements) == 1
+            codes = sorted(user.find(ui.code).elements, key=lambda e: e.id)
+            assert [json.loads(code.content) for code in codes] == [
+                citation.model_dump() for citation in screen.citations
+            ]
+            await user.should_see("DRAFT")
+
+    asyncio.run(scenario())
+    assert lesson.model_dump() == original
