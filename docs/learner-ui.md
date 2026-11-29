@@ -150,16 +150,25 @@ All formats preserve citations in the existing collapsible source section.
 `comparison_groups` (exactly two nonempty index lists for comparison), and
 `shared_point_indices`. The existing structured planning call fills these fields;
 no extra model calls are added. It returns references only, never new teaching text.
-The planner prompt is versioned as `presentation-planning-v10`.
+The planner prompt is versioned as `presentation-planning-v11`.
 
 Numeric bar blocks can optionally carry a `NumericComparison` with a copied
 measure, unit, two periods and the complete supporting teaching point. Their
 existing `values` field holds the two exact amounts, including signs/currency.
-This pilot supports only `In <period>, <measure> was/were <amount> <unit>, compared
-with <amount> <unit> in <period>.` Both periods must be distinct years or quarters;
-the measure is a plain word phrase and the shared unit a single word. Python
-reconstructs the complete sentence to verify the associations independently of
-`numeric_options()`. Qualified, ambiguous or other sentence forms keep Explanation.
+The copied fields are checked against the complete quoted teaching point. Supported
+forms begin with `In/For <period>, <measure> was/were …` or
+`<measure> for <period> was/were …`, followed by an explicit `compared with`,
+`versus`, or `vs` comparison, optionally in parentheses. Both periods must be
+distinct years or quarters of matching granularity. Exact alphabetic units,
+abbreviations, unit ratios such as `mg/L`, `%` and `°C/°F` are supported;
+case, currency, signs and scale are copied without conversion. The measure can
+retain a parenthetical qualifier, such as `other income (expense), net`.
+This evidence path does not depend on `numeric_options()`. A number merely
+appearing in a point is insufficient. The complete same-measure/value/unit/period
+sentence must match. Qualified, ambiguous, mixed-measure, undated or other
+unsupported forms retain Explanation. This is bounded syntax validation, not a
+general language or financial parser. The original teaching point remains
+unchanged and visible in supporting details.
 Only one such block may reference that point; original wording and citations stay
 available through the existing components. Existing plans omit `comparison` and
 continue using the original extraction/validation path. There is still one

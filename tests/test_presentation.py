@@ -930,7 +930,7 @@ def test_labels_do_not_migrate_to_an_unrelated_measure():
     assert result.blocks[0].values == ["25 ms in 2026"]
 
 
-@pytest.mark.parametrize("case_index", [0, 1])
+@pytest.mark.parametrize("case_index", [0, 1, 2, 3, 4])
 def test_proposed_comparison_is_independent_of_numeric_options(case_index, monkeypatch):
     case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
         "cases"
@@ -938,7 +938,7 @@ def test_proposed_comparison_is_independent_of_numeric_options(case_index, monke
     block = VisualBlock.model_validate(case["block"])
     points = case["screen"]["key_teaching_points"]
     point = points[block.point_indices[0] - 1]
-    assert numeric_options(point) == []
+    assert comparison_pairs(point) == []
     blocks = [VisualBlock(kind="explanation", point_indices=[i]) for i in range(1, len(points) + 1)]
     blocks[block.point_indices[0] - 1] = block
     reference = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=blocks)
@@ -957,7 +957,7 @@ def test_proposed_comparison_is_independent_of_numeric_options(case_index, monke
     assert [option["period"] for option in options] == block.comparison.periods
 
 
-@pytest.mark.parametrize("case_index", [0, 1])
+@pytest.mark.parametrize("case_index", [0, 1, 2, 3, 4])
 def test_existing_planning_call_can_propose_comparison_without_offered_pair(
     lesson, model, case_index
 ):
@@ -1107,3 +1107,111 @@ def test_saved_process_checks_cannot_become_an_unsupported_numeric_visual(model)
     result = plan_presentation(lesson, model)
     assert result.screens[0].presentation_type == "explanation"
     assert lesson.model_dump() == before
+
+
+@pytest.mark.parametrize("case_index", [2, 3, 4])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("values", ["26", "30"]),
+        ("values", ["-25", "30"]),
+        ("values", ["$25", "€30"]),
+        ("measure", "unrelated measure"),
+        ("unit", "kg"),
+        ("periods", ["2025", "2026"]),
+        ("periods", ["2026", "2024"]),
+        ("supporting_text", "A shorter supporting excerpt."),
+    ],
+)
+def test_flexible_comparisons_keep_exact_value_unit_measure_period_binding(
+    case_index, field, value
+):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][case_index]
+    block = VisualBlock.model_validate(case["block"])
+    if field == "values":
+        block.values = value
+    else:
+        setattr(block.comparison, field, value)
+    block.point_indices = [1]
+    point = case["screen"]["key_teaching_points"][case["block"]["point_indices"][0] - 1]
+    plan = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize("unit", ["B", "mg/L", "%", "°C"])
+def test_proposed_units_are_copied_without_conversion_and_need_no_whitelist(unit):
+    point = f"For 2026, output was 25{unit}, versus 30{unit} in 2025."
+    block = VisualBlock(
+        kind="bar_comparison",
+        point_indices=[1],
+        values=["25", "30"],
+        comparison={
+            "measure": "output",
+            "unit": unit,
+            "periods": ["2026", "2025"],
+            "supporting_text": point,
+        },
+    )
+    assert comparison_pairs(point) == []
+    plan = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "composition"
+    assert [v["unit"] for v in comparison_plot_values(point, block)] == [unit, unit]
+
+
+@pytest.mark.parametrize(
+    "point",
+    [
+        "For 2026, concentration was 25 mg/L; throughput was 30 mg/L in 2025.",
+        "For 2026, concentration was 25 mg/L (compared with 30 kg in 2025).",
+        "For 2026, concentration was 25 mg/L (compared with 30 mg/L in 2025), excluding samples.",
+        "For 2026, concentration was 25 mg/L (compared with 30 mg/L in 2025). "
+        "Values exclude samples.",
+        "For 2026, concentration may be 25 mg/L (compared with 30 mg/L in 2025).",
+    ],
+)
+def test_flexible_comparison_does_not_ignore_conditions_or_combine_unrelated_numbers(point):
+    case = json.loads(Path("tests/fixtures/numeric_comparison_proposals.json").read_text())[
+        "cases"
+    ][4]
+    block = VisualBlock.model_validate(case["block"])
+    block.comparison.supporting_text = point
+    plan = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == "explanation"
+
+
+@pytest.mark.parametrize(
+    "measure,point,expected",
+    [
+        (
+            "Latency",
+            "Latency for 2026 was 25 ms, compared with 30 ms in 2025.",
+            "composition",
+        ),
+        (
+            "latency vs throughput",
+            "For 2026, latency vs throughput was 25 ms, compared with 30 ms in 2025.",
+            "explanation",
+        ),
+        (
+            "latency, throughput",
+            "For 2026, latency, throughput was 25 ms, compared with 30 ms in 2025.",
+            "explanation",
+        ),
+    ],
+)
+def test_measure_first_form_does_not_allow_a_combination_of_measures(measure, point, expected):
+    block = VisualBlock(
+        kind="bar_comparison",
+        point_indices=[1],
+        values=["25", "30"],
+        comparison={
+            "measure": measure,
+            "unit": "ms",
+            "periods": ["2026", "2025"],
+            "supporting_text": point,
+        },
+    )
+    plan = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
+    assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == expected

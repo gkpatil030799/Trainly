@@ -118,6 +118,157 @@
           "supporting_text": "In 2026, latency was 25 ms, compared with 30 ms in 2025."
         }
       }
+    },
+    {
+      "case_id": "google-other-income",
+      "target_audience": "students having basic financial knowledge",
+      "screen": {
+        "title": "Below operating income: other income/expense, taxes, and net income (Q3)",
+        "key_teaching_points": [
+          "In the Consolidated Statements of Income, for the three months ended September 30, the line items shown include: other income (expense), net; income before income taxes; provision for income taxes; and net income.",
+          "In Q3 2026, other income (expense), net was $(8,221) million (compared with $12,759 million in Q3 2025).",
+          "In Q3 2026, income before income taxes was $32,355 million, provision for income taxes was $5,887 million, and net income was $26,468 million (compared with net income of $34,979 million in Q3 2025)."
+        ],
+        "citations": [
+          {
+            "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+            "edition": "",
+            "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80",
+            "chunk_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb:pages-0001-0025:20",
+            "title": "GOOG-10-Q-Q3-2026.pdf",
+            "source_pages": [
+              6
+            ],
+            "section_headings": [
+              "Alphabet Inc. CONSOLIDATED STATEMENTS OF INCOME"
+            ],
+            "url": null,
+            "context_uncertain": false,
+            "missing_page_references": false,
+            "source_item_refs": [
+              "#/tables/4"
+            ],
+            "batch_file": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80/pages-0001-0025.json"
+          }
+        ]
+      },
+      "block": {
+        "kind": "bar_comparison",
+        "point_indices": [
+          2
+        ],
+        "values": [
+          "$(8,221)",
+          "$12,759"
+        ],
+        "comparison": {
+          "measure": "other income (expense), net",
+          "unit": "million",
+          "periods": [
+            "Q3 2026",
+            "Q3 2025"
+          ],
+          "supporting_text": "In Q3 2026, other income (expense), net was $(8,221) million (compared with $12,759 million in Q3 2025)."
+        }
+      }
+    },
+    {
+      "case_id": "google-net-income",
+      "target_audience": "students having basic financial knowledge",
+      "screen": {
+        "title": "Net income available to common stockholders and EPS (Q3)",
+        "key_teaching_points": [
+          "The Consolidated Statements of Income show “net income available to common stockholders” and basic/diluted net income per common share for the three months ended September 30.",
+          "In Q3 2026, net income available to common stockholders was $26,170 million (compared with $34,979 million in Q3 2025).",
+          "In Q3 2026, basic net income per common share was $2.14 and diluted net income per common share was $2.12 (compared with $2.89 basic and $2.87 diluted in Q3 2025)."
+        ],
+        "citations": [
+          {
+            "source_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb",
+            "edition": "",
+            "pdf_sha256": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80",
+            "chunk_id": "7a674a7f-57e9-47e1-aecd-f2cbad04d7fb:pages-0001-0025:21",
+            "title": "GOOG-10-Q-Q3-2026.pdf",
+            "source_pages": [
+              6
+            ],
+            "section_headings": [
+              "Alphabet Inc. CONSOLIDATED STATEMENTS OF INCOME"
+            ],
+            "url": null,
+            "context_uncertain": false,
+            "missing_page_references": false,
+            "source_item_refs": [
+              "#/tables/4",
+              "#/texts/64"
+            ],
+            "batch_file": "90fb52eb4fe318b1c1bc497c61dfab184dbee0dff7dbb54348b6c0985d136c80/pages-0001-0025.json"
+          }
+        ]
+      },
+      "block": {
+        "kind": "bar_comparison",
+        "point_indices": [
+          2
+        ],
+        "values": [
+          "$26,170",
+          "$34,979"
+        ],
+        "comparison": {
+          "measure": "net income available to common stockholders",
+          "unit": "million",
+          "periods": [
+            "Q3 2026",
+            "Q3 2025"
+          ],
+          "supporting_text": "In Q3 2026, net income available to common stockholders was $26,170 million (compared with $34,979 million in Q3 2025)."
+        }
+      }
+    },
+    {
+      "case_id": "synthetic-concentration",
+      "target_audience": "Laboratory technicians",
+      "screen": {
+        "title": "Synthetic concentration comparison",
+        "key_teaching_points": [
+          "For 2026, concentration was 25 mg/L (compared with 30 mg/L in 2025)."
+        ],
+        "citations": [
+          {
+            "source_id": "synthetic-laboratory",
+            "edition": "test",
+            "pdf_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "chunk_id": "laboratory:1",
+            "title": "Synthetic laboratory fixture",
+            "source_pages": [
+              1
+            ],
+            "source_item_refs": [
+              "#/tables/0"
+            ]
+          }
+        ]
+      },
+      "block": {
+        "kind": "bar_comparison",
+        "point_indices": [
+          1
+        ],
+        "values": [
+          "25",
+          "30"
+        ],
+        "comparison": {
+          "measure": "concentration",
+          "unit": "mg/L",
+          "periods": [
+            "2026",
+            "2025"
+          ],
+          "supporting_text": "For 2026, concentration was 25 mg/L (compared with 30 mg/L in 2025)."
+        }
+      }
     }
   ]
 }
