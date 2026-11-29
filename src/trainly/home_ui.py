@@ -306,7 +306,7 @@ def preview_training(knowledge_base_id: str) -> None:
     from trainly.learner_ui import show_lesson_preview
 
     previous = storage.pop("training_preview", None)
-    if isinstance(previous, ui.dialog):
+    if isinstance(previous, ui.dialog) and not previous.is_deleted:
         previous.delete()
     storage["training_preview"] = show_lesson_preview(lesson, storage.get("presentation_plan"))
 
@@ -377,10 +377,10 @@ def show_training_dialog(
     storage = client.storage
     previous = storage.get("training_dialog")
     if storage.get("training_running"):
-        if isinstance(previous, ui.dialog):
+        if isinstance(previous, ui.dialog) and not previous.is_deleted:
             previous.open()
         return
-    if isinstance(previous, ui.dialog):
+    if isinstance(previous, ui.dialog) and not previous.is_deleted:
         previous.delete()
     storage["training_dialog_run_id"] = None
     progress: dict[str, str | None] = {}
@@ -436,42 +436,42 @@ def show_training_dialog(
                 storage.update(
                     training_running=True, training_run_id=run_id, training_dialog_run_id=run_id
                 )
-                for key in (
-                    "training_plan",
-                    "training_plan_knowledge_base_id",
-                    "adapted_lesson",
-                    "presentation_plan",
-                ):
-                    storage.pop(key, None)
-                previous_preview = storage.pop("training_preview", None)
-                if isinstance(previous_preview, ui.dialog):
-                    previous_preview.delete()
-                progress.clear()
-                progress.update(
-                    kind="training",
-                    run_id=run_id,
-                    topic=topic.value,
-                    knowledge_base_id=knowledge_base_id,
-                    knowledge_base_name=knowledge_base_name or knowledge_base_id,
-                    status="Running",
-                    operation="Starting training workflow",
-                    error=None,
-                    **dict.fromkeys(TRAINING_STAGES, "Pending"),
-                )
-                storage["training_run"] = progress
-                preview.set_visibility(False)
-                form.set_visibility(False)
-                generate.disable()
-                summary.set_text("")
-                status.set_text("Running")
-                render_progress.refresh()
-                publish("start")
-                loop = asyncio.get_running_loop()
-
-                def queue_progress(event: dict[str, str | None]) -> None:
-                    loop.call_soon_threadsafe(update_progress, event.copy(), run_id)
-
                 try:
+                    for key in (
+                        "training_plan",
+                        "training_plan_knowledge_base_id",
+                        "adapted_lesson",
+                        "presentation_plan",
+                    ):
+                        storage.pop(key, None)
+                    previous_preview = storage.pop("training_preview", None)
+                    if isinstance(previous_preview, ui.dialog) and not previous_preview.is_deleted:
+                        previous_preview.delete()
+                    progress.clear()
+                    progress.update(
+                        kind="training",
+                        run_id=run_id,
+                        topic=topic.value,
+                        knowledge_base_id=knowledge_base_id,
+                        knowledge_base_name=knowledge_base_name or knowledge_base_id,
+                        status="Running",
+                        operation="Starting training workflow",
+                        error=None,
+                        **dict.fromkeys(TRAINING_STAGES, "Pending"),
+                    )
+                    storage["training_run"] = progress
+                    preview.set_visibility(False)
+                    form.set_visibility(False)
+                    generate.disable()
+                    summary.set_text("")
+                    status.set_text("Running")
+                    render_progress.refresh()
+                    publish("start")
+                    loop = asyncio.get_running_loop()
+
+                    def queue_progress(event: dict[str, str | None]) -> None:
+                        loop.call_soon_threadsafe(update_progress, event.copy(), run_id)
+
                     result = await run.io_bound(
                         generate_training_plan,
                         knowledge_base_id,
