@@ -1037,3 +1037,95 @@ def test_source_status_lookup_failure_keeps_selection_usable(generation_setup, m
             assert next(iter(user.find(marker="generate-training").elements)).enabled
 
     asyncio.run(scenario())
+
+
+def test_repeated_generation_after_parent_removes_preview(generation_setup):
+    kb_id, _, _, _, _, graph, _ = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            for _ in range(3):
+                complete_training_form(user)
+                user.find(marker="training-submit").click()
+                await user.should_see("Edit details")
+                assert user.client.storage["training_running"] is False
+                assert user.client.storage["training_plan_knowledge_base_id"] == kb_id
+                user.find(marker="preview-training").click()
+                preview = user.client.storage["training_preview"]
+                user.find(marker="close-preview").click()
+                user.find(marker="training-close").click()
+                # Reopening the form removes its old dialog and the nested preview.
+                user.find(marker="generate-training").click()
+                assert preview.is_deleted
+                user.find(marker="training-close").click()
+
+    asyncio.run(scenario())
+    assert graph.stream.call_count == 3
+
+
+def test_preview_can_replace_an_already_removed_dialog(generation_setup):
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Edit details")
+            user.find(marker="preview-training").click()
+            previous = user.client.storage["training_preview"]
+            with user.client:
+                previous.delete()
+            user.find(marker="preview-training").click()
+            assert user.client.storage["training_preview"] is not previous
+            await user.should_see("Screen 1 of 1")
+
+    asyncio.run(scenario())
+
+
+def test_training_startup_failure_releases_run_and_allows_retry(generation_setup):
+    kb_id, _, _, _, _, graph, _ = generation_setup
+
+    def fail_first_publish(event):
+        if progress_callback.call_count == 1:
+            raise RuntimeError("Startup failed")
+
+    progress_callback = MagicMock(side_effect=fail_first_publish)
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            with user.client:
+                home_ui.show_training_dialog(kb_id, on_progress=progress_callback)
+            user.find(marker="training-topic").type("Technical preparation")
+            user.find(marker="training-audience").type("New technicians")
+            next(iter(user.find(marker="training-duration").elements)).set_value(10)
+            user.find(marker="training-submit").click()
+            await user.should_see("Failed: Training could not complete.")
+            assert user.client.storage["training_running"] is False
+            graph.stream.assert_not_called()
+            user.find(marker="training-submit").click()
+            await user.should_see("Edit details")
+            assert user.client.storage["training_running"] is False
+
+    asyncio.run(scenario())
+    graph.stream.assert_called_once()
+
+
+def test_removed_dialog_does_not_allow_a_concurrent_run(generation_setup):
+    kb_id, _, _, _, _, graph, _ = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            dialog = user.client.storage["training_dialog"]
+            user.client.storage.update(training_running=True, training_run_id="active-run")
+            with user.client:
+                dialog.delete()
+                home_ui.show_training_dialog(kb_id)
+            assert user.client.storage["training_dialog"] is dialog
+            assert user.client.storage["training_running"] is True
+            assert user.client.storage["training_run_id"] == "active-run"
+            graph.stream.assert_not_called()
+
+    asyncio.run(scenario())
