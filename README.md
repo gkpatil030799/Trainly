@@ -48,7 +48,7 @@ The application retains citations, highlights evidence gaps, and allows users to
 
 ## System Architecture
 
-![Trainly System Architecture](docs/images/trainly-system-architecture.svg)
+![Trainly System Architecture](docs/images/trainly-system-architecture.png)
 
 Trainly separates AI reasoning, evidence verification, presentation generation, and persistence into distinct responsibilities.
 
