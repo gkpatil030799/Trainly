@@ -869,3 +869,30 @@ def test_real_graph_failure_stops_before_completed_event(
 
     assert observed[-1] == {"stage": failed_stage, "status": "Running"}
     assert {"stage": failed_stage, "status": "Completed"} not in observed
+
+
+@pytest.mark.parametrize("instructions", ["", " \n", "Focus on practical examples."])
+def test_kb_request_passes_optional_instructions_to_both_agents(
+    request_and_plan, dependencies, monkeypatch, presentation_planner, instructions
+):
+    previous, plan = request_and_plan
+    design = MagicMock(return_value=plan)
+    resolver = MagicMock(return_value=previous.selected_sources)
+    monkeypatch.setattr(training_workflow, "design_training", design)
+    monkeypatch.setattr(training_workflow, "resolve_knowledge_base_sources", resolver)
+    result = build_training_workflow().invoke(
+        {
+            "knowledge_base_id": "selected-kb",
+            "topic": previous.topic,
+            "target_audience": previous.target_audience,
+            "duration_minutes": previous.duration_minutes,
+            "additional_instructions": instructions,
+        },
+        context=dependencies,
+    )
+    request = result["training_request"]
+    assert request.additional_instructions == (instructions.strip() or None)
+    assert design.call_args.args[0] == request
+    assert presentation_planner.call_args.kwargs["training_request"] == request
+    assert request.selected_sources == previous.selected_sources
+    resolver.assert_called_once_with("selected-kb", schema_name=dependencies.schema_name)

@@ -164,3 +164,32 @@ def test_empty_edition_does_not_weaken_source_or_hash_validation(schema, field, 
     with pytest.raises(ValidationError) as error:
         schema.model_validate(data)
     assert error.value.errors()[0]["loc"] == (field,)
+
+
+@pytest.mark.parametrize("value", [None, "", " \n\t"])
+def test_optional_instructions_normalize_empty_values_without_changing_old_requests(source, value):
+    request = TrainingRequest(
+        topic="Technical topic",
+        target_audience="Staff",
+        duration_minutes=10,
+        selected_sources=[source],
+        additional_instructions=value,
+    )
+    assert request.additional_instructions is None
+    assert "additional_instructions" not in request.model_dump(exclude_none=True)
+
+
+def test_multiline_instructions_round_trip_as_preferences_not_source_selection(source):
+    text = "Focus on practical examples.\nUse beginner-friendly language."
+    request = TrainingRequest(
+        topic="Technical topic",
+        target_audience="Staff",
+        duration_minutes=10,
+        selected_sources=[source],
+        additional_instructions=text,
+    )
+    assert (
+        TrainingRequest.model_validate_json(request.model_dump_json()).additional_instructions
+        == text
+    )
+    assert request.selected_sources == [source]

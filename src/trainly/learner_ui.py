@@ -9,7 +9,13 @@ from pathlib import Path
 
 from nicegui import ui
 
-from trainly.home_ui import NAVIGATION, show_homepage, show_service_page, show_training_modules
+from trainly.home_ui import (
+    NAVIGATION,
+    show_homepage,
+    show_saved_trainings,
+    show_service_page,
+    show_training_modules,
+)
 from trainly.lesson import Lesson
 from trainly.presentation import (
     PresentationPlan,
@@ -21,7 +27,7 @@ from trainly.presentation import (
     resolve_screen_presentation,
     validate_screen_order,
 )
-from trainly.training_design import SourceCitation
+from trainly.training_design import SlideOutline, SourceCitation
 
 STYLES = """
 body {background:#F6F8FC;color:#14213D;font-family:Arial,sans-serif;}
@@ -329,6 +335,32 @@ def show_composition(points: list[str], presentation: ScreenPresentation) -> Non
                     ui.label(originals[0]).classes("explanation-copy").mark("original-point")
 
 
+def show_screen_content(
+    screen: SlideOutline, screen_number: int, presentation: ScreenPresentation | None
+) -> None:
+    """Render original wording, validated visuals and citations without navigation."""
+    layout = resolve_screen_presentation(
+        presentation,
+        screen_number,
+        len(screen.key_teaching_points),
+        screen.key_teaching_points,
+    )
+    if presentation is not None and layout.presentation_type != presentation.presentation_type:
+        ui.label("Showing complete teaching content.").classes("text-sm text-slate-500")
+    if layout.presentation_type == "composition":
+        show_composition(screen.key_teaching_points, layout)
+    elif layout.presentation_type == "comparison":
+        show_comparison(screen.key_teaching_points, layout)
+    elif layout.presentation_type == "step_by_step_process":
+        show_process(screen.key_teaching_points, layout)
+    elif layout.presentation_type == "timeline":
+        show_timeline(screen.key_teaching_points, layout)
+    else:
+        show_explanation(screen.key_teaching_points)
+    with ui.column().classes("w-full gap-3 mt-auto"):
+        show_sources(screen.citations)
+
+
 def show_learning_area(
     lesson: Lesson,
     index: int,
@@ -353,29 +385,7 @@ def show_learning_area(
                 ui.label(screen.title).classes("screen-title").props(
                     "role=heading aria-level=1"
                 ).mark("screen-title")
-            layout = resolve_screen_presentation(
-                presentation,
-                index + 1,
-                len(screen.key_teaching_points),
-                screen.key_teaching_points,
-            )
-            if (
-                presentation is not None
-                and layout.presentation_type != presentation.presentation_type
-            ):
-                ui.label("Showing complete teaching content.").classes("text-sm text-slate-500")
-            if layout.presentation_type == "composition":
-                show_composition(screen.key_teaching_points, layout)
-            elif layout.presentation_type == "comparison":
-                show_comparison(screen.key_teaching_points, layout)
-            elif layout.presentation_type == "step_by_step_process":
-                show_process(screen.key_teaching_points, layout)
-            elif layout.presentation_type == "timeline":
-                show_timeline(screen.key_teaching_points, layout)
-            else:
-                show_explanation(screen.key_teaching_points)
-            with ui.column().classes("w-full gap-3 mt-auto"):
-                show_sources(screen.citations)
+            show_screen_content(screen, index + 1, presentation)
             with ui.row().classes("learner-nav w-full justify-between pt-1"):
                 previous = (
                     ui.button(
@@ -395,8 +405,35 @@ def show_learning_area(
                     following.disable()
 
 
+def show_save_draft_action(on_save: Callable[[], None]) -> None:
+    with ui.row().classes("w-full items-center gap-4"):
+        message = ui.label("").mark("save-draft-message")
+
+        def save() -> None:
+            try:
+                on_save()
+            except OSError:
+                message.set_text("Draft could not be saved. Check storage permissions and retry.")
+            except ValueError as error:
+                message.set_text(str(error).partition("\n")[0])
+            else:
+                message.set_text("Draft saved. It is available in Saved Trainings.")
+                button.set_text("Saved")
+                button.disable()
+
+        button = (
+            ui.button("Save Draft", icon="save", on_click=save).props("no-caps").mark("save-draft")
+        )
+        ui.link("Saved Trainings", "/saved-trainings").classes("text-primary")
+
+
 def show_lesson_preview(
-    lesson: Lesson, presentation_plan: PresentationPlan | None = None
+    lesson: Lesson,
+    presentation_plan: PresentationPlan | None = None,
+    *,
+    on_save: Callable[[], None] | None = None,
+    on_feedback: Callable[[int], None] | None = None,
+    version_info: str | None = None,
 ) -> ui.dialog:
     """Render a client-specific draft in place without replacing the configured lesson."""
     lesson = lesson.model_copy(deep=True)
@@ -429,6 +466,14 @@ def show_lesson_preview(
                     "close-preview"
                 )
             ui.label("Preview only · human review required · not approved or published.")
+            if version_info is not None:
+                ui.label(version_info).mark("draft-version")
+            if on_save is not None:
+                show_save_draft_action(on_save)
+            if on_feedback is not None:
+                ui.button(
+                    "Give Feedback", icon="feedback", on_click=lambda: on_feedback(index + 1)
+                ).props("outline no-caps").mark("give-feedback")
             ui.label(f"Audience: {lesson.target_audience}")
             if not presentations:
                 ui.label(
@@ -454,6 +499,28 @@ def show_lesson_preview(
             render_screen()
     dialog.open()
     return dialog
+
+
+def show_revision_comparison(
+    original: Lesson,
+    original_plan: PresentationPlan,
+    proposed: Lesson,
+    proposed_plan: PresentationPlan,
+    screen_number: int,
+) -> None:
+    """Display one original/proposed pair with the same renderer as the lesson preview."""
+    ui.label("Original vs. Proposed Revision").classes("text-xl font-bold")
+    ui.badge("DRAFT · NOT SAVED", color="amber-2", text_color="brown-9")
+    with ui.grid(columns=1).classes("w-full md:grid-cols-2 gap-6"):
+        for title, lesson, plan in (
+            ("Original", original, original_plan),
+            ("Proposed Revision", proposed, proposed_plan),
+        ):
+            with ui.card().classes("w-full min-w-0"):
+                ui.label(title).classes("text-lg font-semibold")
+                screen = lesson.screens[screen_number - 1]
+                ui.label(screen.title).classes("font-semibold")
+                show_screen_content(screen, screen_number, plan.screens[screen_number - 1])
 
 
 @ui.page("/learn")
@@ -498,6 +565,11 @@ def learner_page() -> None:
 @ui.page("/")
 def home_page() -> None:
     show_homepage()
+
+
+@ui.page("/saved-trainings")
+def saved_trainings_page() -> None:
+    show_saved_trainings()
 
 
 @ui.page("/training-modules")
