@@ -1,6 +1,6 @@
 # Trainly
 
-### AI-Powered Training Generation from Enterprise Knowledge
+### Transforming Enterprise Knowledge into Training with Agentic AI
 
 **Trainly is an agentic AI application that transforms company documents into structured, source-grounded training experiences with human-in-the-loop review and revision.**
 
