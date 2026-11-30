@@ -9,3 +9,18 @@ output/
 *.egg-info/
 /tmp/
 *.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+secrets/
+
+# Editor, OS, reports and build artifacts
+.DS_Store
+.idea/
+.vscode/
+.coverage
+htmlcov/
+build/
+dist/

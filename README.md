@@ -223,6 +223,8 @@ Trainly is a working MVP, not a production learning management system.
 
 ## Technical Documentation
 
+- [Codebase Guide](docs/CODEBASE_GUIDE.md) — where to find each component and how the MVP fits together.
+- [Documentation Index](docs/README.md) — browse setup, architecture, ingestion, generation, UI, and evaluations.
 - [Training Workflow](docs/training-workflow.md)
 - [User Interface](docs/learner-ui.md)
 - [Knowledge Base Management](docs/knowledge-bases.md)
