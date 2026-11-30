@@ -68,11 +68,11 @@ Determines how verified teaching content should be presented using supported vis
 
 ### Human-in-the-Loop Feedback
 
-Users can request improvements to individual training screens.
+Review and revision are part of creating the training.
 
-Trainly interprets the feedback, invokes the appropriate existing functionality, validates proposed revisions, and presents the original and revised versions for comparison.
+Users select a screen, describe a wording or visual change, and compare the proposed revision with the original. Trainly reuses the relevant existing agent and checks the proposed changes.
 
-Accepted revisions are saved as new drafts without overwriting the original.
+Accepting saves a new draft version; discarding keeps the current draft. Users can repeat this loop until satisfied, with previous versions preserved.
 
 ---
 
