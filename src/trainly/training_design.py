@@ -24,6 +24,14 @@ class TrainingRequest(BaseModel):
     target_audience: Text
     duration_minutes: PositiveInteger
     selected_sources: list[SourceVersion] = Field(min_length=1)
+    additional_instructions: str | None = None
+
+    @field_validator("additional_instructions")
+    @classmethod
+    def normalize_additional_instructions(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
 
 
 class SourceCitation(SourceVersion):

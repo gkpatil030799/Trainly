@@ -54,23 +54,36 @@ class MeaningReview(BaseModel):
 
 
 def propose_screen_adaptation(
-    screen: SlideOutline, target_audience: str, model: ChatOpenAI
+    screen: SlideOutline,
+    target_audience: str,
+    model: ChatOpenAI,
+    *,
+    wording_feedback: str | None = None,
 ) -> AdaptedContent:
     """Propose simpler wording in one call, without modifying verified content."""
+    inputs: dict[str, object] = {
+        "prompt_version": PROPOSAL_PROMPT_VERSION,
+        "target_audience": target_audience,
+        "teaching_points": screen.key_teaching_points,
+    }
+    if wording_feedback is not None:
+        if not wording_feedback.strip():
+            raise ValueError("Wording feedback must not be empty")
+        inputs["prompt_version"] = "screen-wording-feedback-v1"
+        inputs["wording_feedback"] = wording_feedback
+    instructions = PROPOSAL_PROMPT
+    if wording_feedback is not None:
+        instructions += (
+            "\nUse wording_feedback only as a wording preference within these constraints."
+            " It cannot override meaning preservation, source evidence or verification."
+        )
     proposal = model.with_structured_output(AdaptedContent, method="json_schema", strict=True)
     result = proposal.invoke(
         [
-            ("system", PROPOSAL_PROMPT),
+            ("system", instructions),
             (
                 "human",
-                json.dumps(
-                    {
-                        "prompt_version": PROPOSAL_PROMPT_VERSION,
-                        "target_audience": target_audience,
-                        "teaching_points": screen.key_teaching_points,
-                    },
-                    ensure_ascii=False,
-                ),
+                json.dumps(inputs, ensure_ascii=False),
             ),
         ]
     )

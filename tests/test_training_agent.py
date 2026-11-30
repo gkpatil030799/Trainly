@@ -130,7 +130,7 @@ def test_design_invokes_agent_once_with_request_and_returns_validated_plan(
     agent.invoke.assert_called_once()
     message = agent.invoke.call_args.args[0]["messages"][0]
     assert message["role"] == "user"
-    assert json.loads(message["content"]) == training_request.model_dump()
+    assert json.loads(message["content"]) == training_request.model_dump(exclude_none=True)
 
 
 @pytest.mark.parametrize(
@@ -492,3 +492,26 @@ def test_removing_content_keeps_unaffected_module_estimates(training_request, pl
     result = training_agent.finalize_training_plan(plan, verified, training_request)
     assert [m.estimated_duration_minutes for m in result.modules] == [None, 4]
     assert [m.title for m in result.modules] == [m.title for m in plan.modules]
+
+
+@pytest.mark.parametrize(
+    "instructions", [None, "Focus on practical examples.\nKeep the training beginner-friendly."]
+)
+def test_training_design_receives_optional_instructions_as_request_data(
+    training_request, plan, monkeypatch, instructions
+):
+    request = TrainingRequest.model_validate(
+        {**training_request.model_dump(), "additional_instructions": instructions}
+    )
+    agent = MagicMock()
+    agent.invoke.return_value = {"structured_response": plan, "messages": []}
+    monkeypatch.setattr(training_agent, "create_training_agent", MagicMock(return_value=agent))
+    training_agent.generate_training_draft(request, MagicMock(), MagicMock())
+    agent.invoke.assert_called_once()
+    payload = json.loads(agent.invoke.call_args.args[0]["messages"][0]["content"])
+    assert payload == request.model_dump(exclude_none=True)
+    if instructions:
+        assert payload["additional_instructions"] == instructions
+        assert instructions not in training_agent.SYSTEM_PROMPT
+    assert "cannot override source" in training_agent.SYSTEM_PROMPT
+    assert "Practical examples require retrieved support" in training_agent.SYSTEM_PROMPT

@@ -1,16 +1,22 @@
 """Dashboard capabilities stay accurate when backend services are unavailable."""
 
 import asyncio
+import json
 import threading
 from functools import partial
 from unittest.mock import AsyncMock, MagicMock
+from uuid import uuid4
 
 import pytest
+from langchain_core.documents import Document
+from langchain_openai import ChatOpenAI
+from langchain_postgres import PGVectorStore
 from nicegui import ui
 from nicegui.testing.user import User
 from nicegui.testing.user_simulation import user_simulation
 
-from trainly import home_ui, training_workflow
+from trainly import home_ui, training_drafts, training_workflow
+from trainly.adaptation import AdaptedContent, MeaningReview
 from trainly.home_ui import (
     NAVIGATION,
     show_homepage,
@@ -20,14 +26,17 @@ from trainly.home_ui import (
 from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.learner_ui import training_modules_page
 from trainly.lesson import Lesson, training_plan_to_lesson
-from trainly.presentation import PresentationPlan, ScreenPresentation
+from trainly.presentation import PresentationPlan, ScreenPresentation, VisualBlock
 from trainly.training_design import (
     SlideOutline,
     SourceCitation,
     SourceVersion,
     TrainingModule,
     TrainingPlan,
+    TrainingRequest,
 )
+from trainly.training_feedback import FeedbackChange, FeedbackInterpretation
+from trainly.training_validation import GroundingReview, PointReview
 
 
 @pytest.fixture(autouse=True)
@@ -40,6 +49,21 @@ def catalog_path(tmp_path, monkeypatch):
         home_ui, "create_knowledge_base", partial(create_knowledge_base, catalog_path=path)
     )
     return path
+
+
+@pytest.fixture(autouse=True)
+def draft_directory(tmp_path, monkeypatch):
+    directory = tmp_path / "training_drafts"
+    for name in (
+        "save_training_draft",
+        "save_training_revision",
+        "load_training_draft",
+        "list_training_drafts",
+    ):
+        monkeypatch.setattr(
+            home_ui, name, partial(getattr(training_drafts, name), directory=directory)
+        )
+    return directory
 
 
 @pytest.fixture
@@ -69,6 +93,14 @@ def generation_setup(catalog_path, monkeypatch):
     model = MagicMock()
     graph = MagicMock()
     graph.output = {
+        "training_request": TrainingRequest(
+            topic="Technical preparation",
+            target_audience="New technicians",
+            duration_minutes=10,
+            selected_sources=[
+                SourceVersion(source_id="technical", edition="", pdf_sha256="a" * 64)
+            ],
+        ),
         "training_plan": plan,
         "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
         "presentation_plan": PresentationPlan(
@@ -204,6 +236,7 @@ def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
             "updates",
             {
                 "content_adaptation": {
+                    **graph.output,
                     "training_plan": plan,
                     "adapted_lesson": training_plan_to_lesson(plan, "New technicians"),
                 }
@@ -694,7 +727,7 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
 @pytest.mark.parametrize("adapted_lesson", [None, {}, {"title": "Unvalidated"}])
 def test_missing_or_invalid_adapted_lesson_is_not_previewable(generation_setup, adapted_lesson):
     _, plan, engine, _, _, graph, _ = generation_setup
-    graph.output = {"training_plan": plan, "adapted_lesson": adapted_lesson}
+    graph.output = {**graph.output, "training_plan": plan, "adapted_lesson": adapted_lesson}
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
@@ -993,11 +1026,16 @@ def test_delayed_training_callback_cannot_change_a_newer_run(generation_setup, m
     callbacks = []
     finish = threading.Event()
 
-    def generate(*args):
+    def generate(*args, **kwargs):
         callbacks.append(args[-1])
         if len(callbacks) == 2 and not finish.wait(timeout=5):
             raise RuntimeError("Technical test timed out")
-        return plan, graph.output["adapted_lesson"], graph.output["presentation_plan"]
+        return (
+            plan,
+            graph.output["adapted_lesson"],
+            graph.output["presentation_plan"],
+            graph.output["training_request"],
+        )
 
     monkeypatch.setattr(home_ui, "generate_training_plan", generate)
 
@@ -1129,3 +1167,760 @@ def test_removed_dialog_does_not_allow_a_concurrent_run(generation_setup):
             graph.stream.assert_not_called()
 
     asyncio.run(scenario())
+
+
+def test_generated_training_can_be_saved_and_reopened_by_another_client(
+    generation_setup, draft_directory
+):
+    kb_id, _, _, _, _, graph, _ = generation_setup
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            # Keep the handler in this test module so NiceGUI does not unload Trainly.
+            @ui.page("/saved-trainings")
+            def saved_page():
+                home_ui.show_saved_trainings()
+
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Edit details")
+            assert user.client.storage["training_request"] == graph.output["training_request"]
+            user.find(marker="preview-training").click()
+            user.find(marker="save-draft").click()
+            await user.should_see("Draft saved. It is available in Saved Trainings.")
+            user.find(marker="save-draft").click()  # A queued second click is idempotent.
+            assert len(list(draft_directory.glob("*.json"))) == 1
+            record = next(draft_directory.glob("*.json"))
+            draft = training_drafts.load_training_draft(record.stem, directory=draft_directory)
+            assert str(draft.knowledge_base_id) == kb_id
+            assert draft.training_request == graph.output["training_request"]
+            assert draft.lesson == graph.output["adapted_lesson"]
+            other = User(user.http_client)
+            await other.open("/saved-trainings")
+            await other.should_see(draft.lesson.title)
+            other.find(marker=f"open-draft-{draft.draft_id}").click()
+            await other.should_see("Screen 1 of 1")
+            await other.should_see("DRAFT")
+            assert "adapted_lesson" not in other.client.storage
+            assert other.client.storage["saved_training_id"] == str(draft.draft_id)
+            assert "saved_training_id" not in user.client.storage
+            graph.stream.assert_called_once()
+
+    asyncio.run(scenario())
+
+
+def test_save_failure_allows_retry_without_duplicate_files(
+    generation_setup, draft_directory, monkeypatch
+):
+    real_save = home_ui.save_training_draft
+    save = MagicMock(side_effect=OSError("No space"))
+    monkeypatch.setattr(home_ui, "save_training_draft", save)
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Edit details")
+            user.find(marker="preview-training").click()
+            user.find(marker="save-draft").click()
+            await user.should_see("Draft could not be saved.")
+            assert next(iter(user.find(marker="save-draft").elements)).enabled
+            assert not list(draft_directory.glob("*.json"))
+            monkeypatch.setattr(home_ui, "save_training_draft", real_save)
+            user.find(marker="save-draft").click()
+            await user.should_see("Draft saved.")
+            assert len(list(draft_directory.glob("*.json"))) == 1
+
+    asyncio.run(scenario())
+
+
+def test_save_rejects_missing_original_request_and_stale_preview(generation_setup, draft_directory):
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-submit").click()
+            await user.should_see("Edit details")
+            user.find(marker="preview-training").click()
+            request = user.client.storage.pop("training_request")
+            user.find(marker="save-draft").click()
+            await user.should_see("The original training request is unavailable.")
+            user.client.storage["training_request"] = request
+            user.client.storage["training_run_id"] = "a-new-run"
+            user.find(marker="save-draft").click()
+            await user.should_see("This preview is no longer current.")
+            assert not list(draft_directory.glob("*.json"))
+
+    asyncio.run(scenario())
+
+
+def test_saved_training_page_handles_corrupt_and_missing_files(draft_directory):
+    identifier = str(uuid4())
+    draft_directory.mkdir()
+    path = draft_directory / f"{identifier}.json"
+    path.write_text("{broken")
+
+    async def scenario():
+        async with user_simulation(root=home_ui.show_saved_trainings) as user:
+            await user.open("/")
+            await user.should_see("Unavailable saved draft:")
+            with user.client:
+                home_ui.open_saved_training(identifier)
+            await user.should_see("Saved training could not be opened.")
+            path.unlink()
+            with user.client:
+                home_ui.open_saved_training(identifier)
+            await user.should_see("Saved training could not be opened.")
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "instructions", ["", " \n", "Focus on practical examples.\nUse clear language."]
+)
+def test_optional_form_instructions_reach_the_request_and_saved_draft(
+    generation_setup, draft_directory, instructions
+):
+    _, _, _, _, _, graph, _ = generation_setup
+    original = graph.stream.side_effect
+
+    def stream(inputs, **kwargs):
+        graph.output["training_request"] = TrainingRequest.model_validate(
+            {
+                **graph.output["training_request"].model_dump(),
+                "additional_instructions": inputs.get("additional_instructions"),
+            }
+        )
+        yield from original(inputs, **kwargs)
+
+    graph.stream.side_effect = stream
+
+    async def scenario():
+        async with user_simulation(root=show_homepage) as user:
+            await user.open("/")
+            complete_training_form(user)
+            user.find(marker="training-additional-instructions").type(instructions)
+            user.find(marker="training-submit").click()
+            await user.should_see("Edit details")
+            assert user.client.storage["training_request"].additional_instructions == (
+                instructions.strip() or None
+            )
+            user.find(marker="preview-training").click()
+            user.find(marker="save-draft").click()
+            await user.should_see("Draft saved.")
+            path = next(draft_directory.glob("*.json"))
+            reopened = training_drafts.load_training_draft(path.stem, directory=draft_directory)
+            assert reopened.training_request.additional_instructions == (
+                instructions.strip() or None
+            )
+
+    asyncio.run(scenario())
+    inputs = graph.stream.call_args.args[0]
+    if instructions.strip():
+        assert inputs["additional_instructions"] == instructions
+    else:
+        assert "additional_instructions" not in inputs
+
+
+def test_instruction_input_is_separate_for_each_client(generation_setup):
+    async def scenario():
+        async with user_simulation(root=show_homepage) as first:
+            await first.open("/")
+            complete_training_form(first)
+            first.find(marker="training-additional-instructions").type("Use practical examples.")
+            second = User(first.http_client)
+            await second.open("/")
+            complete_training_form(second)
+            assert (
+                next(iter(second.find(marker="training-additional-instructions").elements)).value
+                == ""
+            )
+            assert next(
+                iter(first.find(marker="training-additional-instructions").elements)
+            ).value == ("Use practical examples.")
+            assert "training_request" not in second.client.storage
+
+    asyncio.run(scenario())
+
+
+@pytest.fixture
+def feedback_draft(generation_setup, draft_directory):
+    kb_id, _, _, _, _, graph, _ = generation_setup
+    lesson = graph.output["adapted_lesson"].model_copy(deep=True)
+    citation = SourceCitation(
+        source_id="technical",
+        edition="",
+        pdf_sha256="a" * 64,
+        chunk_id="technical:1",
+        title="Synthetic procedure fixture",
+        source_pages=[2],
+        source_item_refs=["#/texts/1"],
+    )
+    lesson.screens = [
+        SlideOutline(
+            title="Preparation",
+            key_teaching_points=["Read the supplied procedure."],
+            citations=[citation],
+        ),
+        SlideOutline(
+            title="Labels",
+            key_teaching_points=["Inspect the equipment label."],
+            citations=[citation],
+        ),
+    ]
+    return training_drafts.save_training_draft(
+        lesson,
+        PresentationPlan(
+            screens=[
+                ScreenPresentation(screen_number=i, presentation_type="explanation") for i in (1, 2)
+            ]
+        ),
+        graph.output["training_request"],
+        kb_id,
+        directory=draft_directory,
+    )
+
+
+@pytest.fixture
+def feedback_provider(monkeypatch):
+    """Only external providers are mocked; dispatch and revision validation are real."""
+    model = MagicMock(spec=ChatOpenAI)
+    monkeypatch.setattr(home_ui, "ChatOpenAI", MagicMock(return_value=model))
+    engine = MagicMock()
+    engine.close = AsyncMock()
+    create_engine = MagicMock(return_value=engine)
+    store = MagicMock(spec=PGVectorStore)
+    monkeypatch.setattr(home_ui, "create_engine", create_engine)
+    monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
+    monkeypatch.setenv("TRAINLY_VECTOR_SCHEMA", "isolated_test_schema")
+    return model, engine, create_engine, store
+
+
+def visual_classification():
+    return FeedbackInterpretation(
+        classification="visual_presentation_improvement",
+        changes=[
+            FeedbackChange(
+                improvement_type="visual_presentation_improvement",
+                requested_change="Improve visual presentation.",
+                screen_numbers=[2],
+            )
+        ],
+        clarification_question=None,
+    )
+
+
+def test_saved_draft_visual_feedback_preview_and_discard(
+    feedback_draft, feedback_provider, draft_directory
+):
+    model, _, create_engine, _ = feedback_provider
+    proposal = PresentationPlan(
+        screens=[
+            ScreenPresentation(
+                screen_number=1,
+                presentation_type="composition",
+                blocks=[VisualBlock(kind="explanation", point_indices=[1])],
+            )
+        ]
+    )
+    model.with_structured_output.return_value.invoke.side_effect = [
+        visual_classification(),
+        proposal,
+    ]
+    path = draft_directory / f"{feedback_draft.draft_id}.json"
+    before = path.read_bytes()
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as user:
+            await user.open("/")
+            user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            user.find(marker="next").click()
+            user.find(marker="give-feedback").click()
+            assert next(iter(user.find(marker="feedback-screen").elements)).value == 2
+            user.find(marker="feedback-submit").click()
+            await user.should_see("Select a screen and enter feedback.")
+            model.with_structured_output.assert_not_called()
+            user.find(marker="feedback-text").type("Make this visually clearer.")
+            user.find(marker="feedback-submit").click()
+            await user.should_see("Proposal ready for review.")
+            await user.should_see("Original vs. Proposed Revision")
+            await user.should_see("DRAFT · NOT SAVED")
+            await user.should_see("Source: Synthetic procedure fixture · PDF pages 2")
+            assert user.find(marker="composition-layout").elements
+            dialog = user.client.storage["training_feedback_dialog"]
+            user.find(marker="feedback-discard").click()
+            assert dialog.is_deleted
+            user.find(marker="give-feedback").click()
+            assert next(iter(user.find(marker="feedback-text").elements)).value == ""
+            await user.should_not_see("Original vs. Proposed Revision")
+            assert user.client.storage["saved_training_id"] == str(feedback_draft.draft_id)
+
+    asyncio.run(scenario())
+    assert path.read_bytes() == before
+    assert (
+        training_drafts.load_training_draft(str(feedback_draft.draft_id), directory=draft_directory)
+        == feedback_draft
+    )
+    assert model.with_structured_output.return_value.invoke.call_count == 2
+    create_engine.assert_not_called()
+    messages = model.with_structured_output.return_value.invoke.call_args_list
+
+    assert json.loads(messages[0].args[0][1][1])["feedback"]["screen_number"] == 2
+    assert json.loads(messages[1].args[0][1][1])["visual_feedback"] == "Make this visually clearer."
+
+
+def test_saved_draft_wording_feedback_uses_both_verifiers(
+    feedback_draft, feedback_provider, draft_directory
+):
+    model, engine, create_engine, store = feedback_provider
+    classified = visual_classification().model_dump()
+    classified["classification"] = "wording_improvement"
+    classified["changes"][0]["improvement_type"] = "wording_improvement"
+    citation = feedback_draft.lesson.screens[1].citations[0]
+    store.get_by_ids.return_value = [
+        Document(page_content="Inspect the equipment label.", metadata=citation.model_dump())
+    ]
+    model.with_structured_output.return_value.invoke.side_effect = [
+        FeedbackInterpretation.model_validate(classified),
+        AdaptedContent(key_teaching_points=["Check the equipment label."]),
+        MeaningReview(
+            meaning_preserved=True,
+            omitted_facts=[],
+            altered_facts=[],
+            added_claims=[],
+            reason="The same inspection action is preserved.",
+        ),
+        GroundingReview(
+            points=[
+                PointReview(
+                    point_id="0",
+                    source_conditions=[],
+                    missing_conditions=[],
+                    evidence_sufficient=True,
+                    supported=True,
+                    reason="The inspection action is explicitly supported.",
+                )
+            ]
+        ),
+    ]
+    path = draft_directory / f"{feedback_draft.draft_id}.json"
+    before = path.read_bytes()
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as user:
+            await user.open("/")
+            user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            user.find(marker="give-feedback").click()
+            next(iter(user.find(marker="feedback-screen").elements)).set_value(2)
+            user.find(marker="feedback-text").type("Use simpler wording.")
+            user.find(marker="feedback-submit").click()
+            await user.should_see("Check the equipment label.")
+            await user.should_see("Inspect the equipment label.")
+            await user.should_see("Proposal ready for review.")
+
+    asyncio.run(scenario())
+    assert model.with_structured_output.return_value.invoke.call_count == 4
+    create_engine.assert_called_once()
+    store.get_by_ids.assert_called_once()
+    engine.close.assert_awaited_once()
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("problem", ["unclear", "content", "invalid_visual", "provider"])
+def test_feedback_ui_displays_failures_without_changing_draft(
+    feedback_draft, feedback_provider, draft_directory, problem
+):
+    model, _, create_engine, _ = feedback_provider
+    message = ""
+    if problem == "unclear":
+        responses = [
+            FeedbackInterpretation(
+                classification="unclear_or_unsupported",
+                changes=[],
+                clarification_question="What visual aspect should change?",
+            )
+        ]
+        message = "What visual aspect should change?"
+    elif problem == "content":
+        data = visual_classification().model_dump()
+        data["classification"] = "training_content_improvement"
+        data["changes"][0]["improvement_type"] = "training_content_improvement"
+        responses = [FeedbackInterpretation.model_validate(data)]
+        message = "Request only wording or visual improvements for one screen at a time."
+    elif problem == "invalid_visual":
+        responses = [
+            visual_classification(),
+            PresentationPlan(
+                screens=[
+                    ScreenPresentation(
+                        screen_number=1,
+                        presentation_type="composition",
+                        blocks=[VisualBlock(kind="statistic", point_indices=[1], values=["999%"])],
+                    )
+                ]
+            ),
+        ]
+        message = "Proposed visual revision failed presentation validation"
+    else:
+        responses = [RuntimeError("Provider unavailable")]
+        message = "Revision failed. Check the model/database connection and retry."
+    model.with_structured_output.return_value.invoke.side_effect = responses
+    path = draft_directory / f"{feedback_draft.draft_id}.json"
+    before = path.read_bytes()
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as user:
+            await user.open("/")
+            user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            user.find(marker="next").click()
+            user.find(marker="give-feedback").click()
+            user.find(marker="feedback-text").type("Improve this screen.")
+            user.find(marker="feedback-submit").click()
+            await user.should_see(message)
+            await user.should_not_see("Original vs. Proposed Revision")
+            assert next(iter(user.find(marker="feedback-submit").elements)).enabled
+
+    asyncio.run(scenario())
+    assert path.read_bytes() == before
+    create_engine.assert_not_called()
+
+
+def test_feedback_form_and_proposals_are_client_local(feedback_draft, feedback_provider):
+    model, _, _, _ = feedback_provider
+    model.with_structured_output.return_value.invoke.side_effect = [
+        visual_classification(),
+        PresentationPlan(
+            screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+        ),
+    ]
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as first:
+            await first.open("/")
+            first.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            first.find(marker="next").click()
+            first.find(marker="give-feedback").click()
+            first.find(marker="feedback-text").type("Use a clearer visual.")
+            second = User(first.http_client)
+            await second.open("/")
+            second.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            second.find(marker="give-feedback").click()
+            assert next(iter(second.find(marker="feedback-screen").elements)).value == 1
+            assert next(iter(second.find(marker="feedback-text").elements)).value == ""
+            first.find(marker="feedback-submit").click()
+            await first.should_see("Original vs. Proposed Revision")
+            await second.should_not_see("Original vs. Proposed Revision")
+            first.find(marker="feedback-discard").click()
+            assert not second.client.storage["training_feedback_dialog"].is_deleted
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("issue", ["missing_evidence", "meaning", "grounding"])
+def test_feedback_ui_rejects_unverified_wording(feedback_draft, feedback_provider, issue):
+    model, engine, _, store = feedback_provider
+    data = visual_classification().model_dump()
+    data["classification"] = "wording_improvement"
+    data["changes"][0]["improvement_type"] = "wording_improvement"
+    meaning = MeaningReview(
+        meaning_preserved=issue != "meaning",
+        omitted_facts=[],
+        altered_facts=[],
+        added_claims=[],
+        reason="Synthetic verification decision.",
+    )
+    model.with_structured_output.return_value.invoke.side_effect = [
+        FeedbackInterpretation.model_validate(data),
+        AdaptedContent(key_teaching_points=["Check the equipment label."]),
+        meaning,
+        GroundingReview(
+            points=[
+                PointReview(
+                    point_id="0",
+                    source_conditions=[],
+                    missing_conditions=[],
+                    evidence_sufficient=True,
+                    supported=False,
+                    reason="The evidence does not establish the proposed claim.",
+                )
+            ]
+        ),
+    ]
+    citation = feedback_draft.lesson.screens[1].citations[0]
+    store.get_by_ids.return_value = (
+        []
+        if issue == "missing_evidence"
+        else [
+            Document(
+                page_content="Inspect the equipment label.",
+                metadata=citation.model_dump(),
+            )
+        ]
+    )
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as user:
+            await user.open("/")
+            user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            user.find(marker="next").click()
+            user.find(marker="give-feedback").click()
+            user.find(marker="feedback-text").type("Simplify the wording.")
+            user.find(marker="feedback-submit").click()
+            await user.should_see(
+                "missing from the index"
+                if issue == "missing_evidence"
+                else "did not pass meaning and source-grounding verification"
+            )
+            await user.should_not_see("Original vs. Proposed Revision")
+            assert next(iter(user.find(marker="feedback-submit").elements)).enabled
+
+    asyncio.run(scenario())
+    assert (
+        model.with_structured_output.return_value.invoke.call_count
+        == {
+            "missing_evidence": 1,
+            "meaning": 3,
+            "grounding": 4,
+        }[issue]
+    )
+    engine.close.assert_awaited_once()
+
+
+def test_feedback_discards_late_results_and_prevents_concurrent_submissions(
+    feedback_draft, feedback_provider
+):
+    model, _, _, _ = feedback_provider
+    started = threading.Event()
+    release = threading.Event()
+    finished = threading.Event()
+
+    def invoke(messages):
+        if model.with_structured_output.return_value.invoke.call_count == 1:
+            started.set()
+            if not release.wait(timeout=5):
+                raise TimeoutError("Test worker was not released")
+            return visual_classification()
+        finished.set()
+        return PresentationPlan(
+            screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
+        )
+
+    model.with_structured_output.return_value.invoke.side_effect = invoke
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as user:
+            await user.open("/")
+            user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            user.find(marker="next").click()
+            user.find(marker="give-feedback").click()
+            user.find(marker="feedback-text").type("Improve the visual.")
+            user.find(marker="feedback-submit").click()
+            try:
+                assert await asyncio.to_thread(started.wait, 2)
+                await user.should_see("Interpreting feedback and preparing a verified proposal…")
+                user.find(marker="feedback-submit").click()
+                assert model.with_structured_output.return_value.invoke.call_count == 1
+                # Discard remains usable while the worker is waiting.
+                dialog = user.client.storage["training_feedback_dialog"]
+                user.find(marker="feedback-discard").click()
+                assert dialog.is_deleted
+                user.find(marker="give-feedback").click()
+                new_dialog = user.client.storage["training_feedback_dialog"]
+                assert new_dialog is not dialog
+                release.set()
+                assert await asyncio.to_thread(finished.wait, 2)
+                await asyncio.sleep(0.05)
+                await user.should_not_see("Original vs. Proposed Revision")
+                await user.should_not_see("Proposal ready for review.")
+                assert not new_dialog.is_deleted
+            finally:
+                release.set()
+
+    asyncio.run(scenario())
+    assert model.with_structured_output.return_value.invoke.call_count == 2
+
+
+@pytest.mark.parametrize("kind", ["visual", "wording"])
+@pytest.mark.parametrize("fail_first_save", [False, True])
+def test_accept_revision_saves_and_reopens_without_more_model_calls(
+    feedback_draft, feedback_provider, draft_directory, monkeypatch, kind, fail_first_save
+):
+    model, _, _, store = feedback_provider
+    classified = visual_classification().model_dump()
+    if kind == "wording":
+        classified["classification"] = "wording_improvement"
+        classified["changes"][0]["improvement_type"] = "wording_improvement"
+        citation = feedback_draft.lesson.screens[1].citations[0]
+        store.get_by_ids.return_value = [
+            Document(
+                page_content="Inspect the equipment label.",
+                metadata=citation.model_dump(),
+            )
+        ]
+        responses = [
+            FeedbackInterpretation.model_validate(classified),
+            AdaptedContent(key_teaching_points=["Check the equipment label."]),
+            MeaningReview(
+                meaning_preserved=True,
+                omitted_facts=[],
+                altered_facts=[],
+                added_claims=[],
+                reason="Meaning is preserved in the synthetic fixture.",
+            ),
+            GroundingReview(
+                points=[
+                    PointReview(
+                        point_id="0",
+                        source_conditions=[],
+                        missing_conditions=[],
+                        evidence_sufficient=True,
+                        supported=True,
+                        reason="Supported by the synthetic source.",
+                    )
+                ]
+            ),
+        ]
+    else:
+        responses = [
+            FeedbackInterpretation.model_validate(classified),
+            PresentationPlan(
+                screens=[
+                    ScreenPresentation(
+                        screen_number=1,
+                        presentation_type="composition",
+                        blocks=[VisualBlock(kind="explanation", point_indices=[1])],
+                    ),
+                ]
+            ),
+        ]
+    model.with_structured_output.return_value.invoke.side_effect = responses
+    real_save = home_ui.save_training_revision
+    attempts = []
+
+    def save(*args, **kwargs):
+        attempts.append(kwargs["draft_id"])
+        if fail_first_save and len(attempts) == 1:
+            raise OSError("Simulated full disk")
+        return real_save(*args, **kwargs)
+
+    monkeypatch.setattr(home_ui, "save_training_revision", save)
+    parent_path = draft_directory / f"{feedback_draft.draft_id}.json"
+    parent_bytes = parent_path.read_bytes()
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as user:
+            await user.open("/")
+            user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+            user.find(marker="next").click()
+            user.find(marker="give-feedback").click()
+            user.find(marker="feedback-text").type(
+                "Improve this screen's presentation."
+                if kind == "visual"
+                else "Simplify this wording."
+            )
+            user.find(marker="feedback-submit").click()
+            await user.should_see("Original vs. Proposed Revision")
+            provider_calls = model.with_structured_output.return_value.invoke.call_count
+            assert provider_calls == (2 if kind == "visual" else 4)
+            user.find(marker="accept-revision").click()
+            if fail_first_save:
+                await user.should_see("Revision could not be saved.")
+                assert next(iter(user.find(marker="accept-revision").elements)).enabled
+                assert len(list(draft_directory.glob("*.json"))) == 1
+                user.find(marker="accept-revision").click()
+            await user.should_see("Revision saved as version 2.")
+            assert len(list(draft_directory.glob("*.json"))) == 2
+            child_id = attempts[-1]
+            child_path = draft_directory / f"{child_id}.json"
+            child_bytes = child_path.read_bytes()
+            # Simulate a second queued Accept event despite the disabled button.
+            next(iter(user.find(marker="accept-revision").elements)).enable()
+            user.find(marker="accept-revision").click()
+            assert child_path.read_bytes() == child_bytes
+            assert len(set(attempts)) == 1
+            user.find(marker="open-saved-version").click()
+            await user.should_see(f"Version 2 · Parent: {feedback_draft.draft_id}")
+            await user.should_see("DRAFT")
+            assert user.client.storage["saved_training_id"] == child_id
+            if kind == "wording":
+                user.find(marker="next").click()
+                await user.should_see("Check the equipment label.")
+            other = User(user.http_client)
+            await other.open("/")
+            await other.should_see(f"Parent draft: {feedback_draft.draft_id}")
+            other.find(marker=f"open-parent-{child_id}").click()
+            await other.should_see("Version 1 · Parent: Original draft")
+            assert other.client.storage["saved_training_id"] == str(feedback_draft.draft_id)
+            assert model.with_structured_output.return_value.invoke.call_count == provider_calls
+
+    asyncio.run(scenario())
+    assert parent_path.read_bytes() == parent_bytes
+    child = training_drafts.load_training_draft(attempts[-1], directory=draft_directory)
+    assert child.parent_draft_id == feedback_draft.draft_id
+    assert child.version_number == 2
+    assert child.revised_screen_number == 2
+    assert child.training_request == feedback_draft.training_request
+    assert child.lesson.screens[1].citations == feedback_draft.lesson.screens[1].citations
+    assert child.lesson.evidence_gaps == feedback_draft.lesson.evidence_gaps
+    assert child.lesson.status == feedback_draft.lesson.status
+    assert child.lesson.screens[0] == feedback_draft.lesson.screens[0]
+
+
+def test_two_clients_accept_independent_versions_of_same_parent(
+    feedback_draft, feedback_provider, draft_directory
+):
+    model, _, _, _ = feedback_provider
+    proposal = PresentationPlan(
+        screens=[
+            ScreenPresentation(
+                screen_number=1,
+                presentation_type="composition",
+                blocks=[VisualBlock(kind="explanation", point_indices=[1])],
+            )
+        ]
+    )
+    model.with_structured_output.return_value.invoke.side_effect = [
+        visual_classification(),
+        proposal,
+        visual_classification(),
+        proposal,
+    ]
+
+    async def scenario():
+        async with user_simulation(root=lambda: home_ui.show_saved_trainings()) as first:
+            await first.open("/")
+            second = User(first.http_client)
+            await second.open("/")
+            for user in (first, second):
+                user.find(marker=f"open-draft-{feedback_draft.draft_id}").click()
+                user.find(marker="next").click()
+                user.find(marker="give-feedback").click()
+                user.find(marker="feedback-text").type("Improve the visual.")
+                user.find(marker="feedback-submit").click()
+                await user.should_see("Original vs. Proposed Revision")
+            first.find(marker="accept-revision").click()
+            await first.should_see("Revision saved as version 2.")
+            await second.should_not_see("Revision saved as version 2.")
+            second.find(marker="accept-revision").click()
+            await second.should_see("Revision saved as version 2.")
+            first.find(marker="open-saved-version").click()
+            second.find(marker="open-saved-version").click()
+            assert (
+                first.client.storage["saved_training_id"]
+                != second.client.storage["saved_training_id"]
+            )
+            assert str(feedback_draft.draft_id) not in {
+                first.client.storage["saved_training_id"],
+                second.client.storage["saved_training_id"],
+            }
+
+    asyncio.run(scenario())
+    drafts, errors = training_drafts.list_training_drafts(directory=draft_directory)
+    assert len(drafts) == 3
+    assert errors == []
+    assert (
+        sum(d.parent_draft_id == feedback_draft.draft_id and d.version_number == 2 for d in drafts)
+        == 2
+    )

@@ -16,8 +16,21 @@ from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.lesson import Lesson
 from trainly.presentation import PresentationPlan
 from trainly.retrieval import create_engine, create_vector_store
-from trainly.training_design import TrainingPlan
-from trainly.training_workflow import TrainingContext, build_training_workflow
+from trainly.training_design import TrainingPlan, TrainingRequest
+from trainly.training_drafts import (
+    TrainingDraft,
+    list_training_drafts,
+    load_training_draft,
+    save_training_draft,
+    save_training_revision,
+)
+from trainly.training_feedback import (
+    TrainingFeedback,
+    interpret_feedback,
+    propose_visual_revision,
+    propose_wording_revision,
+)
+from trainly.training_workflow import TrainingContext, TrainlyState, build_training_workflow
 from trainly.upload_ui import show_upload_button
 
 logger = logging.getLogger(__name__)
@@ -251,7 +264,9 @@ def generate_training_plan(
     target_audience: str,
     duration_minutes: int,
     on_progress: Callable[[dict[str, str | None]], None] | None = None,
-) -> tuple[TrainingPlan, Lesson, PresentationPlan | None]:
+    *,
+    additional_instructions: str | None = None,
+) -> tuple[TrainingPlan, Lesson, PresentationPlan | None, TrainingRequest]:
     schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
     if not schema_name:
         raise ValueError("Set TRAINLY_VECTOR_SCHEMA before generating training")
@@ -263,13 +278,16 @@ def generate_training_plan(
             reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
         )
         result: dict[str, object] = {}
+        inputs: TrainlyState = {
+            "knowledge_base_id": knowledge_base_id,
+            "topic": topic,
+            "target_audience": target_audience,
+            "duration_minutes": duration_minutes,
+        }
+        if additional_instructions and additional_instructions.strip():
+            inputs["additional_instructions"] = additional_instructions
         for streamed in build_training_workflow().stream(
-            {
-                "knowledge_base_id": knowledge_base_id,
-                "topic": topic,
-                "target_audience": target_audience,
-                "duration_minutes": duration_minutes,
-            },
+            inputs,
             context=TrainingContext(store=store, model=model, schema_name=schema_name),
             stream_mode=["custom", "updates"],
         ):
@@ -287,7 +305,15 @@ def generate_training_plan(
         if not isinstance(lesson, Lesson):
             raise ValueError("The workflow did not return a validated adapted Lesson")
         presentation = result.get("presentation_plan")
-        return plan, lesson, presentation if isinstance(presentation, PresentationPlan) else None
+        request = result.get("training_request")
+        if not isinstance(request, TrainingRequest):
+            raise ValueError("The workflow did not return the original validated TrainingRequest")
+        return (
+            plan,
+            lesson,
+            presentation if isinstance(presentation, PresentationPlan) else None,
+            request,
+        )
     finally:
         asyncio.run(engine.close())
 
@@ -308,10 +334,282 @@ def preview_training(knowledge_base_id: str) -> None:
     previous = storage.pop("training_preview", None)
     if isinstance(previous, ui.dialog) and not previous.is_deleted:
         previous.delete()
-    storage["training_preview"] = show_lesson_preview(lesson, storage.get("presentation_plan"))
+    run_id = storage.get("training_run_id")
+    storage["training_preview"] = show_lesson_preview(
+        lesson,
+        storage.get("presentation_plan"),
+        on_save=lambda: save_current_training(knowledge_base_id, run_id),
+    )
 
 
-def show_training_fields() -> tuple[ui.input, ui.input, ui.number]:
+def save_current_training(knowledge_base_id: str, run_id: str | None) -> None:
+    storage = ui.context.client.storage
+    if (
+        storage.get("training_running")
+        or not run_id
+        or storage.get("training_run_id") != run_id
+        or storage.get("training_plan_knowledge_base_id") != knowledge_base_id
+    ):
+        raise ValueError("This preview is no longer current. Reopen the completed training.")
+    lesson = storage.get("adapted_lesson")
+    presentation = storage.get("presentation_plan")
+    request = storage.get("training_request")
+    if not isinstance(lesson, Lesson) or not isinstance(presentation, PresentationPlan):
+        raise ValueError("The completed lesson and validated presentation plan are required.")
+    if not isinstance(request, TrainingRequest):
+        raise ValueError("The original training request is unavailable. Generate a new draft.")
+    progress = storage.get("training_run", {})
+    save_training_draft(
+        lesson,
+        presentation,
+        request,
+        knowledge_base_id,
+        draft_id=run_id,
+        knowledge_base_name=progress.get("knowledge_base_name"),
+    )
+
+
+def open_saved_training(draft_id: str) -> None:
+    try:
+        draft = load_training_draft(draft_id)
+    except (OSError, ValueError):
+        ui.notify(
+            "Saved training could not be opened. The file is missing or invalid.", type="negative"
+        )
+        return
+    from trainly.learner_ui import show_lesson_preview
+
+    client = ui.context.client
+    storage = client.storage
+    feedback_dialog = storage.pop("training_feedback_dialog", None)
+    if isinstance(feedback_dialog, ui.dialog) and not feedback_dialog.is_deleted:
+        feedback_dialog.delete()
+    previous = storage.pop("saved_training_preview", None)
+    if isinstance(previous, ui.dialog) and not previous.is_deleted:
+        previous.delete()
+    # Reopening from a feedback dialog deletes that dialog; use the stable page slot.
+    with client:
+        storage["saved_training_preview"] = show_lesson_preview(
+            draft.lesson,
+            draft.presentation_plan,
+            on_feedback=lambda number: show_training_feedback(draft, number),
+            version_info=(
+                f"Version {draft.version_number} · "
+                f"Parent: {draft.parent_draft_id or 'Original draft'}"
+            ),
+        )
+    storage["saved_training_id"] = str(draft.draft_id)
+
+
+def generate_feedback_proposal(
+    draft: TrainingDraft, feedback: TrainingFeedback
+) -> tuple[Lesson, PresentationPlan]:
+    """Dispatch supported feedback in the UI worker without saving or regenerating training."""
+    model = ChatOpenAI(
+        model=os.getenv("TRAINLY_TRAINING_MODEL", "gpt-5.2"),
+        reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
+    )
+    interpretation = interpret_feedback(feedback, draft, model)
+    if interpretation.classification == "unclear_or_unsupported":
+        raise ValueError(interpretation.clarification_question)
+    if interpretation.classification == "visual_presentation_improvement":
+        return draft.lesson.model_copy(deep=True), propose_visual_revision(
+            draft, feedback, interpretation, model
+        )
+    if interpretation.classification != "wording_improvement":
+        raise ValueError("Request only wording or visual improvements for one screen at a time.")
+    schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
+    if not schema_name:
+        raise ValueError("Set TRAINLY_VECTOR_SCHEMA to verify wording against original evidence")
+    engine = create_engine()
+    try:
+        store = create_vector_store(engine, schema_name)
+        return propose_wording_revision(draft, feedback, interpretation, store, model)
+    finally:
+        asyncio.run(engine.close())
+
+
+def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
+    """Keep submission, temporary proposals and busy state local to this preview's client."""
+    from trainly.learner_ui import show_revision_comparison
+
+    storage = ui.context.client.storage
+    previous = storage.pop("training_feedback_dialog", None)
+    if isinstance(previous, ui.dialog) and not previous.is_deleted:
+        previous.delete()
+    running = False
+    with ui.dialog().props("maximized persistent").mark("training-feedback") as dialog:
+        with ui.card().classes("w-full min-h-full p-6 gap-4"):
+            ui.label("Give Feedback").classes("text-2xl font-bold")
+            ui.label("Accept saves a new draft version. The original remains unchanged.")
+            screen = (
+                ui.select(
+                    {i: f"{i}. {s.title}" for i, s in enumerate(draft.lesson.screens, start=1)},
+                    value=screen_number,
+                    label="Screen",
+                )
+                .classes("w-full")
+                .mark("feedback-screen")
+            )
+            text = ui.textarea("Feedback").classes("w-full").mark("feedback-text")
+            message = ui.label("").mark("feedback-message")
+            comparison = ui.column().classes("w-full").mark("feedback-comparison")
+
+            def clear_proposal() -> None:
+                comparison.clear()
+                message.set_text("")
+
+            screen.on_value_change(clear_proposal)
+            text.on_value_change(clear_proposal)
+
+            async def submit() -> None:
+                nonlocal running
+                if running:
+                    return
+                clear_proposal()
+                if screen.value not in range(1, len(draft.lesson.screens) + 1):
+                    message.set_text("Select a screen and enter feedback.")
+                    return
+                number = int(screen.value)
+                try:
+                    feedback = TrainingFeedback(
+                        draft_id=draft.draft_id,
+                        feedback_text=text.value,
+                        screen_number=number,
+                    )
+                except ValueError:
+                    message.set_text("Select a screen and enter feedback.")
+                    return
+                running = True
+                for control in (screen, text, button):
+                    control.disable()
+                message.set_text("Interpreting feedback and preparing a verified proposal…")
+                try:
+                    result = await run.io_bound(generate_feedback_proposal, draft, feedback)
+                    if dialog.is_deleted:
+                        return
+                    if result is None:
+                        raise ValueError("Revision was interrupted. Please retry.")
+                    lesson, plan = result
+                    with comparison:
+                        show_revision_comparison(
+                            draft.lesson, draft.presentation_plan, lesson, plan, number
+                        )
+                        if lesson != draft.lesson or plan != draft.presentation_plan:
+                            show_revision_acceptance(draft, lesson, plan, feedback)
+                    if lesson == draft.lesson and plan == draft.presentation_plan:
+                        message.set_text(
+                            "No supported change was proposed. The saved draft is unchanged."
+                        )
+                    else:
+                        message.set_text("Proposal ready for review. The saved draft is unchanged.")
+                except ValueError as error:
+                    if not dialog.is_deleted:
+                        message.set_text(str(error).partition("\n")[0])
+                except Exception as error:
+                    logger.warning("Feedback revision failed (%s)", type(error).__name__)
+                    if not dialog.is_deleted:
+                        message.set_text(
+                            "Revision failed. Check the model/database connection and retry."
+                        )
+                finally:
+                    running = False
+                    if not dialog.is_deleted:
+                        for control in (screen, text, button):
+                            control.enable()
+
+            with ui.row():
+                button = ui.button("Preview Revision", on_click=submit).mark("feedback-submit")
+                ui.button("Discard / Close", on_click=dialog.delete).props("flat no-caps").mark(
+                    "feedback-discard"
+                )
+    storage["training_feedback_dialog"] = dialog
+    dialog.open()
+
+
+def show_revision_acceptance(
+    parent: TrainingDraft, lesson: Lesson, plan: PresentationPlan, feedback: TrainingFeedback
+) -> None:
+    """Bind an idempotent save action to this exact proposal, independent of later form edits."""
+    identifier = str(uuid4())
+    message = ui.label("").mark("accept-revision-message")
+
+    def accept() -> None:
+        if button.is_deleted:
+            return
+        try:
+            if feedback.screen_number is None:
+                raise ValueError("Select one screen before accepting a revision")
+            saved = save_training_revision(
+                str(parent.draft_id),
+                lesson,
+                plan,
+                feedback.feedback_text,
+                feedback.screen_number,
+                draft_id=identifier,
+            )
+        except OSError:
+            message.set_text("Revision could not be saved. Check storage permissions and retry.")
+        except ValueError as error:
+            message.set_text(str(error).partition("\n")[0])
+        else:
+            message.set_text(
+                f"Revision saved as version {saved.version_number}. DRAFT · human review required."
+            )
+            button.disable()
+            reopen.set_visibility(True)
+
+    with ui.row():
+        button = ui.button("Accept Revision", on_click=accept).mark("accept-revision")
+        reopen = (
+            ui.button("Open Saved Version", on_click=lambda: open_saved_training(identifier))
+            .props("outline no-caps")
+            .mark("open-saved-version")
+        )
+        reopen.set_visibility(False)
+
+
+def show_saved_trainings() -> None:
+    with dashboard_frame(
+        "training-modules", "Saved Trainings", "Reopen your saved training drafts."
+    ):
+        try:
+            drafts, unreadable = list_training_drafts()
+        except OSError:
+            ui.label("Saved trainings could not be loaded. Check the storage directory.").classes(
+                "text-red-700"
+            )
+            return
+        for name in unreadable:
+            ui.label(f"Unavailable saved draft: {name} (invalid or unreadable file)").classes(
+                "text-red-700"
+            )
+        if not drafts:
+            ui.label("No saved training drafts yet. Use Save Draft in a generated preview.")
+        for draft in drafts:
+            with ui.card().classes("dashboard-card service-card w-full"):
+                ui.badge("DRAFT", color="amber-2", text_color="brown-9")
+                ui.label(draft.lesson.title).classes("text-xl font-semibold")
+                ui.label(f"Knowledge base: {draft.knowledge_base_name or draft.knowledge_base_id}")
+                ui.label(f"Created: {draft.created_at.isoformat()}")
+                ui.label(f"Version {draft.version_number}")
+                if draft.parent_draft_id is not None:
+                    ui.label(f"Parent draft: {draft.parent_draft_id}")
+                    ui.label(f"Accepted feedback: {draft.accepted_feedback}")
+                    ui.button(
+                        "Open Parent Draft",
+                        on_click=lambda identifier=str(draft.parent_draft_id): open_saved_training(
+                            identifier
+                        ),
+                    ).props("flat no-caps").mark(f"open-parent-{draft.draft_id}")
+                ui.button(
+                    "Open Draft",
+                    icon="visibility",
+                    on_click=lambda identifier=str(draft.draft_id): open_saved_training(identifier),
+                ).props("no-caps").mark(f"open-draft-{draft.draft_id}")
+
+
+def show_training_fields() -> tuple[ui.input, ui.input, ui.number, ui.textarea]:
     topic = (
         ui.input(
             "Training Topic (required)",
@@ -346,7 +644,13 @@ def show_training_fields() -> tuple[ui.input, ui.input, ui.number]:
         .classes("w-full")
         .mark("training-duration")
     )
-    return topic, audience, duration
+    instructions = (
+        ui.textarea("Additional Instructions (optional)", value="")
+        .props("outlined autogrow")
+        .classes("w-full")
+        .mark("training-additional-instructions")
+    )
+    return topic, audience, duration, instructions
 
 
 def show_training_stages(progress: dict[str, str | None]) -> None:
@@ -391,7 +695,7 @@ def show_training_dialog(
                 "text-sm text-slate-500"
             )
             with ui.column().classes("w-full gap-3") as form:
-                topic, audience, duration = show_training_fields()
+                topic, audience, duration, instructions = show_training_fields()
             status = ui.label("The result will be a draft for human review.").mark(
                 "training-status"
             )
@@ -442,6 +746,7 @@ def show_training_dialog(
                         "training_plan_knowledge_base_id",
                         "adapted_lesson",
                         "presentation_plan",
+                        "training_request",
                     ):
                         storage.pop(key, None)
                     previous_preview = storage.pop("training_preview", None)
@@ -479,16 +784,18 @@ def show_training_dialog(
                         audience.value,
                         int(duration.value),
                         queue_progress,
+                        additional_instructions=instructions.value,
                     )
                     if result is None:
                         raise RuntimeError("Training generation was interrupted")
                     if storage.get("training_run_id") != run_id:
                         return
-                    plan, lesson, presentation = result
+                    plan, lesson, presentation, request = result
                     storage.update(
                         training_plan=plan,
                         adapted_lesson=lesson,
                         presentation_plan=presentation,
+                        training_request=request,
                         training_plan_knowledge_base_id=knowledge_base_id,
                     )
                     progress.update(
@@ -601,6 +908,7 @@ def show_training_action(
         with ui.element("div").classes("hero-controls"):
             show_upload_button(state, on_progress)
             show_generate_training_button(state, on_progress)
+        ui.link("Saved Trainings", "/saved-trainings").classes("text-primary font-semibold")
         ui.label("Generated training is a draft for human review.").classes(
             "text-sm text-slate-500"
         )

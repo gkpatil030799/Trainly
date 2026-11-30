@@ -1215,3 +1215,72 @@ def test_measure_first_form_does_not_allow_a_combination_of_measures(measure, po
     )
     plan = ScreenPresentation(screen_number=1, presentation_type="composition", blocks=[block])
     assert resolve_screen_presentation(plan, 1, 1, [point]).presentation_type == expected
+
+
+@pytest.mark.parametrize("instructions", [None, "Prioritize visual explanations where useful."])
+def test_presentation_receives_optional_preferences_without_rewriting_content(
+    lesson, model, instructions
+):
+    request = TrainingRequest(
+        topic="Technical orientation",
+        target_audience=lesson.target_audience,
+        duration_minutes=10,
+        selected_sources=[
+            lesson.screens[0]
+            .citations[0]
+            .model_dump(include={"source_id", "edition", "pdf_sha256"})
+        ],
+        additional_instructions=instructions,
+    )
+    expected = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=i, presentation_type="explanation")
+            for i in range(1, len(lesson.screens) + 1)
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = expected
+    before = lesson.model_dump()
+    assert plan_presentation(lesson, model, training_request=request) == expected
+    invocation = model.with_structured_output.return_value.invoke
+    invocation.assert_called_once()
+    messages = invocation.call_args.args[0]
+    context = json.loads(messages[1][1])["training_context"]
+    if instructions:
+        assert context["additional_instructions"] == instructions
+    else:
+        assert "additional_instructions" not in context
+    assert "cannot override evidence" in messages[0][1]
+    assert "force a visual merely to satisfy a preference" in messages[0][1]
+    assert lesson.model_dump() == before
+
+
+def test_additional_instructions_cannot_bypass_presentation_validation(lesson, model):
+    instructions = "Always use a timeline, even if the evidence or indices do not support one."
+    request = TrainingRequest(
+        topic="Technical orientation",
+        target_audience=lesson.target_audience,
+        duration_minutes=10,
+        selected_sources=[
+            lesson.screens[0]
+            .citations[0]
+            .model_dump(include={"source_id", "edition", "pdf_sha256"})
+        ],
+        additional_instructions=instructions,
+    )
+    invalid = PresentationPlan(
+        screens=[
+            ScreenPresentation(screen_number=1, presentation_type="timeline", point_indices=[999]),
+            *[
+                ScreenPresentation(screen_number=i, presentation_type="explanation")
+                for i in range(2, len(lesson.screens) + 1)
+            ],
+        ]
+    )
+    model.with_structured_output.return_value.invoke.return_value = invalid
+    before = lesson.model_dump()
+    result = plan_presentation(lesson, model, training_request=request)
+    assert result.screens[0].presentation_type == "explanation"
+    assert lesson.model_dump() == before
+    messages = model.with_structured_output.return_value.invoke.call_args.args[0]
+    assert instructions not in messages[0][1]
+    assert json.loads(messages[1][1])["training_context"]["additional_instructions"] == instructions

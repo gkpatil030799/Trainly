@@ -28,6 +28,7 @@ class TrainlyState(TypedDict, total=False):
     topic: str
     target_audience: str
     duration_minutes: int
+    additional_instructions: str | None
     training_request: TrainingRequest
     training_plan: TrainingPlan
     lesson: Lesson
@@ -59,6 +60,7 @@ def resolve_training_request(
             "target_audience": state.get("target_audience"),
             "duration_minutes": state.get("duration_minutes"),
             "selected_sources": sources,
+            "additional_instructions": state.get("additional_instructions"),
         }
     )
 

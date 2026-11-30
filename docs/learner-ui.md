@@ -107,6 +107,16 @@ the four KB input values to the existing LangGraph workflow using its injected
 vector store/model and matching schema. Model and database clients are initialized
 outside the graph node using the existing connection helpers.
 
+The optional multiline **Additional Instructions** field accepts preferences such as
+practical examples or beginner-friendly emphasis. Empty/whitespace-only input is
+treated as absent. The existing TrainingRequest carries it to Training Design
+(prompt training-design-v9) and visual planning (presentation-planning-v12).
+Preferences cannot override source restrictions, factual verification, original
+teaching content, citations or visual validation. Examples still need retrieved
+support; a preference never authorizes invented content or a forced visual.
+Saved drafts retain the field inside training_request; older JSON without it
+loads with additional_instructions=null. No workflow nodes or order change.
+
 Use the same PostgreSQL/OpenAI variables as uploads, plus these optional settings:
 
 - `TRAINLY_TRAINING_MODEL`: default `gpt-5.2`.
@@ -150,7 +160,7 @@ All formats preserve citations in the existing collapsible source section.
 `comparison_groups` (exactly two nonempty index lists for comparison), and
 `shared_point_indices`. The existing structured planning call fills these fields;
 no extra model calls are added. It returns references only, never new teaching text.
-The planner prompt is versioned as `presentation-planning-v11`.
+The planner prompt is versioned as `presentation-planning-v12`.
 
 Numeric bar blocks can optionally carry a `NumericComparison` with a copied
 measure, unit, two periods and the complete supporting teaching point. Their
@@ -200,14 +210,45 @@ Built-in components follow the official documentation:
 [Quasar timeline](https://quasar.dev/vue-components/timeline/).
 
 The plan is available in `ui.context.client.storage["training_plan"]`, the lesson
-in `adapted_lesson`, the presentation plan in `presentation_plan`, and its KB ID in
-`training_plan_knowledge_base_id`. A new valid generation clears all three results and removes the previous preview before work begins,
+in `adapted_lesson`, the presentation plan in `presentation_plan`, and the original resolved request in `training_request`. Its KB ID is in
+`training_plan_knowledge_base_id`. A new valid generation clears these results and removes the previous preview before work begins,
 so a failed run cannot expose stale success. Preview requests check the KB identity
 and running state. Missing/invalid adapted lesson output fails explicitly.
 Storage is isolated per client and survives closing dialogs, but resets on
 reload/navigation. No shared lesson file is written. The existing agent's latest-run
-audit remains unchanged; no persistent plan catalog is added. Training Modules and
+audit remains unchanged. Explicit Save Draft snapshots persist separately. Training Modules and
 `/learn` still open the configured Lesson JSON. Ingestion Current Run is unchanged.
+
+## Save and reopen generated drafts
+
+Use **Save Draft** in the completed generated preview. The homepage and preview
+link to **Saved Trainings** at `/saved-trainings`, where each draft shows its
+title, knowledge-base name/ID, creation timestamp and an **Open Draft** action.
+
+`training_drafts.py` stores one UTF-8 JSON file at
+`.cache/trainly/training_drafts/<draft_id>.json`. Keep this directory when
+clearing disposable caches. The snapshot contains UUID `draft_id`, aware
+`created_at`, knowledge-base ID/name, original `training_request`, final adapted
+`lesson`, and validated `presentation_plan`. The title, citations, evidence gaps,
+source identities/versions and nullable duration remain in the existing nested
+models rather than being duplicated in separate fields.
+
+The generation run's UUID is reused on Save, making queued/repeated saves
+idempotent. Existing IDs cannot replace different content. A complete temporary
+file is flushed and atomically renamed; incomplete temporary files are not listed.
+Source registrations, catalogs, manifests, vectors and embeddings are not changed.
+
+Loading validates existing Pydantic models, screen coverage, presentation validity
+and citation membership in the original source versions. Invalid files are
+reported individually; other drafts remain available. Reopening reads only this
+JSON and uses the existing renderer, without model, retrieval or ingestion calls.
+The DRAFT label, incomplete status, evidence gaps and citations remain visible.
+Navigation is page-local; saved files are shared within this local application.
+
+Saving requires the original resolved TrainingRequest and a final PresentationPlan.
+Older unsaved sessions without those values cannot be reconstructed safely.
+Snapshots use current schema/validation rules; no schema-migration machinery,
+editing, approval, publishing or durable running-job recovery is included.
 
 ## Current Run
 
@@ -240,7 +281,7 @@ Training Modules shows the actual file selected by `TRAINLY_LESSON_PATH`, includ
 its DRAFT status, and distinguishes missing files from invalid files. This is a
 configured lesson preview, not a persistent training catalog. Existing Python
 ingestion and training workflows are reused; no custom backend endpoints were added.
-Approval, publishing and a persistent catalog of generated lessons remain outside this interface.
+Approval and publishing remain outside this interface. Saved generated drafts are available separately at `/saved-trainings`.
 
 The learner view at `/learn` retains:
 
@@ -298,3 +339,127 @@ a durable resume mechanism. Existing agent audit-file behavior is unchanged.
 The selected KB name is shown explicitly. Associated-document counts come from the
 existing mapping function and are not presented as proof of complete indexing.
 The normal source resolver checks index availability when generation starts.
+
+## Feedback interpretation (Python only)
+
+`training_feedback.TrainingFeedback` identifies a saved draft and feedback text;
+`screen_number=None` means whole-training scope, otherwise it selects one one-based
+screen. Load the snapshot with `load_training_draft()` and pass it, the feedback,
+and the existing configured `ChatOpenAI` model to `interpret_feedback()`.
+
+One structured-output call returns wording, visual, content, multiple, or
+unclear/unsupported intent, with requested changes and affected screens. Python
+rejects mismatched draft IDs and out-of-scope screen references. Ambiguous requests
+require clarification and have no action targets. `feedback_targets()` describes
+existing adaptation/verification, presentation-planning, or training-design entry
+points; it never calls them. Interpretation itself does not execute revisions, edit
+a draft, retrieve evidence, add UI, or establish factual support for requested
+changes. The visual-only proposal function below is a separate, explicit call.
+Offline mocked tests validate schemas and wiring, not live classification accuracy.
+
+### Visual-only feedback proposals (Python only)
+
+Load a snapshot with `load_training_draft()`, then call
+`propose_visual_revision(draft, feedback, interpretation, model)` with the existing
+validated `TrainingFeedback` and `FeedbackInterpretation`. This step accepts only
+visual-presentation feedback explicitly scoped to one existing screen. Mixed,
+whole-training, unclear, and nonvisual requests are rejected before any model call.
+
+The existing `plan_presentation()` makes one structured planning call on a copy of
+that screen from the saved final adapted Lesson, with the original training context
+and user feedback. Screen numbering is locally 1 for that call, then restored to
+its original position. Existing visual/numeric/coverage validation applies. Invalid
+proposals raise a validation error instead of being silently accepted as revisions;
+invalid optional numeric labels retain the existing safe label fallback. If the
+requested visual is unsupported, the planner may explicitly propose Explanation,
+including an unchanged layout. A proposal is not a guarantee the preference was met.
+
+The return value is a complete `PresentationPlan` copy, with unrelated screens
+unchanged. The original Lesson, citations, objectives, versions, draft status and
+saved file remain untouched. This does not regenerate content, call retrieval,
+update the UI, save a version, or overwrite the draft. Review the returned proposal
+before explicitly accepting/saving it as described below. Tests mock the planner's provider boundary;
+no live revision-quality evaluation or paid call has been performed.
+
+### Wording-only feedback proposals (Python only)
+
+`propose_wording_revision(draft, feedback, interpretation, store, model)` accepts
+wording-only feedback for one selected screen and returns `(Lesson, PresentationPlan)`
+copies for review. Mixed, whole-training, unclear or mismatched requests fail before
+retrieval or model usage. The store and model are caller-provided existing dependencies.
+
+Exact cited chunks are read through `retrieve_cited_chunks()` using the saved source
+identities and versions; no similarity search or query embeddings are used. Missing
+citations, unavailable indexed chunks or blank evidence block revision before any
+LLM call. Stored drafts contain citations, not complete evidence, so the original
+indexed chunks must still be accessible. Evidence is never invented or bypassed.
+
+The existing adaptation proposer receives the feedback as a wording preference.
+The unchanged meaning-preservation and source-grounding checks must both pass.
+Failed checks raise a rejection instead of returning an unverified revision. An
+unchanged proposal is reported as no change, not as a successfully verified edit.
+A successful attempt uses up to three calls: proposal, meaning check, grounding
+check. These calls have only been mocked in this step; no live quality claim is made.
+
+Only the selected screen's teaching points change. Titles, citations, source versions,
+objectives, lesson metadata, evidence gaps and other screens remain intact. Existing
+presentation safeguards recheck that screen's saved layout against the revised text;
+a stale or invalid visual falls back to Explanation. Compatible layouts remain.
+The proposal function performs no extra visual-planning call or file write.
+Acceptance and saving are separate actions described below.
+
+### Saved-training feedback UI
+
+Open **Saved Trainings → Open Draft → Give Feedback**. The dialog initially selects
+the current screen; select another screen if needed and enter free-text feedback.
+**Preview Revision** runs the existing classifier and then either the visual-only
+or wording-only proposal function in NiceGUI's background I/O worker. Mixed and
+content-level requests are not executed; unclear requests show the classifier's
+clarification question. Validation, missing-evidence and provider failures show an
+error and allow retry. An unchanged visual proposal is explicitly identified.
+
+Original and Proposed Revision appear side by side on desktop and stack on small
+screens, using the same visual renderer and expandable citations as the lesson
+preview. Proposals remain DRAFT and temporary. **Discard / Close** deletes the
+comparison without changing the original preview or file. Editing feedback or
+changing the selected screen clears the displayed comparison. Changed proposals
+offer Accept Revision, which saves a separate draft version as described below.
+
+Form/proposal state belongs to the current client and dialog. Submission disables
+inputs while running; late results from discarded/replaced dialogs are ignored.
+Discard does not cancel an already-running provider request. The existing
+`TRAINLY_TRAINING_MODEL` and reasoning settings are reused. Wording additionally
+requires the configured vector schema and the original indexed evidence; visual
+feedback does not initialize a database connection. Automated tests use mocked
+LLM/provider boundaries and isolated saved drafts, not live paid requests.
+
+### Accept Revision and basic version history
+
+After reviewing a changed proposal, **Accept Revision** saves a new JSON snapshot
+under `.cache/trainly/training_drafts/<new-UUID>.json`. **Open Saved Version** reopens
+it using the existing preview without any additional model or retrieval calls.
+The original file and preview content are not overwritten. Discard remains available
+before acceptance; closing after saving does not delete the saved version.
+
+Snapshots now include `parent_draft_id`, `version_number`, `accepted_feedback` (text),
+and `revised_screen_number`. Existing files load as version 1 with no parent or
+accepted feedback; no migration or rewrite is performed. A child receives its
+parent's version number plus one, along with the unchanged training request, source
+versions and knowledge-base metadata. Lesson titles, objectives, status, evidence
+gaps, citations and unrelated screens are checked for preservation before saving.
+The existing presentation validation still applies. Acceptance persists a previously
+verified proposal; it does not rerun verification or establish final content approval.
+
+The UI assigns one stable UUID per displayed proposal. Repeated acceptance/retry
+uses that same ID and the existing duplicate-save checks; a storage failure can be
+retried without rerunning AI. Atomic temporary-file writes publish complete snapshots.
+Saved Trainings lists every version with its parent and accepted feedback; Open Parent
+Draft keeps older versions accessible. Saved previews also show version/parent metadata.
+
+Versions are parent-relative, not a global sequence: two independent clients can
+both create different version-2 children of the same version-1 parent. Each has a
+unique ID and explicit parent; accepting a revision of either child produces version
+3 on that branch. This is basic file-based history, with no merging, pruning, publishing,
+or approval system. Acceptance remains DRAFT/incomplete as appropriate. Automated
+coverage uses isolated snapshots and mocked providers, including reopen in a fresh
+Python process, retries, failures, and independent clients. No paid calls were made.
