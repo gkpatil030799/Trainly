@@ -120,6 +120,22 @@ AI-generated content remains in DRAFT status. Users review proposed revisions be
 
 ---
 
+## AI Evaluation & Reliability
+
+Trainly incorporates evaluation mechanisms to assess **RAG retrieval quality, factual grounding, and training-content completeness**.
+
+- **Retrieval Evaluation:** Recall@K, Precision@K, and MRR.
+- **AI Quality Evaluation:** LLM-as-a-Judge, citation validation, and human calibration.
+- **Content Verification:** Meaning-preservation and source-grounding checks.
+
+**Evaluation highlights:** Across 5 scenarios and 29 training screens, Trainly preserved 100% of teaching-point positions (77/77) and citation occurrences (50/50) during content adaptation.
+
+*These results measure structural preservation, not independently verified factual accuracy or learning effectiveness.*
+
+[Evaluation Methodology](docs/training-feedback.md)
+
+---
+
 ## Getting Started
 
 ### Prerequisites
