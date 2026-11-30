@@ -1,92 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="980" viewBox="0 0 1680 980" role="img" aria-label="Trainly system architecture diagram showing PDF ingestion, LangGraph agents, a NiceGUI training preview, and a human feedback and revision loop">
-<defs>
- <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 3.5 L0 7 Z" fill="#2563EB"/></marker>
- <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="11" flood-color="#203865" flood-opacity=".12"/></filter>
-</defs>
-<rect width="1680" height="980" fill="#FFFFFF"/>
-<rect x="40" y="31" width="9" height="70" rx="4" fill="#2563EB"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="69" y="75" fill="#0C244A" font-size="46" font-weight="800" text-anchor="start">Trainly</text>
-<text x="241" y="75" fill="#2866E7" font-size="39" font-weight="650" text-anchor="start">System Architecture</text>
-<text x="69" y="111" fill="#65748F" font-size="21" font-weight="400" text-anchor="start">Source-grounded training generation with human-in-the-loop revision</text>
-<line x1="40" y1="135" x2="1640" y2="135" stroke="#DCE5F5" stroke-width="2"/>
-<!-- Panels -->
-<g filter="url(#shadow)">
-<rect x="40" y="160" width="350" height="520" rx="19" fill="#FFFFFF" stroke="#CDD9EC" stroke-width="2"/>
-<rect x="410" y="160" width="885" height="520" rx="19" fill="#FFFFFF" stroke="#CDD9EC" stroke-width="2"/>
-<rect x="1315" y="160" width="325" height="520" rx="19" fill="#FFFFFF" stroke="#CDD9EC" stroke-width="2"/>
-</g>
-<rect x="40" y="160" width="350" height="67" rx="19" fill="#0C254F" stroke="#0C254F" stroke-width="0"/>
-<rect x="410" y="160" width="885" height="67" rx="19" fill="#11407F" stroke="#11407F" stroke-width="0"/>
-<rect x="1315" y="160" width="325" height="67" rx="19" fill="#0C254F" stroke="#0C254F" stroke-width="0"/>
-<!-- flat transitions to white body -->
-<rect x="40" y="209" width="350" height="20" fill="#0C254F"/>
-<rect x="410" y="209" width="885" height="20" fill="#11407F"/>
-<rect x="1315" y="209" width="325" height="20" fill="#0C254F"/>
-<text x="215" y="202" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">Knowledge &amp; Ingestion</text>
-<text x="852" y="202" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">Training Generation · LangGraph</text>
-<text x="1478" y="202" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">NiceGUI Application</text>
-<!-- Left vertical processing cards -->
-<rect x="61" y="246" width="308" height="56" rx="13" fill="#F0F5FE" stroke="#D8E3F7" stroke-width="1"/>
-<text x="215" y="281" fill="#19345B" font-size="20" font-weight="650" text-anchor="middle">Create / Select Knowledge Base</text>
-<rect x="61" y="320" width="308" height="56" rx="13" fill="#F0F5FE" stroke="#D8E3F7" stroke-width="1"/>
-<text x="215" y="355" fill="#19345B" font-size="20" font-weight="650" text-anchor="middle">Upload &amp; Version PDF</text>
-<rect x="61" y="394" width="308" height="56" rx="13" fill="#F0F5FE" stroke="#D8E3F7" stroke-width="1"/>
-<text x="215" y="429" fill="#19345B" font-size="20" font-weight="650" text-anchor="middle">Docling Parse &amp; Chunk</text>
-<rect x="61" y="468" width="308" height="56" rx="13" fill="#F0F5FE" stroke="#D8E3F7" stroke-width="1"/>
-<text x="215" y="503" fill="#19345B" font-size="20" font-weight="650" text-anchor="middle">OpenAI Embeddings</text>
-<rect x="61" y="542" width="308" height="83" rx="16" fill="#E6F0FF" stroke="#78A7ED" stroke-width="2"/>
-<text x="215" y="584" fill="#0C3F81" font-size="22" font-weight="700" text-anchor="middle">PostgreSQL + pgvector</text>
-<text x="215" y="608" fill="#52719B" font-size="17" font-weight="450" text-anchor="middle">Version-aware vector store</text>
-<path d="M 215 303 V 316" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 215 377 V 390" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 215 451 V 464" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 215 525 V 539" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<!-- Middle pipeline stages -->
-<rect x="430" y="275" width="143" height="246" rx="14" fill="#ECF5FF" stroke="#C5D8F5" stroke-width="2"/><text x="501.5" y="313" fill="#132951" font-size="20" font-weight="700" text-anchor="middle">Version-Aware</text><text x="501.5" y="340" fill="#132951" font-size="20" font-weight="700" text-anchor="middle">Retrieval</text><text x="501.5" y="397" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Retrieve source</text><text x="501.5" y="420" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">versions from</text><text x="501.5" y="443" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">the selected KB</text>
-<rect x="587" y="275" width="178" height="246" rx="14" fill="#F2F7FF" stroke="#71A5F1" stroke-width="2"/><text x="676" y="313" fill="#132951" font-size="21" font-weight="700" text-anchor="middle">Training Design</text><text x="676" y="340" fill="#132951" font-size="21" font-weight="700" text-anchor="middle">Agent</text><text x="676" y="397" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Build training plan</text><text x="676" y="420" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">and teaching points</text><text x="676" y="443" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">with citations</text>
-<rect x="780" y="275" width="127" height="246" rx="14" fill="#F5F6F9" stroke="#C9CEDB" stroke-width="2"/><text x="843.5" y="313" fill="#132951" font-size="19" font-weight="700" text-anchor="middle">Lesson</text><text x="843.5" y="340" fill="#132951" font-size="19" font-weight="700" text-anchor="middle">Preparation</text><text x="843.5" y="397" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Deterministic</text><text x="843.5" y="420" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">conversion</text>
-<rect x="921" y="275" width="165" height="246" rx="14" fill="#F1FCF9" stroke="#73C6BA" stroke-width="2"/><text x="1003.5" y="313" fill="#132951" font-size="19" font-weight="700" text-anchor="middle">Content Adaptation</text><text x="1003.5" y="340" fill="#132951" font-size="19" font-weight="700" text-anchor="middle">Agent</text><text x="1003.5" y="397" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Improve wording;</text><text x="1003.5" y="420" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">verify meaning</text><text x="1003.5" y="443" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">and grounding</text>
-<rect x="1100" y="275" width="175" height="246" rx="14" fill="#F2F7FF" stroke="#71A5F1" stroke-width="2"/><text x="1187.5" y="313" fill="#132951" font-size="19" font-weight="700" text-anchor="middle">Learning Experience</text><text x="1187.5" y="340" fill="#132951" font-size="19" font-weight="700" text-anchor="middle">Agent</text><text x="1187.5" y="397" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Plan supported</text><text x="1187.5" y="420" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">visual layouts</text><text x="1187.5" y="443" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">from verified text</text>
-<!-- connector arrows -->
-<path d="M 573 397 H 583" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 765 397 H 777" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 907 397 H 918" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 1086 397 H 1097" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 369 584 H 400 V 397 H 427" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<!-- pipeline output bar -->
-<rect x="430" y="548" width="845" height="97" rx="14" fill="#EEF5FE" stroke="#D1E1F8" stroke-width="1"/>
-<text x="451" y="586" fill="#123A70" font-size="22" font-weight="700" text-anchor="start">Validated draft lesson + presentation plan</text>
-<text x="451" y="619" fill="#435E84" font-size="17" font-weight="450" text-anchor="start">Source grounding • meaning checks • schema and visual validation • citations retained</text>
-<!-- App column cards -->
-<rect x="1337" y="248" width="280" height="169" rx="14" fill="#EAF3FF" stroke="#C5D8F5" stroke-width="2"/><text x="1477" y="286" fill="#132951" font-size="23" font-weight="700" text-anchor="middle">Interactive Preview</text><text x="1477" y="346" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Review lessons, visual</text><text x="1477" y="369" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">layouts, citations and</text><text x="1477" y="392" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">evidence gaps</text>
-<rect x="1337" y="440" width="280" height="176" rx="14" fill="#ECF8F6" stroke="#B6E4DA" stroke-width="2"/><text x="1477" y="478" fill="#132951" font-size="23" font-weight="700" text-anchor="middle">Saved Trainings</text><text x="1477" y="538" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">Save / reopen drafts</text><text x="1477" y="561" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">and access versioned</text><text x="1477" y="584" fill="#435573" font-size="17" font-weight="450" text-anchor="middle">local JSON snapshots</text>
-<path d="M 1275 396 H 1334" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 1477 417 V 436" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<!-- feedback loop -->
-<g filter="url(#shadow)"><rect x="40" y="708" width="1600" height="229" rx="19" fill="#FCFDFE" stroke="#C9E6E2" stroke-width="2"/></g>
-<rect x="40" y="708" width="1600" height="55" rx="19" fill="#08766E" stroke="#08766E" stroke-width="0"/>
-<rect x="40" y="747" width="1600" height="18" fill="#08766E"/>
-<text x="69" y="743" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="start">Human Feedback &amp; Versioning</text>
-<text x="1598" y="743" fill="#D8FCF7" font-size="19" font-weight="450" text-anchor="end">Screen-level wording and visual revisions</text>
-<!-- feedback arrows and cards -->
-<rect x="64" y="795" width="214" height="96" rx="13" fill="#F2F7FF" stroke="#9EC1F0" stroke-width="2"/>
-<text x="171" y="831" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Give Feedback</text><text x="171" y="857" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">on a Saved Draft</text>
-<rect x="295" y="795" width="218" height="96" rx="13" fill="#F2F7FF" stroke="#9EC1F0" stroke-width="2"/>
-<text x="404" y="831" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">LLM Feedback</text><text x="404" y="857" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Classification</text>
-<rect x="530" y="795" width="251" height="96" rx="13" fill="#F2F7FF" stroke="#9EC1F0" stroke-width="2"/>
-<text x="655" y="831" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Targeted Revision</text><text x="655" y="857" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Reuse existing agents</text>
-<rect x="798" y="795" width="236" height="96" rx="13" fill="#F2F7FF" stroke="#9EC1F0" stroke-width="2"/>
-<text x="916" y="831" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Original vs Proposed</text><text x="916" y="857" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Preview</text>
-<rect x="1051" y="795" width="177" height="96" rx="13" fill="#F2F7FF" stroke="#9EC1F0" stroke-width="2"/>
-<text x="1140" y="831" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">Accept</text><text x="1140" y="857" fill="#123A70" font-size="20" font-weight="700" text-anchor="middle">or Discard</text>
-<rect x="1245" y="795" width="369" height="96" rx="13" fill="#E9F8EC" stroke="#80CE9C" stroke-width="2"/>
-<text x="1429" y="831" fill="#166442" font-size="19" font-weight="700" text-anchor="middle">Accepted → New Draft Version</text><text x="1429" y="858" fill="#166442" font-size="19" font-weight="700" text-anchor="middle">Discarded → Original Unchanged</text>
-<path d="M 279 844 H 292" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 514 844 H 527" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 782 844 H 795" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 1035 844 H 1048" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M 1229 844 H 1242" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<text x="840" y="967" fill="#6A7A91" font-size="20" font-weight="500" text-anchor="middle">Human review required   •   Drafts remain DRAFT   •   No automatic publishing</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="710" viewBox="0 0 1280 710" role="img" aria-labelledby="title desc">
+  <title id="title">Trainly: training generation and revision</title>
+  <desc id="desc">Upload a PDF to a knowledge base. Training requirements and retrieved evidence feed training design, content adaptation, and visual planning. Users preview and save the draft, give feedback on one screen, and review a proposed wording or visual revision. This loop repeats until the user is satisfied. Accepting saves a new version; discarding keeps the current version.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #1f2937; }
+      .box { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .heading { font-size: 21px; font-weight: 600; text-anchor: middle; }
+      .body { font-size: 18px; text-anchor: middle; }
+      .note { font-size: 16px; fill: #475569; text-anchor: middle; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.7; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1280" height="710" fill="#ffffff"/>
+  <text x="36" y="47" font-size="26" font-weight="600">Trainly — training generation and revision</text>
+
+  <!-- The request is an input to generation, separate from document evidence. -->
+  <text x="687.5" y="95" class="note" font-weight="600">Training requirements</text>
+  <text x="687.5" y="119" class="note">Topic · audience · duration · additional instructions</text>
+  <path d="M 687.5 129 V 155" class="edge"/>
+
+  <!-- Main flow -->
+  <rect x="36" y="230" width="145" height="100" rx="3" class="box"/>
+  <text x="108.5" y="271" class="heading" font-size="19">Upload PDF</text>
+  <text x="108.5" y="300" class="note">Source document</text>
+
+  <rect x="235" y="190" width="250" height="180" rx="3" class="box"/>
+  <text x="360" y="228" class="heading">Knowledge base</text>
+  <text x="360" y="269" class="body">Parse, chunk &amp; embed</text>
+  <text x="360" y="297" class="body">Retrieve source evidence</text>
+  <text x="360" y="340" class="note">Docling · pgvector</text>
+
+  <rect x="545" y="155" width="285" height="255" rx="3" class="box"/>
+  <text x="687.5" y="191" class="heading">Generate training</text>
+  <line x1="545" y1="207" x2="830" y2="207" stroke="#cbd5e1"/>
+  <text x="687.5" y="238" class="body">Training Design</text>
+  <path d="M 687.5 246 V 263" class="edge"/>
+  <text x="687.5" y="289" class="body">Content Adaptation</text>
+  <path d="M 687.5 297 V 314" class="edge"/>
+  <text x="687.5" y="340" class="body">Visual Planning</text>
+  <text x="687.5" y="385" class="note">LangGraph · LangChain</text>
+
+  <rect x="910" y="190" width="330" height="180" rx="3" class="box"/>
+  <text x="1075" y="228" class="heading">Preview &amp; save draft</text>
+  <text x="1075" y="258" class="note">NiceGUI</text>
+  <text x="1075" y="300" class="body">Compare original &amp; proposed</text>
+  <text x="1075" y="330" class="body">Accept or discard changes</text>
+
+  <path d="M 181 280 H 235" class="edge"/>
+  <path d="M 485 280 H 545" class="edge"/>
+  <path d="M 830 280 H 910" class="edge"/>
+
+  <!-- Review is the meeting point for initial generation and every revision. -->
+  <path d="M 1010 370 V 450 H 687.5 V 510" class="edge"/>
+  <text x="836" y="435" class="note">Request changes</text>
+
+  <rect x="545" y="510" width="285" height="120" rx="3" class="box"/>
+  <text x="687.5" y="550" class="heading">Give feedback</text>
+  <text x="687.5" y="580" class="body">Select one screen</text>
+  <text x="687.5" y="606" class="note">Describe the change</text>
+
+  <rect x="910" y="510" width="330" height="120" rx="3" class="box"/>
+  <text x="1075" y="550" class="heading">Revise selected screen</text>
+  <text x="1075" y="580" class="body">Wording or visual changes</text>
+  <text x="1075" y="606" class="note">Reuse existing agents and checks</text>
+
+  <path d="M 830 570 H 910" class="edge"/>
+  <path d="M 1150 510 V 370" class="edge"/>
+  <text x="1198" y="435" class="note">Review</text>
+  <text x="1198" y="459" class="note">again</text>
+
+  <text x="36" y="578" font-size="19" font-weight="600">Repeat until satisfied.</text>
+  <text x="36" y="607" font-size="16" fill="#475569">Feedback is part of creating the training.</text>
+  <line x1="36" y1="659" x2="1240" y2="659" stroke="#e2e8f0"/>
+  <text x="36" y="688" font-size="16" fill="#475569">Accept → save a new draft version. Discard → keep the current version. Previous versions remain available.</text>
 </svg>
