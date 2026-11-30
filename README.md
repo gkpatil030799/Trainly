@@ -54,19 +54,19 @@ Trainly separates AI reasoning, evidence verification, presentation generation, 
 
 ### Core AI Components
 
-**Retrieval-Augmented Generation (RAG) Foundation**
+**1. Retrieval-Augmented Generation (RAG) Foundation**
 
 Processes and indexes source documents using embeddings and PostgreSQL/pgvector, then retrieves relevant, version-specific evidence with citations to ground training generation and verification.
 
-**1. Training Design Agent**
+**2. Training Design Agent**
 
 Retrieves relevant information from the selected knowledge base and generates learning objectives, structured training content, and source citations.
 
-**2. Content Adaptation Agent**
+**3. Content Adaptation Agent**
 
 Refines teaching content for the target audience while preserving factual meaning and checking source grounding.
 
-**3. Learning Experience Agent**
+**4. Learning Experience Agent**
 
 Determines how verified teaching content should be presented using supported visual layouts, such as explanations, comparisons, timelines, processes, and numeric comparisons.
 
