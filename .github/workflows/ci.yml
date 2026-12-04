@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    outputs:
+      ai_changed: ${{ steps.changes.outputs.ai_changed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HF_HUB_OFFLINE: "1"
+      LANGSMITH_TRACING: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect AI-related changes
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/changed-files.txt"
+          pattern='^(\.github/workflows/ci\.yml|pyproject\.toml|uv\.lock|src/trainly/(config|database|ingestion|versioning|uploaded_sources|document_upload|knowledge_base_documents|retrieval|retrieval_evaluation|embeddings|chunking|parsing|pipeline|training_agent|training_design|training_tools|training_validation|training_revision|training_evaluation|training_judge|training_workflow|training_feedback|adaptation|presentation|lesson|ci_evaluations)\.py|tests/fixtures/dimensional_modeling_(retrieval|training_agent)_cases\.json|tests/test_(ci_evaluations|retrieval|retrieval_evaluation|training_agent|training_design|training_tools|training_validation|training_revision|training_evaluation|training_judge|training_workflow|training_feedback|adaptation|presentation)(_[^/]*)?\.py)$'
+          if grep -Eq "$pattern" "$RUNNER_TEMP/changed-files.txt"; then
+            echo "ai_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ai_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.12"
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: >-
+          uv run ruff check src tests --extend-exclude
+          chatbot.py,generation.py,lesson_viewer.py,test_chatbot.py,test_generation.py,test_lesson_viewer.py
+
+      - name: Check formatting
+        run: >-
+          uv run ruff format --check src tests --extend-exclude
+          chatbot.py,generation.py,lesson_viewer.py,test_chatbot.py,test_generation.py,test_lesson_viewer.py
+
+      - name: Type check
+        run: uv run mypy --exclude '(^|/)(chatbot|generation|lesson_viewer)\.py$'
+
+      - name: Run offline tests
+        run: >-
+          uv run pytest -q -m "not integration"
+          --ignore=tests/test_chatbot.py --ignore=tests/test_generation.py
+          --ignore=tests/test_lesson_viewer.py
+
+  ai-evaluations:
+    needs: checks
+    # All paid AI gates are paused, regardless of repository variables.
+    if: >-
+      false &&
+      github.event_name == 'pull_request' &&
+      needs.checks.outputs.ai_changed == 'true' &&
+      vars.TRAINLY_AI_EVAL_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out trusted PR
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.12"
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Run all three AI gates
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+          POSTGRES_PORT: ${{ secrets.POSTGRES_PORT || '5432' }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          TRAINLY_VECTOR_SCHEMA: ${{ vars.TRAINLY_VECTOR_SCHEMA }}
+          TRAINLY_TRAINING_MODEL: ${{ vars.TRAINLY_TRAINING_MODEL || 'gpt-5.4-mini' }}
+          TRAINLY_JUDGE_MODEL: ${{ vars.TRAINLY_JUDGE_MODEL || 'gpt-5.4-mini' }}
+          TRAINLY_TRAINING_REASONING_EFFORT: ${{ vars.TRAINLY_TRAINING_REASONING_EFFORT || 'low' }}
+          TRAINLY_JUDGE_REASONING_EFFORT: ${{ vars.TRAINLY_JUDGE_REASONING_EFFORT || 'low' }}
+          TRAINLY_USE_RESPONSES_API: "true"
+          LANGSMITH_TRACING: "false"
+          LANGFUSE_TRACING_ENABLED: "false"
+        run: uv run python -m trainly.ci_evaluations --output output/ai-evaluations
+
+      - name: Upload evaluation reports and traces
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ai-evaluations
+          path: output/ai-evaluations
+          if-no-files-found: error
+          retention-days: 7

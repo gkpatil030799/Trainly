@@ -232,6 +232,85 @@ See [Langfuse coverage, setup, tests and walkthrough](docs/langfuse.md).
 
 ---
 
+## CI and optional AI evaluation gates
+
+[CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` using
+Python 3.12, locked uv dependencies, Ruff, mypy, and non-integration pytest tests.
+The standalone legacy `chatbot.py`, `generation.py`, and `lesson_viewer.py` modules
+and their dedicated tests are excluded from these scoped checks, without deleting
+them. Quality checks need no database, API credentials, or cached datasets; the
+chunking tests use a small in-memory tokenizer and CI disables Hugging Face downloads.
+
+One additional job runs **all three AI gates**, after quality checks succeed, only
+for AI-related PRs from the same repository by an owner, member, or collaborator.
+The changed-file check covers the core ingestion/retrieval/training/adaptation/
+presentation modules, their evaluation tests, the two approved case files, and
+changes to CI/dependency configuration. The diff uses the PR merge base so new
+changes on main do not incorrectly trigger paid gates for a UI-only branch.
+UI-only, documentation-only, and legacy-module changes do not trigger paid gates.
+Forks cannot use the evaluation credentials. The workflow uses `pull_request`, not
+`pull_request_target`, and exposes credentials only to the evaluation step.
+
+**Only non-paid CI is active:** the AI job has an explicit `false` guard, so none
+of its three gates can run, even if `TRAINLY_AI_EVAL_ENABLED` is set. Re-enabling
+any gate requires a separately reviewed workflow change. A skipped job means
+**not evaluated**, not a passing AI evaluation.
+Before enabling it, maintainers must provide:
+
+- Human-approved Recall@5 and essential-coverage@5 thresholds, plus a grounding
+  threshold calibrated against human judgments. Values and approval/calibration
+  references live together in [ci_evaluations.py](src/trainly/ci_evaluations.py);
+  provisional test values are 0.50, 0.75, and 0.95 respectively. Grounding calibration
+  remains unset; the CLI fails before database/model work without it.
+- A GitHub-runner-accessible, prepopulated evaluation PostgreSQL/pgvector database
+  containing the approved source versions and labeled chunk IDs, with the existing
+  `text-embedding-3-small` vectors. The workflow does not start a database, ingest
+  PDFs, or rebuild embeddings. A developer machine's localhost database is insufficient.
+- Secrets `OPENAI_API_KEY`, `POSTGRES_HOST`, `POSTGRES_PORT` (default `5432`),
+  `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`; repository variable
+  `TRAINLY_VECTOR_SCHEMA`. Prefer read-only evaluation-database credentials.
+- Approval of the paid budget and trusted-PR policy. Model variables
+  `TRAINLY_TRAINING_MODEL` and `TRAINLY_JUDGE_MODEL` default to `gpt-5.4-mini`; corresponding
+  `*_REASONING_EFFORT` variables default to `low`. Evaluations use Responses API
+  (`TRAINLY_USE_RESPONSES_API=true`) for reasoning with tools. Calibration must match the
+  selected judge configuration. Only then set `TRAINLY_AI_EVAL_ENABLED=true`.
+
+The single orchestration entry point is:
+
+~~~bash
+uv run python -m trainly.ci_evaluations --output output/ai-evaluations
+~~~
+
+It requires a fresh output directory and executes these gates in order:
+
+1. **Retrieval:** reuse the five human-reviewed retrieval cases and real retrieval,
+   measuring every case at K=5 without changing their labels. (One original baseline
+   case uses K=10.) Gate macro Recall@5 and essential evidence coverage; report
+   macro Precision@5 and MRR@5. Failed or missing cases cannot disappear into averages.
+2. **Training validation:** generate each approved training case once with the existing
+   Training Design Agent, saving its audit and ordered execution trace. Reuse
+   `evaluate_audit()`; require citation integrity of 1, no missing citations, and a
+   complete observed trace with at most six actual retrieval-tool starts per request.
+3. **Grounding:** run `judge_training()` against those same audits. Require complete
+   decisions for every teaching point and approved objective. The pass rate is fully
+   supported points divided by all factual points across cases; partially supported,
+   unsupported, and insufficient-evidence decisions earn no credit. Nonfactual points
+   are excluded; no factual points is an error. Report objective completeness
+   separately, without treating LLM labels as human approval or a completeness gate.
+
+All three gates must pass. Missing configuration, missing artifacts, invalid results,
+provider failures, or below-threshold scores exit nonzero. Reports, audits, traces,
+judge usage, and the overall summary are uploaded even on failure, retained for seven
+days. Artifacts contain source excerpts; restrict repository/artifact access accordingly.
+The user selected provisional test cutoffs, but grounding calibration is not yet
+complete, so live gate results are still unavailable. The saved Cloud database
+preflight also found that the approved source ID and labeled chunk IDs are absent;
+the same PDF hash under another source ID is not a valid substitute. The original
+indexed evaluation snapshot must be restored, or replacement labels must receive
+human review before use. Do not rewrite IDs or lower cutoffs to bypass that check.
+
+---
+
 ## Current Limitations
 
 Trainly is a working MVP, not a production learning management system.
