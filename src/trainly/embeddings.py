@@ -2,11 +2,17 @@
 
 import hashlib
 import json
+import logging
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any, cast
 
 from openai import OpenAI
 from openai.types import CreateEmbeddingResponse
+
+from trainly.tracing import trace_metadata, trace_operation, workflow_trace
+
+logger = logging.getLogger(__name__)
 
 MODEL = "text-embedding-3-small"
 DIMENSIONS = 1536
@@ -52,7 +58,9 @@ def load_cached_embeddings(
 
 
 def request_embeddings(texts: list[str], client: OpenAI) -> CreateEmbeddingResponse:
-    response = client.embeddings.create(model=MODEL, input=texts, dimensions=DIMENSIONS)
+    with workflow_trace("embedding.document", texts, as_type="embedding") as (span, _):
+        response = client.embeddings.create(model=MODEL, input=texts, dimensions=DIMENSIONS)
+        record_embedding_response(span, response, MODEL)
     if sorted(item.index for item in response.data) != list(range(len(texts))):
         raise ValueError("Embedding response does not match the requested batch")
     if any(len(item.embedding) != DIMENSIONS for item in response.data):
@@ -82,6 +90,7 @@ def embed_batches(
     return vectors, usage
 
 
+@trace_operation("document.embeddings")
 def embed_chunks(
     chunks: list[dict[str, object]],
     client: OpenAI,
@@ -98,6 +107,9 @@ def embed_chunks(
     pending = {text_hash: text for text_hash, text in texts.items() if text_hash not in vectors}
     generated, usage = embed_batches(pending, client, model_directory, batch_size)
     vectors.update(generated)
+    trace_metadata(
+        cache_hits=cache_hits, embedded_texts=len(pending), provider_requests=usage["api_calls"]
+    )
     for record in records:
         record["embedding"] = vectors[str(record["text_sha256"])]
     return {
@@ -115,3 +127,84 @@ def save_embeddings(data: object, output_path: Path) -> None:
     temporary = output_path.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(output_path)
+
+
+def record_embedding_response(span: object, response: object, model: str) -> None:
+    """Record returned tokens once; never store vectors or invent unavailable usage/prices."""
+    if span is None:
+        return
+    try:
+        usage = (
+            response.get("usage")
+            if isinstance(response, dict)
+            else getattr(response, "usage", None)
+        )
+        prompt = (
+            usage.get("prompt_tokens")
+            if isinstance(usage, dict)
+            else getattr(usage, "prompt_tokens", None)
+        )
+        total = (
+            usage.get("total_tokens")
+            if isinstance(usage, dict)
+            else getattr(usage, "total_tokens", None)
+        )
+        details = (
+            {"input": prompt, "total": total}
+            if type(prompt) is int and type(total) is int
+            else None
+        )
+        data = (
+            response.get("data", [])
+            if isinstance(response, dict)
+            else getattr(response, "data", [])
+        )
+        returned_model = (
+            response.get("model")
+            if isinstance(response, dict)
+            else getattr(response, "model", None)
+        )
+        cast(Any, span).update(
+            model=returned_model or model,
+            usage_details=details,
+            output={"vectors": len(data)},
+            metadata={
+                "requested_model": model,
+                "usage_status": "returned" if details else "unavailable",
+                "cost_status": "inferred_by_langfuse_if_priced" if details else "unavailable",
+            },
+        )
+    except Exception as error:
+        logger.warning("Embedding telemetry update failed (%s)", type(error).__name__)
+
+
+class TracedEmbeddingClient:
+    """Preserve the SDK create interface so LangChain does not discard returned usage."""
+
+    def __init__(self, client: Any) -> None:
+        self.client = client
+
+    def create(self, **kwargs: Any) -> Any:
+        with workflow_trace("embedding.query", kwargs.get("input"), as_type="embedding") as (
+            span,
+            _,
+        ):
+            response = self.client.create(**kwargs)
+            record_embedding_response(span, response, kwargs.get("model", MODEL))
+            return response
+
+
+class AsyncTracedEmbeddingClient:
+    """Async counterpart used by PGVectorStore's async query path."""
+
+    def __init__(self, client: Any) -> None:
+        self.client = client
+
+    async def create(self, **kwargs: Any) -> Any:
+        with workflow_trace("embedding.query", kwargs.get("input"), as_type="embedding") as (
+            span,
+            _,
+        ):
+            response = await self.client.create(**kwargs)
+            record_embedding_response(span, response, kwargs.get("model", MODEL))
+            return response

@@ -4,9 +4,11 @@ import json
 from typing import cast
 
 from langchain_core.messages import ToolMessage
+from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
+from trainly.tracing import trace_config
 from trainly.training_design import SourceCitation, TrainingPlan, TrainingRequest
 
 VERIFICATION_PROMPT_VERSION = "training-grounding-v5"
@@ -132,14 +134,18 @@ def prepare_review(
     return slides
 
 
-def review_teaching_points(slides: list[dict[str, object]], model: ChatOpenAI) -> GroundingReview:
+def review_teaching_points(
+    slides: list[dict[str, object]], model: ChatOpenAI, *, config: RunnableConfig | None = None
+) -> GroundingReview:
     """Make at most one structured LLM call; missing evidence needs no model decision."""
     review_slides = [slide for slide in slides if slide["evidence"]]
     if not review_slides:
         return GroundingReview(points=[])
     verifier = model.with_structured_output(GroundingReview, method="json_schema", strict=True)
+    config = trace_config(config)
     review = verifier.invoke(
-        [("system", VERIFICATION_PROMPT), ("human", json.dumps(review_slides, ensure_ascii=False))]
+        [("system", VERIFICATION_PROMPT), ("human", json.dumps(review_slides, ensure_ascii=False))],
+        **({"config": config} if config is not None else {}),
     )
     if not isinstance(review, GroundingReview):
         raise ValueError("The verifier did not return a validated GroundingReview")

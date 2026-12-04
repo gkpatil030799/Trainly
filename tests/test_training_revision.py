@@ -332,3 +332,59 @@ def test_positive_support_verdict_does_not_hide_reported_evidence_gaps(plan, evi
     initial.points[0] = initial.points[0].model_copy(update=change)
     feedback = collect_revision_feedback(prepare_review(plan, evidence), initial)
     assert set(feedback) == {"0:0:0"}
+
+
+@pytest.mark.parametrize("level", ["module", "slide", "point"])
+def test_changed_revision_structure_keeps_only_initially_verified_content(
+    monkeypatch, training_request, evidence, plan, proposal, model, tmp_path, level
+):
+    original = plan.model_dump()
+    if level == "module":
+        proposal.modules.append(proposal.modules[0].model_copy(deep=True))
+    elif level == "slide":
+        proposal.modules[0].slides.append(proposal.modules[0].slides[0].model_copy(deep=True))
+    else:
+        proposal.modules[0].slides[0].key_teaching_points.pop()
+    generate = MagicMock(return_value=(plan, evidence))
+    monkeypatch.setattr(training_agent, "generate_training_draft", generate)
+    model.with_structured_output.return_value.invoke.side_effect = [review(), proposal]
+    audit_path = tmp_path / "audit.json"
+
+    result = training_agent.design_training(
+        training_request, MagicMock(), model, audit_path=audit_path
+    )
+
+    slide = result.modules[0].slides[0]
+    assert slide.key_teaching_points == [plan.modules[0].slides[0].key_teaching_points[0]]
+    assert slide.citations == plan.modules[0].slides[0].citations
+    assert result.overview.startswith("Incomplete draft:")
+    assert result.modules[0].estimated_duration_minutes is None
+    assert any(plan.modules[0].slides[0].key_teaching_points[1] in g for g in result.evidence_gaps)
+    assert plan.model_dump() == original
+    generate.assert_called_once()
+    # No retry or re-verification: the rejected proposal never changed the draft.
+    assert model.with_structured_output.return_value.invoke.call_count == 2
+    audit = json.loads(audit_path.read_text())
+    assert audit["revision_attempts"] == 1
+    assert audit["proposed_plan"] == proposal.model_dump()
+    assert audit["revision_error"] == "Revision must preserve module, slide and point counts"
+    assert audit["final_review"] == audit["initial_review"] == review().model_dump()
+    assert audit["final_plan"] == result.model_dump()
+    assert "revised_plan" not in audit
+
+
+def test_invalid_revision_does_not_allow_a_plan_with_no_verified_content(
+    monkeypatch, training_request, evidence, plan, proposal, model, tmp_path
+):
+    monkeypatch.setattr(
+        training_agent, "generate_training_draft", MagicMock(return_value=(plan, evidence))
+    )
+    proposal.modules[0].slides[0].key_teaching_points.pop()
+    model.with_structured_output.return_value.invoke.side_effect = [review(False, False), proposal]
+    audit_path = tmp_path / "audit.json"
+    with pytest.raises(ValueError, match="No supported training plan"):
+        training_agent.design_training(training_request, MagicMock(), model, audit_path=audit_path)
+    audit = json.loads(audit_path.read_text())
+    assert "revision_error" in audit
+    assert "final_plan" not in audit
+    assert model.with_structured_output.return_value.invoke.call_count == 2

@@ -217,6 +217,21 @@ Automated tests primarily use mocked model and database boundaries. Selected liv
 
 ---
 
+## Optional workflow tracing
+
+Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` before
+starting Trainly to trace uploads/ingestion, training generation, previews, saved
+drafts, and feedback/revisions in Langfuse Cloud. Model calls use the standard
+LangChain callbacks; document/query embeddings retain returned provider usage.
+Later save/reopen/accept/discard actions have separate traces linked by existing IDs.
+Missing configuration or telemetry failures leave application work operational.
+Usage and cost remain unavailable when not supplied or priced; cache reuse does not
+invent provider usage. No custom pricing is used.
+
+See [Langfuse coverage, setup, tests and walkthrough](docs/langfuse.md).
+
+---
+
 ## Current Limitations
 
 Trainly is a working MVP, not a production learning management system.

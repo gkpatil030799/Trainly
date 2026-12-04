@@ -12,7 +12,8 @@ from langchain_postgres import PGEngine, PGVectorStore
 from langchain_postgres.v2.indexes import DistanceStrategy
 from sqlalchemy import URL
 
-from trainly.embeddings import DIMENSIONS, MODEL
+from trainly.embeddings import DIMENSIONS, MODEL, AsyncTracedEmbeddingClient, TracedEmbeddingClient
+from trainly.tracing import trace_operation
 from trainly.training_design import SourceCitation
 from trainly.training_validation import citation_key, source_citation
 
@@ -47,6 +48,8 @@ def create_vector_store(
 ) -> PGVectorStore:
     if embedding_service is None:
         embedding_service = OpenAIEmbeddings(model=MODEL, dimensions=DIMENSIONS)
+        embedding_service.client = TracedEmbeddingClient(embedding_service.client)
+        embedding_service.async_client = AsyncTracedEmbeddingClient(embedding_service.async_client)
     return PGVectorStore.create_sync(
         engine=engine,
         table_name=TABLE_NAME,
@@ -56,6 +59,7 @@ def create_vector_store(
     )
 
 
+@trace_operation("document.index")
 def import_embeddings(store: PGVectorStore, chunks: list[dict[str, object]]) -> list[str]:
     texts, vectors, metadata, ids = [], [], [], []
     for chunk in chunks:
@@ -73,6 +77,7 @@ def import_embeddings(store: PGVectorStore, chunks: list[dict[str, object]]) -> 
     return store.add_embeddings(texts=texts, embeddings=vectors, metadatas=metadata, ids=ids)
 
 
+@trace_operation("retrieval.exact")
 def retrieve_cited_chunks(
     citations: list[SourceCitation], store: PGVectorStore
 ) -> list[dict[str, object]]:
@@ -95,6 +100,7 @@ def retrieve_cited_chunks(
     return [chunks[key] for key in requested]
 
 
+@trace_operation("retrieval.continue")
 def retrieve_following_chunks(
     anchor: SourceCitation,
     store: PGVectorStore,
@@ -136,6 +142,7 @@ def retrieve_following_chunks(
     return chunks
 
 
+@trace_operation("retrieval.search")
 def retrieve_chunks(
     question: str,
     store: PGVectorStore,

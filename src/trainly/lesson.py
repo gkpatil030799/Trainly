@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from trainly.tracing import trace_operation
 from trainly.training_design import PositiveInteger, SlideOutline, Text, TrainingPlan
 
 
@@ -20,6 +21,7 @@ class Lesson(BaseModel):
     estimated_duration_minutes: PositiveInteger | None = None
 
 
+@trace_operation("lesson.prepare")
 def training_plan_to_lesson(plan: TrainingPlan, target_audience: str) -> Lesson:
     """Flatten modules in order; never infer a total from partly unknown timing."""
     durations = [module.estimated_duration_minutes for module in plan.modules]

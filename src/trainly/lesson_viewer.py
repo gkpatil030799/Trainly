@@ -21,6 +21,7 @@ from trainly.adaptation import (
 from trainly.lesson import Lesson
 from trainly.presentation import PresentationPlan, ScreenPresentation, validate_screen_order
 from trainly.retrieval import create_engine, create_vector_store, retrieve_cited_chunks
+from trainly.tracing import trace_metadata, trace_operation
 from trainly.training_design import SlideOutline, SourceCitation
 from trainly.training_validation import VERIFICATION_PROMPT_VERSION, citation_key, source_citation
 
@@ -87,6 +88,7 @@ def load_screen_evidence(
         asyncio.run(engine.close())
 
 
+@trace_operation("lesson.wording")
 def verified_screen_for_session(
     original: SlideOutline,
     target_audience: str,
@@ -109,6 +111,7 @@ def verified_screen_for_session(
     }
     key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
     results = cast(dict[str, SlideOutline], st.session_state.setdefault("verified_adaptations", {}))
+    trace_metadata(cache_hit=key in results)
     if key not in results:
         try:
             model = ChatOpenAI(model=model_name, timeout=90, max_retries=0)
@@ -123,6 +126,7 @@ def verified_screen_for_session(
     return results[key].model_copy(deep=True)
 
 
+@trace_operation("lesson.wording-action")
 def show_adaptation_controls(original: SlideOutline, target_audience: str) -> SlideOutline:
     if not st.toggle("Use learner-friendly wording", key="use_adaptation"):
         return original

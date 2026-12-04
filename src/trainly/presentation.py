@@ -11,6 +11,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
 from trainly.lesson import Lesson
+from trainly.tracing import trace_config, trace_metadata, trace_operation
 from trainly.training_design import PositiveInteger, Text, TrainingRequest
 
 PROMPT_VERSION = "presentation-planning-v12"
@@ -541,6 +542,7 @@ def resolve_screen_presentation(
     return fallback
 
 
+@trace_operation("presentation.plan")
 def plan_presentation(
     lesson: Lesson,
     model: ChatOpenAI,
@@ -571,6 +573,7 @@ def plan_presentation(
             context["additional_instructions"] = training_request.additional_instructions
         inputs["training_context"] = context
     planner = model.with_structured_output(PresentationPlan, method="json_schema", strict=True)
+    config = trace_config()
     result = planner.invoke(
         [
             (
@@ -583,7 +586,8 @@ def plan_presentation(
                 "human",
                 json.dumps(inputs, ensure_ascii=False),
             ),
-        ]
+        ],
+        **({"config": config} if config is not None else {}),
     )
     if not isinstance(result, PresentationPlan):
         raise ValueError("Model did not return a validated PresentationPlan")
@@ -597,6 +601,16 @@ def plan_presentation(
                 zip(result.screens, lesson.screens, strict=True), start=1
             )
         ]
+    )
+    trace_metadata(
+        validated_layouts=[s.presentation_type for s in validated.screens],
+        fallback_screens=[
+            index
+            for index, (before, after) in enumerate(
+                zip(result.screens, validated.screens, strict=True), start=1
+            )
+            if before != after
+        ],
     )
     if visual_feedback is not None and any(
         resolved.presentation_type == "explanation" and resolved != proposed

@@ -9,6 +9,7 @@ from uuid import uuid4
 import pypdfium2 as pdfium
 
 from trainly.config import MAX_PDF_SIZE, UPLOADED_SOURCES_DIRECTORY
+from trainly.tracing import trace_operation
 
 
 def _validate_pdf(pdf_path: Path) -> None:
@@ -33,6 +34,7 @@ def _read_registrations(directory: Path) -> list[dict[str, str]]:
     return records
 
 
+@trace_operation("source.register")
 def register_uploaded_document(
     pdf_path: Path, *, directory: Path = UPLOADED_SOURCES_DIRECTORY
 ) -> dict[str, str]:
@@ -63,6 +65,7 @@ def register_uploaded_document(
     return record
 
 
+@trace_operation("source.load")
 def get_uploaded_document(
     source_id: str, *, directory: Path = UPLOADED_SOURCES_DIRECTORY
 ) -> dict[str, str]:

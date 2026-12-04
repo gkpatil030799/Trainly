@@ -17,6 +17,7 @@ from trainly.database import connect_database
 from trainly.embeddings import MODEL
 from trainly.knowledge_bases import list_knowledge_bases
 from trainly.retrieval import TABLE_NAME
+from trainly.tracing import trace_operation
 from trainly.training_design import SourceVersion
 
 
@@ -33,6 +34,7 @@ def _validate_knowledge_base(knowledge_base_id: str, catalog_path: Path) -> None
         raise ValueError("Unknown knowledge base ID")
 
 
+@trace_operation("knowledge-base.associate")
 def assign_document_to_knowledge_base(
     knowledge_base_id: str,
     document_id: str,
@@ -56,6 +58,7 @@ def assign_document_to_knowledge_base(
     mapping_path.write_text(json.dumps(associations, indent=2), encoding="utf-8")
 
 
+@trace_operation("knowledge-base.documents")
 def list_documents_for_knowledge_base(
     knowledge_base_id: str,
     *,
@@ -127,6 +130,7 @@ def _latest_source_version(document: dict[str, object]) -> SourceVersion:
     return source
 
 
+@trace_operation("knowledge-base.resolve-sources")
 def resolve_knowledge_base_sources(
     knowledge_base_id: str, *, schema_name: str | None = None
 ) -> list[SourceVersion]:

@@ -7,7 +7,7 @@ from functools import partial
 from itertools import groupby
 from pathlib import Path
 
-from nicegui import ui
+from nicegui import app, ui
 
 from trainly.home_ui import (
     NAVIGATION,
@@ -27,6 +27,7 @@ from trainly.presentation import (
     resolve_screen_presentation,
     validate_screen_order,
 )
+from trainly.tracing import flush_traces, trace_operation
 from trainly.training_design import SlideOutline, SourceCitation
 
 STYLES = """
@@ -427,6 +428,7 @@ def show_save_draft_action(on_save: Callable[[], None]) -> None:
         ui.link("Saved Trainings", "/saved-trainings").classes("text-primary")
 
 
+@trace_operation("preview.prepare")
 def show_lesson_preview(
     lesson: Lesson,
     presentation_plan: PresentationPlan | None = None,
@@ -501,6 +503,7 @@ def show_lesson_preview(
     return dialog
 
 
+@trace_operation("feedback.compare")
 def show_revision_comparison(
     original: Lesson,
     original_plan: PresentationPlan,
@@ -595,6 +598,7 @@ def service_page(section: str) -> None:
 
 
 def main() -> None:
+    app.on_shutdown(flush_traces)
     ui.run(
         title="Trainly",
         host="0.0.0.0",

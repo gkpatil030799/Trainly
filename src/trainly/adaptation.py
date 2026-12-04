@@ -7,6 +7,7 @@ from langchain_openai import ChatOpenAI
 from openai import OpenAIError
 from pydantic import BaseModel, ConfigDict, Field
 
+from trainly.tracing import trace_config, trace_metadata, trace_operation
 from trainly.training_design import SlideOutline, Text
 from trainly.training_validation import GroundingReview, citation_key, review_teaching_points
 
@@ -53,6 +54,7 @@ class MeaningReview(BaseModel):
     reason: Text
 
 
+@trace_operation("adaptation.propose")
 def propose_screen_adaptation(
     screen: SlideOutline,
     target_audience: str,
@@ -78,6 +80,7 @@ def propose_screen_adaptation(
             " It cannot override meaning preservation, source evidence or verification."
         )
     proposal = model.with_structured_output(AdaptedContent, method="json_schema", strict=True)
+    config = trace_config()
     result = proposal.invoke(
         [
             ("system", instructions),
@@ -85,7 +88,8 @@ def propose_screen_adaptation(
                 "human",
                 json.dumps(inputs, ensure_ascii=False),
             ),
-        ]
+        ],
+        **({"config": config} if config is not None else {}),
     )
     if not isinstance(result, AdaptedContent):
         raise ValueError("The model did not return validated AdaptedContent")
@@ -94,6 +98,7 @@ def propose_screen_adaptation(
     return result
 
 
+@trace_operation("adaptation.meaning-check")
 def check_meaning_preservation(
     original: SlideOutline, adapted: SlideOutline, model: ChatOpenAI
 ) -> MeaningReview:
@@ -105,6 +110,7 @@ def check_meaning_preservation(
         )
     ]
     verifier = model.with_structured_output(MeaningReview, method="json_schema", strict=True)
+    config = trace_config()
     result = verifier.invoke(
         [
             ("system", MEANING_PROMPT),
@@ -112,13 +118,15 @@ def check_meaning_preservation(
                 "human",
                 json.dumps({"prompt_version": PROMPT_VERSION, "points": pairs}, ensure_ascii=False),
             ),
-        ]
+        ],
+        **({"config": config} if config is not None else {}),
     )
     if not isinstance(result, MeaningReview):
         raise ValueError("The meaning verifier did not return a validated MeaningReview")
     return result
 
 
+@trace_operation("adaptation.grounding-check")
 def check_screen_grounding(
     screen: SlideOutline,
     evidence: dict[tuple[str, str, str, str], dict[str, object]],
@@ -139,6 +147,7 @@ def check_screen_grounding(
     )
 
 
+@trace_operation("adaptation.verify")
 def verify_adapted_screen(
     original: SlideOutline,
     adapted_points: list[str],
@@ -151,6 +160,7 @@ def verify_adapted_screen(
         not source or not isinstance(source.get("text"), str) or not str(source["text"]).strip()
         for source in sources
     ):
+        trace_metadata(accepted=False, fallback_reason="missing_evidence")
         logger.info("Keeping original screen: cited source evidence is missing")
         return original.model_copy(deep=True)
     try:
@@ -164,6 +174,7 @@ def verify_adapted_screen(
             or meaning.altered_facts
             or meaning.added_claims
         ):
+            trace_metadata(accepted=False, fallback_reason="meaning_check_failed")
             logger.info("Keeping original screen: adapted wording changes or omits information")
             return original.model_copy(deep=True)
         grounding = check_screen_grounding(candidate, evidence, model)
@@ -171,9 +182,14 @@ def verify_adapted_screen(
             point.supported and point.evidence_sufficient and not point.missing_conditions
             for point in grounding.points
         ):
+            trace_metadata(accepted=True)
             return candidate
     except (OpenAIError, ValueError) as error:
+        trace_metadata(
+            accepted=False, fallback_reason="verification_error", error_type=type(error).__name__
+        )
         logger.warning("Keeping original screen: verification failed (%s)", type(error).__name__)
         return original.model_copy(deep=True)
+    trace_metadata(accepted=False, fallback_reason="grounding_check_failed")
     logger.info("Keeping original screen: adapted wording did not pass source grounding")
     return original.model_copy(deep=True)

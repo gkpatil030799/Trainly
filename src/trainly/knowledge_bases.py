@@ -6,8 +6,10 @@ from pathlib import Path
 from uuid import uuid4
 
 from trainly.config import KNOWLEDGE_BASE_CATALOG_PATH
+from trainly.tracing import trace_operation
 
 
+@trace_operation("knowledge-base.list")
 def list_knowledge_bases(
     *, catalog_path: Path = KNOWLEDGE_BASE_CATALOG_PATH
 ) -> list[dict[str, str | None]]:
@@ -17,6 +19,7 @@ def list_knowledge_bases(
     return records
 
 
+@trace_operation("knowledge-base.create")
 def create_knowledge_base(
     name: str,
     description: str | None = None,
