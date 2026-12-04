@@ -8,8 +8,10 @@ from trainly.knowledge_base_documents import assign_document_to_knowledge_base
 from trainly.knowledge_bases import list_knowledge_bases
 from trainly.pipeline import process_uploaded_document, setup_vector_store
 from trainly.retrieval import create_engine
+from trainly.tracing import trace_operation
 
 
+@trace_operation("document.process-and-associate")
 def process_and_associate_upload(
     source_id: str, knowledge_base_id: str, schema_name: str
 ) -> dict[str, object]:

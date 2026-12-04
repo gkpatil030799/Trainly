@@ -1924,3 +1924,16 @@ def test_two_clients_accept_independent_versions_of_same_parent(
         sum(d.parent_draft_id == feedback_draft.draft_id and d.version_number == 2 for d in drafts)
         == 2
     )
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_generation_responses_api_is_opt_in(generation_setup, monkeypatch, enabled):
+    knowledge_base_id, *_ = generation_setup
+    monkeypatch.setenv("TRAINLY_USE_RESPONSES_API", str(enabled).lower())
+    home_ui.generate_training_plan(
+        knowledge_base_id, "Technical preparation", "New technicians", 10
+    )
+    options = {"use_responses_api": True} if enabled else {}
+    home_ui.ChatOpenAI.assert_called_once_with(
+        model="technical-model", reasoning_effort="low", **options
+    )

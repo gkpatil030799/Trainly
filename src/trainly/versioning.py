@@ -6,8 +6,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from trainly.config import SourceDocument
+from trainly.tracing import trace_metadata, trace_operation
 
 
+@trace_operation("source.version")
 def record_version(
     source: SourceDocument,
     content: bytes,
@@ -28,6 +30,7 @@ def record_version(
 
     for record in records:
         if record["source_id"] == source.source_id and record["sha256"] == document_hash:
+            trace_metadata(cache_hit=True, source_id=source.source_id, pdf_sha256=document_hash)
             return record
 
     record = {
@@ -40,6 +43,7 @@ def record_version(
         "registered_at": datetime.now(UTC).isoformat(),
     }
 
+    trace_metadata(cache_hit=False, source_id=source.source_id, pdf_sha256=document_hash)
     records.append(record)
     manifest_path.write_text(json.dumps(records, indent=2))
     return record

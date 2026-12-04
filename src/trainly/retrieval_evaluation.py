@@ -17,6 +17,7 @@ from pydantic import ConfigDict, Field, model_validator
 from trainly.database import connect_database
 from trainly.embeddings import DIMENSIONS, MODEL
 from trainly.retrieval import TABLE_NAME, create_engine, create_vector_store, retrieve_chunks
+from trainly.tracing import trace_operation
 from trainly.training_design import SourceVersion
 
 DEFAULT_CASES = Path("tests/fixtures/dimensional_modeling_retrieval_cases.json")
@@ -170,6 +171,7 @@ def aggregate_by_cutoff(results: Sequence[dict[str, Any]]) -> list[dict[str, Any
     return aggregates
 
 
+@trace_operation("evaluation.retrieval")
 def build_report(
     cases: Sequence[EvaluationCase], store: PGVectorStore, schema: str
 ) -> dict[str, Any]:

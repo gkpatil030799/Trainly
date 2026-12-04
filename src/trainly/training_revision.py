@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 from typing import cast
 
+from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 
+from trainly.tracing import trace_config
 from trainly.training_design import TrainingPlan
 from trainly.training_validation import GroundingReview, supported_point_ids
 
@@ -57,9 +59,12 @@ def propose_training_revision(
     feedback: dict[str, dict[str, object]],
     evidence: dict[tuple[str, str, str, str], dict[str, object]],
     model: ChatOpenAI,
+    *,
+    config: RunnableConfig | None = None,
 ) -> TrainingPlan:
     """Make one structured model call with the existing plan and retrieved evidence."""
     revision = model.with_structured_output(TrainingPlan, method="json_schema", strict=True)
+    config = trace_config(config)
     proposal = revision.invoke(
         [
             ("system", REVISION_PROMPT),
@@ -74,7 +79,8 @@ def propose_training_revision(
                     ensure_ascii=False,
                 ),
             ),
-        ]
+        ],
+        **({"config": config} if config is not None else {}),
     )
     if not isinstance(proposal, TrainingPlan):
         raise ValueError("Revision did not return a validated TrainingPlan")

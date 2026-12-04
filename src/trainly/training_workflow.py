@@ -16,6 +16,7 @@ from trainly.knowledge_base_documents import resolve_knowledge_base_sources
 from trainly.lesson import Lesson, training_plan_to_lesson
 from trainly.presentation import PresentationPlan, plan_presentation
 from trainly.retrieval import retrieve_cited_chunks
+from trainly.tracing import create_trace_callback, current_callback, trace_operation
 from trainly.training_agent import design_training
 from trainly.training_design import SlideOutline, TrainingPlan, TrainingRequest
 from trainly.training_validation import citation_key, source_citation
@@ -43,6 +44,7 @@ class TrainingContext:
     schema_name: str | None = None
 
 
+@trace_operation("training.resolve-request")
 def resolve_training_request(
     state: TrainlyState, *, schema_name: str | None = None
 ) -> TrainingRequest:
@@ -101,6 +103,7 @@ def learning_experience_node(
     return {"presentation_plan": presentation}
 
 
+@trace_operation("adaptation.screen")
 def adapt_learning_screen(
     screen: SlideOutline, target_audience: str, context: TrainingContext
 ) -> SlideOutline:
@@ -147,4 +150,6 @@ def build_training_workflow() -> CompiledStateGraph[
     workflow.add_edge("lesson_preparation", "content_adaptation")
     workflow.add_edge("content_adaptation", "learning_experience")
     workflow.add_edge("learning_experience", END)
-    return workflow.compile()
+    compiled = workflow.compile()
+    handler = current_callback() or create_trace_callback()
+    return compiled if handler is None else compiled.with_config(callbacks=[handler])

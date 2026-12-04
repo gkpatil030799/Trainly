@@ -10,6 +10,8 @@ from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from docling_core.types.doc.document import DoclingDocument
 
+from trainly.tracing import trace_operation
+
 TOKENIZER = "bert-base-uncased"
 MAX_TOKENS = 500
 
@@ -19,6 +21,7 @@ def create_chunker() -> HybridChunker:
     return HybridChunker(tokenizer=tokenizer, merge_peers=True, repeat_table_header=True)
 
 
+@trace_operation("document.chunk")
 def chunk_batch(
     record: dict[str, str], batch_path: Path, chunker: HybridChunker
 ) -> list[dict[str, object]]:

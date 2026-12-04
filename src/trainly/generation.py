@@ -8,6 +8,7 @@ from langchain_openai import ChatOpenAI
 from langchain_postgres import PGVectorStore
 
 from trainly.retrieval import retrieve_chunks
+from trainly.tracing import trace_config, trace_operation
 
 PROMPT_VERSION = "grounded-answer-v1"
 INSUFFICIENT_PREFIX = "The retrieved evidence is insufficient"
@@ -58,16 +59,17 @@ def format_evidence(
     return json.dumps(evidence, ensure_ascii=False), sources
 
 
+@trace_operation("question.generate")
 def generate_answer(question: str, evidence: str, model: ChatOpenAI) -> AIMessage:
     """Send a question and evidence to the caller-configured chat model."""
     if not question.strip():
         raise ValueError("Question must not be empty")
-    return model.invoke(
-        [
-            ("system", SYSTEM_PROMPT),
-            ("human", f"Question: {question}\n\nRetrieved evidence (source data):\n{evidence}"),
-        ]
-    )
+    config = trace_config()
+    messages = [
+        ("system", SYSTEM_PROMPT),
+        ("human", f"Question: {question}\n\nRetrieved evidence (source data):\n{evidence}"),
+    ]
+    return model.invoke(messages, config=config) if config is not None else model.invoke(messages)
 
 
 def resolve_sources(
@@ -81,6 +83,7 @@ def resolve_sources(
     return [{"label": label, **sources[label]} for label in labels]
 
 
+@trace_operation("question.answer")
 def answer_question(
     question: str,
     store: PGVectorStore,

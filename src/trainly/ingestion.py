@@ -3,8 +3,10 @@
 import httpx
 
 from trainly.config import FDA_DOCUMENTS, MAX_PDF_SIZE, SourceDocument
+from trainly.tracing import trace_operation
 
 
+@trace_operation("source.download")
 def ingest_document(source_id: str) -> tuple[SourceDocument, bytes]:
     source = FDA_DOCUMENTS[source_id]
 

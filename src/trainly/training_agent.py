@@ -1,5 +1,6 @@
 """Create draft training plans using LangChain's standard tool-calling agent."""
 
+import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -7,10 +8,17 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain.agents.middleware.tool_call_limit import ToolCallLimitExceededError
 from langchain.agents.structured_output import ToolStrategy
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableConfig
+from langchain_core.runnables.config import merge_configs
 from langchain_openai import ChatOpenAI
 from langchain_postgres import PGVectorStore
 
+from trainly.tracing import (
+    add_trace_callback,
+    trace_metadata,
+    training_trace,
+    update_training_trace,
+)
 from trainly.training_design import TrainingModule, TrainingPlan, TrainingRequest
 from trainly.training_revision import (
     REVISION_PROMPT_VERSION,
@@ -31,6 +39,8 @@ from trainly.training_validation import (
 
 if TYPE_CHECKING:
     from trainly.training_evaluation import RetrievalTraceCapture
+
+logger = logging.getLogger(__name__)
 
 PROMPT_VERSION = "training-design-v9"
 SYSTEM_PROMPT = """Design a draft training plan for human review using the request's
@@ -207,6 +217,7 @@ def generate_training_draft(
     model: ChatOpenAI,
     *,
     trace_capture: "RetrievalTraceCapture | None" = None,
+    config: RunnableConfig | None = None,
 ) -> tuple[TrainingPlan, dict[tuple[str, str, str, str], dict[str, object]]]:
     """Run the existing agent and collect this request's original evidence."""
     agent = create_training_agent(request, store, model)
@@ -214,11 +225,9 @@ def generate_training_draft(
         inputs: dict[str, object] = {
             "messages": [{"role": "user", "content": request.model_dump_json(exclude_none=True)}]
         }
-        result = (
-            agent.invoke(inputs)
-            if trace_capture is None
-            else agent.invoke(inputs, config={"callbacks": [trace_capture]})
-        )
+        if trace_capture is not None:
+            config = merge_configs(config, {"callbacks": [trace_capture]})
+        result = agent.invoke(inputs, config=config) if config is not None else agent.invoke(inputs)
     except ToolCallLimitExceededError as error:
         raise ValueError(
             "Training request exceeded six retrieval calls; no draft returned"
@@ -236,11 +245,13 @@ def review_training_plan(
     plan: TrainingPlan,
     evidence: dict[tuple[str, str, str, str], dict[str, object]],
     model: ChatOpenAI,
+    *,
+    config: RunnableConfig | None = None,
 ) -> tuple[TrainingPlan, list[dict[str, object]], GroundingReview]:
     """Normalize citations and run the unchanged grounding verifier on a copy."""
     draft = plan.model_copy(deep=True)
     slides = prepare_review(draft, evidence)
-    return draft, slides, review_teaching_points(slides, model)
+    return draft, slides, review_teaching_points(slides, model, config=config)
 
 
 def design_training(
@@ -250,18 +261,31 @@ def design_training(
     *,
     audit_path: Path = Path(".cache/trainly/training-design-run.json"),
     trace_path: Path | None = None,
+    config: RunnableConfig | None = None,
 ) -> TrainingPlan:
     """Generate a draft, optionally retaining real execution metadata for evaluation.
 
     Trace capture requires distinct, unused per-run audit and trace paths. Without
     trace_path, normal generation and the latest-run audit behavior are unchanged.
     """
-    if trace_path is None:
-        return _design_training(request, store, model, audit_path=audit_path)
-    from trainly.training_evaluation import capture_training_run
+    with training_trace(request.model_dump()) as (span, handler):
+        config = add_trace_callback(config, handler)
+        if trace_path is None:
+            plan = _design_training(request, store, model, audit_path=audit_path, config=config)
+        else:
+            from trainly.training_evaluation import capture_training_run
 
-    with capture_training_run(request, audit_path, trace_path) as capture:
-        return _design_training(request, store, model, audit_path=audit_path, trace_capture=capture)
+            with capture_training_run(request, audit_path, trace_path) as capture:
+                plan = _design_training(
+                    request,
+                    store,
+                    model,
+                    audit_path=audit_path,
+                    trace_capture=capture,
+                    config=config,
+                )
+        update_training_trace(span, output=plan.model_dump())
+        return plan
 
 
 def _design_training(
@@ -271,17 +295,16 @@ def _design_training(
     *,
     audit_path: Path,
     trace_capture: "RetrievalTraceCapture | None" = None,
+    config: RunnableConfig | None = None,
 ) -> TrainingPlan:
     """Generate, review, optionally revise once, re-review, and finalize a draft.
 
     The default audit file holds the latest run; pass a distinct path to keep older runs.
     """
-    original, evidence = (
-        generate_training_draft(request, store, model)
-        if trace_capture is None
-        else generate_training_draft(request, store, model, trace_capture=trace_capture)
+    original, evidence = generate_training_draft(
+        request, store, model, trace_capture=trace_capture, config=config
     )
-    draft, slides, review = review_training_plan(original, evidence, model)
+    draft, slides, review = review_training_plan(original, evidence, model, config=config)
     feedback = collect_revision_feedback(slides, review)
     record: dict[str, object] = {
         "request": request.model_dump(),
@@ -298,12 +321,18 @@ def _design_training(
     }
     save_training_audit(record, audit_path)
     if feedback and evidence:
-        proposal = propose_training_revision(draft, feedback, evidence, model)
+        proposal = propose_training_revision(draft, feedback, evidence, model, config=config)
         record["proposed_plan"] = proposal.model_dump()
         save_training_audit(record, audit_path)
-        revised = apply_training_revisions(draft, proposal, set(feedback))
-        draft, _, review = review_training_plan(revised, evidence, model)
-        record["revised_plan"] = draft.model_dump()
+        try:
+            revised = apply_training_revisions(draft, proposal, set(feedback))
+        except ValueError as error:
+            record["revision_error"] = str(error)
+            trace_metadata(revision_applied=False, revision_error=str(error))
+            logger.warning("Rejected training revision; keeping the initial review: %s", error)
+        else:
+            draft, _, review = review_training_plan(revised, evidence, model, config=config)
+            record["revised_plan"] = draft.model_dump()
     record["final_review"] = review.model_dump()
     save_training_audit(record, audit_path)
     verified = remove_unsupported_points(draft, review)

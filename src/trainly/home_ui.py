@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 from collections.abc import Callable
+from contextvars import copy_context
 from json import JSONDecodeError
 from typing import Any, cast
 from uuid import uuid4
@@ -16,6 +17,7 @@ from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
 from trainly.lesson import Lesson
 from trainly.presentation import PresentationPlan
 from trainly.retrieval import create_engine, create_vector_store
+from trainly.tracing import trace_config, trace_metadata, trace_operation, tracing_configured
 from trainly.training_design import TrainingPlan, TrainingRequest
 from trainly.training_drafts import (
     TrainingDraft,
@@ -258,6 +260,7 @@ def show_knowledge_base_selector(state: dict[str, str | None]) -> None:
         ).style("min-height:28px").mark("kb-open-create")
 
 
+@trace_operation("training.generation")
 def generate_training_plan(
     knowledge_base_id: str,
     topic: str,
@@ -273,9 +276,15 @@ def generate_training_plan(
     engine = create_engine()
     try:
         store = create_vector_store(engine, schema_name)
+        api_options: dict[str, Any] = (
+            {"use_responses_api": True}
+            if os.getenv("TRAINLY_USE_RESPONSES_API", "false").lower() == "true"
+            else {}
+        )
         model = ChatOpenAI(
             model=os.getenv("TRAINLY_TRAINING_MODEL", "gpt-5.2"),
             reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
+            **api_options,
         )
         result: dict[str, object] = {}
         inputs: TrainlyState = {
@@ -290,6 +299,7 @@ def generate_training_plan(
             inputs,
             context=TrainingContext(store=store, model=model, schema_name=schema_name),
             stream_mode=["custom", "updates"],
+            config=trace_config(),
         ):
             # Multiple stream modes yield (mode, payload) pairs in LangGraph's v1 API.
             mode, event = cast(tuple[str, dict[str, Any]], streamed)
@@ -318,6 +328,7 @@ def generate_training_plan(
         asyncio.run(engine.close())
 
 
+@trace_operation("training.preview")
 def preview_training(knowledge_base_id: str) -> None:
     storage = ui.context.client.storage
     lesson = storage.get("adapted_lesson")
@@ -342,6 +353,7 @@ def preview_training(knowledge_base_id: str) -> None:
     )
 
 
+@trace_operation("draft.save-current")
 def save_current_training(knowledge_base_id: str, run_id: str | None) -> None:
     storage = ui.context.client.storage
     if (
@@ -369,10 +381,12 @@ def save_current_training(knowledge_base_id: str, run_id: str | None) -> None:
     )
 
 
+@trace_operation("draft.reopen")
 def open_saved_training(draft_id: str) -> None:
     try:
         draft = load_training_draft(draft_id)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        trace_metadata(error=error, status="failed", draft_id=draft_id)
         ui.notify(
             "Saved training could not be opened. The file is missing or invalid.", type="negative"
         )
@@ -401,13 +415,20 @@ def open_saved_training(draft_id: str) -> None:
     storage["saved_training_id"] = str(draft.draft_id)
 
 
+@trace_operation("feedback.proposal")
 def generate_feedback_proposal(
     draft: TrainingDraft, feedback: TrainingFeedback
 ) -> tuple[Lesson, PresentationPlan]:
     """Dispatch supported feedback in the UI worker without saving or regenerating training."""
+    api_options: dict[str, Any] = (
+        {"use_responses_api": True}
+        if os.getenv("TRAINLY_USE_RESPONSES_API", "false").lower() == "true"
+        else {}
+    )
     model = ChatOpenAI(
         model=os.getenv("TRAINLY_TRAINING_MODEL", "gpt-5.2"),
         reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
+        **api_options,
     )
     interpretation = interpret_feedback(feedback, draft, model)
     if interpretation.classification == "unclear_or_unsupported":
@@ -462,6 +483,7 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
             screen.on_value_change(clear_proposal)
             text.on_value_change(clear_proposal)
 
+            @trace_operation("feedback.revision")
             async def submit() -> None:
                 nonlocal running
                 if running:
@@ -471,6 +493,7 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
                     message.set_text("Select a screen and enter feedback.")
                     return
                 number = int(screen.value)
+                trace_metadata(draft_id=str(draft.draft_id), screen_number=number)
                 try:
                     feedback = TrainingFeedback(
                         draft_id=draft.draft_id,
@@ -485,7 +508,13 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
                     control.disable()
                 message.set_text("Interpreting feedback and preparing a verified proposal…")
                 try:
-                    result = await run.io_bound(generate_feedback_proposal, draft, feedback)
+                    result = (
+                        await run.io_bound(
+                            copy_context().run, generate_feedback_proposal, draft, feedback
+                        )
+                        if tracing_configured()
+                        else await run.io_bound(generate_feedback_proposal, draft, feedback)
+                    )
                     if dialog.is_deleted:
                         return
                     if result is None:
@@ -504,9 +533,11 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
                     else:
                         message.set_text("Proposal ready for review. The saved draft is unchanged.")
                 except ValueError as error:
+                    trace_metadata(error=error, status="failed")
                     if not dialog.is_deleted:
                         message.set_text(str(error).partition("\n")[0])
                 except Exception as error:
+                    trace_metadata(error=error, status="failed")
                     logger.warning("Feedback revision failed (%s)", type(error).__name__)
                     if not dialog.is_deleted:
                         message.set_text(
@@ -520,11 +551,17 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
 
             with ui.row():
                 button = ui.button("Preview Revision", on_click=submit).mark("feedback-submit")
-                ui.button("Discard / Close", on_click=dialog.delete).props("flat no-caps").mark(
-                    "feedback-discard"
-                )
+                ui.button(
+                    "Discard / Close",
+                    on_click=lambda: discard_feedback(dialog, str(draft.draft_id)),
+                ).props("flat no-caps").mark("feedback-discard")
     storage["training_feedback_dialog"] = dialog
     dialog.open()
+
+
+@trace_operation("feedback.discard")
+def discard_feedback(dialog: ui.dialog, draft_id: str) -> None:
+    dialog.delete()
 
 
 def show_revision_acceptance(
@@ -569,6 +606,7 @@ def show_revision_acceptance(
         reopen.set_visibility(False)
 
 
+@trace_operation("draft.history")
 def show_saved_trainings() -> None:
     with dashboard_frame(
         "training-modules", "Saved Trainings", "Reopen your saved training drafts."
@@ -778,6 +816,7 @@ def show_training_dialog(
                         loop.call_soon_threadsafe(update_progress, event.copy(), run_id)
 
                     result = await run.io_bound(
+                        copy_context().run,
                         generate_training_plan,
                         knowledge_base_id,
                         topic.value,

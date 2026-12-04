@@ -12,6 +12,7 @@ from trainly.adaptation import propose_screen_adaptation, verify_adapted_screen
 from trainly.lesson import Lesson
 from trainly.presentation import PresentationPlan, plan_presentation, resolve_screen_presentation
 from trainly.retrieval import retrieve_cited_chunks
+from trainly.tracing import trace_config, trace_operation
 from trainly.training_design import PositiveInteger, Text
 from trainly.training_drafts import TrainingDraft
 from trainly.training_validation import citation_key, source_citation
@@ -103,6 +104,7 @@ class FeedbackInterpretation(BaseModel):
         return self
 
 
+@trace_operation("feedback.classify")
 def interpret_feedback(
     feedback: TrainingFeedback, draft: TrainingDraft, model: ChatOpenAI
 ) -> FeedbackInterpretation:
@@ -134,8 +136,10 @@ def interpret_feedback(
     classifier = model.with_structured_output(
         FeedbackInterpretation, method="json_schema", strict=True
     )
+    config = trace_config()
     result = classifier.invoke(
-        [("system", SYSTEM_PROMPT), ("human", json.dumps(inputs, ensure_ascii=False))]
+        [("system", SYSTEM_PROMPT), ("human", json.dumps(inputs, ensure_ascii=False))],
+        **({"config": config} if config is not None else {}),
     )
     if not isinstance(result, FeedbackInterpretation):
         raise ValueError("Model did not return a validated FeedbackInterpretation")
@@ -171,6 +175,7 @@ def selected_revision_screen(
     return number
 
 
+@trace_operation("feedback.visual-revision")
 def propose_visual_revision(
     draft: TrainingDraft,
     feedback: TrainingFeedback,
@@ -196,6 +201,7 @@ def propose_visual_revision(
     return plan
 
 
+@trace_operation("feedback.wording-revision")
 def propose_wording_revision(
     draft: TrainingDraft,
     feedback: TrainingFeedback,

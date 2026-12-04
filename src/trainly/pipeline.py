@@ -25,6 +25,7 @@ from trainly.retrieval import (
     import_embeddings,
     initialize_vector_table,
 )
+from trainly.tracing import flush_traces, trace_operation
 from trainly.uploaded_sources import get_uploaded_document
 from trainly.versioning import record_version
 
@@ -71,6 +72,7 @@ def index_document_chunks(
     return totals
 
 
+@trace_operation("document.process-url")
 def process_document(
     source_id: str,
     store: PGVectorStore,
@@ -94,6 +96,7 @@ def process_document(
     )
 
 
+@trace_operation("document.process-upload")
 def process_uploaded_document(
     source_id: str,
     store: PGVectorStore,
@@ -123,6 +126,7 @@ def process_uploaded_document(
     )
 
 
+@trace_operation("document.process")
 def process_registered_document(
     record: dict[str, str],
     store: PGVectorStore,
@@ -165,6 +169,7 @@ def setup_vector_store(engine: PGEngine, schema_name: str) -> PGVectorStore:
     return create_vector_store(engine, schema_name)
 
 
+@trace_operation("ingestion.pipeline")
 def run_pipeline(
     source_id: str | None = None,
     *,
@@ -225,4 +230,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        flush_traces()

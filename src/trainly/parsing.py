@@ -10,6 +10,8 @@ from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling_core.types.doc.document import DoclingDocument
 
+from trainly.tracing import trace_operation, update_training_trace, workflow_trace
+
 logger = logging.getLogger(__name__)
 
 
@@ -24,6 +26,7 @@ def create_converter() -> DocumentConverter:
     )
 
 
+@trace_operation("document.parse")
 def parse_batch(
     pdf_path: Path,
     page_range: tuple[int, int],
@@ -72,12 +75,22 @@ def parse_pdf(
         end = min(start + batch_size - 1, page_count)
         output_path = output_directory / f"pages-{start:04d}-{end:04d}.json"
 
-        if not output_path.exists():
-            if converter is None:
-                converter = create_converter()
+        with workflow_trace(
+            "document.parse-batch",
+            {
+                "source_id": record.get("source_id"),
+                "pdf_sha256": record["sha256"],
+                "pages": [start, end],
+            },
+            metadata={"cache_hit": output_path.exists()},
+        ) as (span, _):
+            if not output_path.exists():
+                if converter is None:
+                    converter = create_converter()
 
-            document = parse_batch(pdf_path, (start, end), converter)
-            save_batch(document, output_path)
-            del document
+                document = parse_batch(pdf_path, (start, end), converter)
+                save_batch(document, output_path)
+                del document
+            update_training_trace(span, output={"parsed_path": str(output_path)})
 
         yield output_path

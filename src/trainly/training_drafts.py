@@ -15,6 +15,7 @@ from trainly.presentation import (
     resolve_screen_presentation,
     validate_screen_order,
 )
+from trainly.tracing import trace_metadata, trace_operation
 from trainly.training_design import PositiveInteger, Text, TrainingRequest
 
 DRAFTS_DIRECTORY = Path(".cache/trainly/training_drafts")
@@ -73,6 +74,7 @@ class TrainingDraft(BaseModel):
         return self
 
 
+@trace_operation("draft.load")
 def load_training_draft(draft_id: str, *, directory: Path = DRAFTS_DIRECTORY) -> TrainingDraft:
     identifier = UUID(draft_id)
     draft = TrainingDraft.model_validate_json(
@@ -83,6 +85,7 @@ def load_training_draft(draft_id: str, *, directory: Path = DRAFTS_DIRECTORY) ->
     return draft
 
 
+@trace_operation("draft.write")
 def write_training_draft(draft: TrainingDraft, path: Path) -> None:
     """Publish a complete file atomically; failed writes leave the previous file intact."""
     temporary = None
@@ -100,6 +103,7 @@ def write_training_draft(draft: TrainingDraft, path: Path) -> None:
             temporary.unlink(missing_ok=True)
 
 
+@trace_operation("draft.save")
 def save_training_draft(
     lesson: Lesson,
     presentation_plan: PresentationPlan,
@@ -134,6 +138,7 @@ def save_training_draft(
         existing = load_training_draft(str(draft.draft_id), directory=directory)
         if existing.model_dump(exclude={"created_at"}) != draft.model_dump(exclude={"created_at"}):
             raise ValueError("This draft ID is already saved with different content")
+        trace_metadata(cache_hit=True, draft_id=str(existing.draft_id))
         return existing
     directory.mkdir(parents=True, exist_ok=True)
     write_training_draft(draft, path)
@@ -171,6 +176,7 @@ def validate_training_revision(
         raise ValueError("There is no changed revision to accept")
 
 
+@trace_operation("draft.accept-revision")
 def save_training_revision(
     parent_draft_id: str,
     lesson: Lesson,
@@ -201,6 +207,7 @@ def save_training_revision(
     )
 
 
+@trace_operation("draft.list")
 def list_training_drafts(
     *,
     directory: Path = DRAFTS_DIRECTORY,

@@ -3,6 +3,7 @@
 import logging
 import os
 from collections.abc import Callable
+from contextvars import copy_context
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -12,6 +13,7 @@ from nicegui.elements.upload_files import FileUpload
 
 from trainly.config import MAX_PDF_SIZE
 from trainly.document_upload import process_and_associate_upload
+from trainly.tracing import trace_metadata, trace_operation
 from trainly.uploaded_sources import register_uploaded_document
 
 logger = logging.getLogger(__name__)
@@ -26,7 +28,7 @@ async def register_pdf_upload(file: FileUpload) -> dict[str, str]:
     with TemporaryDirectory(prefix="trainly-upload-") as directory:
         path = Path(directory) / filename
         await file.save(path)
-        registration = await run.io_bound(register_uploaded_document, path)
+        registration = await run.io_bound(copy_context().run, register_uploaded_document, path)
         if registration is None:
             raise RuntimeError("PDF registration was interrupted")
         return registration
@@ -42,6 +44,7 @@ def show_upload_dialog(
             ui.label("Upload PDF").classes("text-xl font-bold")
             status = ui.label("Select one PDF to process.").mark("pdf-upload-status")
 
+            @trace_operation("document.upload")
             async def handle_upload(event: events.UploadEventArguments) -> None:
                 nonlocal busy
                 if busy:
@@ -79,10 +82,17 @@ def show_upload_dialog(
                     registration = await register_pdf_upload(event.file)
                     source_id = registration["source_id"]
                     progress["source_id"] = source_id
+                    trace_metadata(
+                        source_id=source_id, knowledge_base_id=knowledge_base_id, run_id=run_id
+                    )
                     report("Uploaded", "PDF registered")
                     report("Processing", "Processing document and associating knowledge base")
                     result = await run.io_bound(
-                        process_and_associate_upload, source_id, knowledge_base_id, schema_name
+                        copy_context().run,
+                        process_and_associate_upload,
+                        source_id,
+                        knowledge_base_id,
+                        schema_name,
                     )
                     if result is None:
                         raise RuntimeError("PDF processing was interrupted")
@@ -92,6 +102,7 @@ def show_upload_dialog(
                     )
                     report("Indexed", "Indexing and knowledge-base association completed")
                 except Exception as error:
+                    trace_metadata(error=error, status="failed", source_id=source_id)
                     logger.exception("PDF upload failed; registered source: %s", source_id)
                     detail = (
                         str(error)

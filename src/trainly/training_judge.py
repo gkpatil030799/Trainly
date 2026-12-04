@@ -14,6 +14,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ConfigDict
 
 from trainly.retrieval_evaluation import save_report
+from trainly.tracing import trace_config, trace_operation
 from trainly.training_design import SourceCitation, Text, TrainingRequest
 from trainly.training_evaluation import (
     AuditHash,
@@ -178,6 +179,7 @@ def validate_judgments(
             raise ValueError("Judge references invalid or unretrieved source evidence")
 
 
+@trace_operation("evaluation.grounding-judge")
 def judge_training(
     case: dict[str, Any],
     audit: dict[str, Any],
@@ -195,11 +197,13 @@ def judge_training(
         strict=True,
         include_raw=True,
     )
+    config = trace_config()
     response = judge.invoke(
         [
             ("system", JUDGE_PROMPT),
             ("human", json.dumps(inputs, ensure_ascii=False)),
-        ]
+        ],
+        **({"config": config} if config is not None else {}),
     )
     if (
         not isinstance(response, dict)
