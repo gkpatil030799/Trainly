@@ -2,18 +2,32 @@
 
 import weakref
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from docling_core.types.doc.base import BoundingBox, Size
 from docling_core.types.doc.document import DoclingDocument, ProvenanceItem
 from docling_core.types.doc.labels import DocItemLabel
+from tokenizers import Tokenizer
+from tokenizers.models import WordLevel
+from tokenizers.pre_tokenizers import Whitespace
+from transformers import PreTrainedTokenizerFast
 
 from trainly.chunking import chunk_batch, chunk_document, create_chunker
 
 
 @pytest.fixture(scope="module")
 def chunker():
-    return create_chunker()
+    # Exercise the real chunker with a tiny tokenizer that needs no model download.
+    backend = Tokenizer(WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    backend.pre_tokenizer = Whitespace()
+    tokenizer = HuggingFaceTokenizer(
+        tokenizer=PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]"),
+        max_tokens=500,
+    )
+    with patch("trainly.chunking.HuggingFaceTokenizer.from_pretrained", return_value=tokenizer):
+        return create_chunker()
 
 
 @pytest.fixture

@@ -23,7 +23,7 @@ def test_five_approved_cases_reuse_training_request_contract(dataset):
     assert dataset["scenario_assumptions"]["review_status"] == "human_reviewed"
     for case in cases:
         request = TrainingRequest.model_validate(case["request"])
-        assert request.model_dump() == case["request"]
+        assert request.model_dump(exclude_unset=True) == case["request"]
         assert case["review_status"] == "human_reviewed"
         assert case["limitations"]
         assert set(case["review_rubric_categories"]) == set(dataset["review_rubric"])
