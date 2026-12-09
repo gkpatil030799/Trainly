@@ -11,7 +11,7 @@ from nicegui.elements.upload_files import SmallFileUpload
 from nicegui.testing.user import User
 from nicegui.testing.user_simulation import user_simulation
 
-from trainly import document_upload, home_ui, upload_ui
+from trainly import api, document_upload, home_ui, upload_ui
 from trainly.config import SourceDocument
 from trainly.knowledge_base_documents import (
     assign_document_to_knowledge_base,
@@ -23,7 +23,7 @@ from trainly.versioning import record_version
 
 
 @pytest.fixture
-def upload_setup(tmp_path, monkeypatch):
+def upload_setup(tmp_path, monkeypatch, http_backend):
     catalog = tmp_path / "knowledge_bases.json"
     uploaded = tmp_path / "uploaded"
     documents = tmp_path / "documents"
@@ -31,9 +31,10 @@ def upload_setup(tmp_path, monkeypatch):
     kb = create_knowledge_base("Technical guides", catalog_path=catalog)
     reader = partial(list_knowledge_bases, catalog_path=catalog)
     monkeypatch.setattr(home_ui, "list_knowledge_bases", reader)
+    monkeypatch.setattr(api, "list_knowledge_bases", reader)
     monkeypatch.setattr(document_upload, "list_knowledge_bases", reader)
     registrar = partial(register_uploaded_document, directory=uploaded)
-    monkeypatch.setattr(upload_ui, "register_uploaded_document", registrar)
+    monkeypatch.setattr(api, "register_uploaded_document", registrar)
     paths = {
         "catalog_path": catalog,
         "manifest_path": documents / "manifest.json",
@@ -56,7 +57,12 @@ def upload_setup(tmp_path, monkeypatch):
         registration = get_uploaded_document(source_id, directory=uploaded)
         source = SourceDocument(source_id, registration["original_filename"], "", "")
         record = record_version(source, Path(registration["local_path"]).read_bytes(), documents)
-        return {"source_id": source_id, "pdf_sha256": record["sha256"], "chunks_upserted": 2}
+        return {
+            "source_id": source_id,
+            "pdf_sha256": record["sha256"],
+            "chunks_upserted": 2,
+            "parsed_batches": 1,
+        }
 
     processor = MagicMock(side_effect=process)
     monkeypatch.setattr(document_upload, "process_uploaded_document", processor)
@@ -93,12 +99,12 @@ def test_ui_registers_processes_and_associates_in_worker_thread(upload_setup):
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             assert button.enabled
             await upload_fixture(user, filename="../../guide.pdf")
-            await user.should_see("Success: processed and associated source")
+            await user.should_see("Success: processed and associated source", retries=10)
             assert next(iter(user.find(marker="current-run-status").elements)).text == "Indexed"
             assert (
                 next(iter(user.find(marker="ingestion-stage-indexed").elements)).text == "Completed"
             )
-            await user.should_see("Knowledge Base: Technical guides")
+            await user.should_see("Knowledge Base: Technical guides", retries=10)
             assert next(iter(user.find(marker="generate-training").elements)).enabled
 
     asyncio.run(scenario())
@@ -127,7 +133,7 @@ def test_processing_failure_retains_source_without_association(upload_setup):
             await user.open("/")
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(user)
-            await user.should_see("retained for troubleshooting")
+            await user.should_see("retained for troubleshooting", retries=10)
             await user.should_not_see("Success:")
             await user.should_not_see("Private provider error")
             assert next(iter(user.find(marker="current-run-status").elements)).text == "Failed"
@@ -141,7 +147,7 @@ def test_processing_failure_retains_source_without_association(upload_setup):
             assert (
                 next(iter(user.find(marker="ingestion-stage-indexed").elements)).text == "Pending"
             )
-            await user.should_see("Failed: Processing or storage failed.")
+            await user.should_see("Failed: Processing or storage failed.", retries=10)
 
     asyncio.run(scenario())
     assert list_documents_for_knowledge_base(kb_id, **paths) == []
@@ -169,7 +175,9 @@ def test_processing_does_not_block_ui_and_keeps_original_knowledge_base(upload_s
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             uploader = await upload_fixture(user)
             try:
-                await user.should_see("Processing document and associating knowledge base")
+                await user.should_see(
+                    "Processing document and associating knowledge base", retries=10
+                )
                 assert (
                     next(iter(user.find(marker="current-run-status").elements)).text == "Processing"
                 )
@@ -191,7 +199,7 @@ def test_processing_does_not_block_ui_and_keeps_original_knowledge_base(upload_s
                     "update:model-value", {"value": 1}
                 )
                 assert not next(iter(user.find(marker="upload-documents").elements)).enabled
-                await user.should_see("Knowledge Base: Technical guides")
+                await user.should_see("Knowledge Base: Technical guides", retries=10)
                 user.find(marker="close-upload-dialog").click()
                 assert not next(iter(user.find(marker="pdf-upload-dialog").elements)).value
                 assert next(iter(user.find(marker="upload-documents").elements)).enabled
@@ -208,7 +216,7 @@ def test_processing_does_not_block_ui_and_keeps_original_knowledge_base(upload_s
                 await asyncio.sleep(0)
             finally:
                 finish.set()
-            await user.should_see("Indexing and knowledge-base association completed")
+            await user.should_see("Indexing and knowledge-base association completed", retries=10)
             assert next(iter(user.find(marker="upload-documents").elements)).enabled
 
     asyncio.run(scenario())
@@ -226,7 +234,7 @@ def test_oversized_upload_is_rejected_before_registration(upload_setup, monkeypa
             await user.open("/")
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(user)
-            await user.should_see("Failed: PDF exceeds the configured size limit")
+            await user.should_see("Failed: PDF exceeds the configured size limit", retries=10)
 
     asyncio.run(scenario())
     assert not uploaded.exists()
@@ -246,7 +254,7 @@ def test_invalid_uploads_show_errors_without_processing(upload_setup, content, f
             await user.open("/")
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(user, content, filename)
-            await user.should_see("Failed:")
+            await user.should_see("Failed:", retries=10)
             assert next(iter(user.find(marker="current-run-status").elements)).text == "Failed"
             assert (
                 next(iter(user.find(marker="ingestion-stage-uploaded").elements)).text == "Failed"
@@ -270,7 +278,7 @@ def test_missing_schema_is_reported_before_registering(upload_setup, monkeypatch
             await user.open("/")
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(user)
-            await user.should_see("Failed: Set TRAINLY_VECTOR_SCHEMA before uploading")
+            await user.should_see("Failed: Set TRAINLY_VECTOR_SCHEMA before uploading", retries=10)
 
     asyncio.run(scenario())
     assert not uploaded.exists()
@@ -287,8 +295,8 @@ def test_association_failure_is_not_presented_as_success(upload_setup):
             await user.open("/")
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(user)
-            await user.should_see("Failed:")
-            await user.should_see("retained for troubleshooting")
+            await user.should_see("Failed:", retries=10)
+            await user.should_see("retained for troubleshooting", retries=10)
             await user.should_not_see("Success:")
             assert next(iter(user.find(marker="current-run-status").elements)).text == "Failed"
             assert (
@@ -323,7 +331,7 @@ def test_registration_and_processing_emit_only_observed_milestones(upload_setup,
             await user.open("/")
             user.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(user)
-            await user.should_see("Success: processed and associated source")
+            await user.should_see("Success: processed and associated source", retries=10)
 
     asyncio.run(scenario())
     assert [snapshot["status"] for snapshot in snapshots] == [
@@ -351,7 +359,7 @@ def test_current_run_is_isolated_between_clients(upload_setup):
             await second.open("/")
             first.find(marker="knowledge-base-selector").trigger("update:model-value", {"value": 0})
             await upload_fixture(first)
-            await first.should_see("Success: processed and associated source")
+            await first.should_see("Success: processed and associated source", retries=10)
             assert next(iter(first.find(marker="current-run-status").elements)).text == "Indexed"
             await second.should_see("No operation started on this page.")
             await second.should_not_see("Indexing and knowledge-base association completed")

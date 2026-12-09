@@ -8,7 +8,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
+import httpx
 import pytest
+from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_openai import ChatOpenAI
@@ -32,7 +34,14 @@ def no_network(monkeypatch):
     for name in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
-    monkeypatch.setattr("httpx.Client.send", MagicMock(side_effect=AssertionError("No network")))
+    original = httpx.Client.send
+
+    def send(client, *args, **kwargs):
+        if isinstance(client, TestClient):
+            return original(client, *args, **kwargs)
+        raise AssertionError("No network")
+
+    monkeypatch.setattr(httpx.Client, "send", send)
     monkeypatch.setattr(
         "requests.Session.send", MagicMock(side_effect=AssertionError("No network"))
     )
@@ -464,12 +473,13 @@ def test_real_upload_pipeline_and_cache_keep_one_provider_embedding(
 def test_feedback_classification_revision_comparison_and_discard_share_scope(
     telemetry, example, provider, tmp_path, monkeypatch
 ):
-    from trainly import home_ui, learner_ui
+    from trainly import api, backend, home_ui, learner_ui
+    from trainly.api_models import OperationRun, RevisionProposal
     from trainly.training_feedback import TrainingFeedback
 
     request, plan, _ = example
     model, calls = provider
-    monkeypatch.setattr(home_ui, "ChatOpenAI", lambda **kwargs: model)
+    monkeypatch.setattr(backend, "ChatOpenAI", lambda **kwargs: model)
     lesson = training_plan_to_lesson(plan, request.target_audience)
     presentation = PresentationPlan(
         screens=[ScreenPresentation(screen_number=1, presentation_type="explanation")]
@@ -482,7 +492,7 @@ def test_feedback_classification_revision_comparison_and_discard_share_scope(
 
     async def review():
         with tracing.workflow_trace("feedback.revision"):
-            revised, presented = home_ui.generate_feedback_proposal(draft, feedback)
+            revised, presented = backend.generate_feedback_proposal(draft, feedback)
             async with user_simulation(
                 root=lambda: learner_ui.show_revision_comparison(
                     draft.lesson, draft.presentation_plan, revised, presented, 1
@@ -494,6 +504,20 @@ def test_feedback_classification_revision_comparison_and_discard_share_scope(
     dialog = MagicMock()
     home_ui.discard_feedback(dialog, str(draft.draft_id))
     dialog.delete.assert_called_once()
+    identifier = uuid4()
+    with TestClient(api.create_app()) as client:
+        client.app.state.backend.runs[identifier] = OperationRun(
+            run_id=identifier,
+            operation="feedback",
+            status="completed",
+            result=RevisionProposal(
+                proposal_id=identifier,
+                feedback=feedback,
+                lesson=lesson,
+                presentation_plan=presentation,
+            ),
+        )
+        assert client.delete(f"/proposals/{identifier}").json()["status"] == "discarded"
     assert load_training_draft(str(draft.draft_id), directory=tmp_path) == draft
     spans = finished(telemetry)
     root = next(s for s in spans if s.name == "feedback.revision")
@@ -778,3 +802,62 @@ def test_nested_spans_stay_together_when_callback_creation_fails(telemetry, monk
     spans = finished(telemetry)
     assert len({s.context.trace_id for s in spans}) == 1
     assert len([s for s in spans if s.parent is None]) == 1
+
+
+def test_http_generation_keeps_one_trace_across_backend_worker(
+    telemetry, example, provider, monkeypatch
+):
+    import time
+
+    from trainly import api, backend
+
+    request, _, _ = example
+    model, calls = provider
+    identifier = uuid4()
+    monkeypatch.setattr(
+        api,
+        "list_knowledge_bases",
+        lambda: [
+            {
+                "knowledge_base_id": str(identifier),
+                "name": "Telemetry fixture",
+                "description": None,
+                "created_at": "2026-01-01T00:00:00+00:00",
+            }
+        ],
+    )
+    monkeypatch.setattr(backend, "create_engine", lambda: MagicMock(close=AsyncMock()))
+    monkeypatch.setattr(backend, "create_vector_store", lambda *args: MagicMock())
+    monkeypatch.setattr(backend, "ChatOpenAI", lambda **kwargs: model)
+    monkeypatch.setattr(
+        training_workflow,
+        "resolve_knowledge_base_sources",
+        lambda *args, **kwargs: request.selected_sources,
+    )
+    monkeypatch.setenv("TRAINLY_VECTOR_SCHEMA", "isolated")
+    with TestClient(api.create_app()) as client:
+        inputs = {
+            "run_id": str(uuid4()),
+            "knowledge_base_id": str(identifier),
+            "topic": request.topic,
+            "target_audience": request.target_audience,
+            "duration_minutes": request.duration_minutes,
+        }
+        started = client.post("/training-runs", json=inputs)
+        assert started.status_code == 202
+        for _ in range(100):
+            record = client.get(f"/runs/{inputs['run_id']}").json()
+            if record["status"] in ("completed", "failed"):
+                break
+            time.sleep(0.01)
+        assert record["status"] == "completed", record
+        assert client.post("/training-runs", json=inputs).status_code == 202
+    spans = finished(telemetry)
+    root = next(s for s in spans if s.name == "training.generation")
+    assert len([s for s in spans if s.parent is None]) == 1
+    assert all(s.context.trace_id == root.context.trace_id for s in spans)
+    assert (
+        len([s for s in spans if s.attributes.get("langfuse.observation.type") == "generation"])
+        == len(calls)
+        == 7
+    )

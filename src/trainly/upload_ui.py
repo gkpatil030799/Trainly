@@ -1,7 +1,7 @@
 """A single-PDF upload dialog that delegates processing to existing Python functions."""
 
+import asyncio
 import logging
-import os
 from collections.abc import Callable
 from contextvars import copy_context
 from pathlib import Path
@@ -11,15 +11,20 @@ from uuid import uuid4
 from nicegui import events, run, ui
 from nicegui.elements.upload_files import FileUpload
 
+from trainly.api_client import upload_document
+from trainly.api_models import OperationRun, UploadResult
 from trainly.config import MAX_PDF_SIZE
-from trainly.document_upload import process_and_associate_upload
-from trainly.tracing import trace_metadata, trace_operation
-from trainly.uploaded_sources import register_uploaded_document
+from trainly.tracing import trace_metadata
 
 logger = logging.getLogger(__name__)
 
 
-async def register_pdf_upload(file: FileUpload) -> dict[str, str]:
+async def send_pdf_upload(
+    file: FileUpload,
+    knowledge_base_id: str,
+    run_id: str,
+    on_progress: Callable[[dict[str, str | None]], None],
+) -> OperationRun | None:
     filename = Path(file.name.replace("\\", "/")).name
     if Path(filename).suffix.lower() != ".pdf":
         raise ValueError("Choose a PDF file")
@@ -28,10 +33,9 @@ async def register_pdf_upload(file: FileUpload) -> dict[str, str]:
     with TemporaryDirectory(prefix="trainly-upload-") as directory:
         path = Path(directory) / filename
         await file.save(path)
-        registration = await run.io_bound(copy_context().run, register_uploaded_document, path)
-        if registration is None:
-            raise RuntimeError("PDF registration was interrupted")
-        return registration
+        return await run.io_bound(
+            copy_context().run, upload_document, path, knowledge_base_id, run_id, on_progress
+        )
 
 
 def show_upload_dialog(
@@ -44,7 +48,6 @@ def show_upload_dialog(
             ui.label("Upload PDF").classes("text-xl font-bold")
             status = ui.label("Select one PDF to process.").mark("pdf-upload-status")
 
-            @trace_operation("document.upload")
             async def handle_upload(event: events.UploadEventArguments) -> None:
                 nonlocal busy
                 if busy:
@@ -76,29 +79,32 @@ def show_upload_dialog(
                 try:
                     if not knowledge_base_id:
                         raise ValueError("Select a knowledge base before uploading")
-                    schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
-                    if not schema_name:
-                        raise ValueError("Set TRAINLY_VECTOR_SCHEMA before uploading")
-                    registration = await register_pdf_upload(event.file)
-                    source_id = registration["source_id"]
-                    progress["source_id"] = source_id
-                    trace_metadata(
-                        source_id=source_id, knowledge_base_id=knowledge_base_id, run_id=run_id
-                    )
-                    report("Uploaded", "PDF registered")
-                    report("Processing", "Processing document and associating knowledge base")
-                    result = await run.io_bound(
-                        copy_context().run,
-                        process_and_associate_upload,
-                        source_id,
-                        knowledge_base_id,
-                        schema_name,
+                    loop = asyncio.get_running_loop()
+
+                    def backend_progress(event: dict[str, str | None]) -> None:
+                        # Publish Indexed once, after the completed response is validated below.
+                        if event.get("status") == "Indexed":
+                            return
+
+                        def update() -> None:
+                            nonlocal source_id
+                            source_id = event.get("source_id") or source_id
+                            progress["source_id"] = source_id
+                            report(event.get("status"), event.get("operation") or "Processing")
+
+                        loop.call_soon_threadsafe(update)
+
+                    result = await send_pdf_upload(
+                        event.file, knowledge_base_id, run_id, backend_progress
                     )
                     if result is None:
                         raise RuntimeError("PDF processing was interrupted")
+                    if not isinstance(result.result, UploadResult):
+                        raise RuntimeError("Upload returned no result")
+                    source_id = result.result.source_id
                     status.set_text(
                         f"Success: processed and associated source {source_id} "
-                        f"({result['chunks_upserted']} chunks)."
+                        f"({result.result.chunks_upserted} chunks)."
                     )
                     report("Indexed", "Indexing and knowledge-base association completed")
                 except Exception as error:
@@ -111,7 +117,7 @@ def show_upload_dialog(
                     )
                     retained = (
                         f" Registered source {source_id} was retained for troubleshooting."
-                        if source_id
+                        if source_id and not isinstance(error, ValueError)
                         else ""
                     )
                     message = f"Failed: {detail}{retained}"

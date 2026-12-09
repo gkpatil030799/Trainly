@@ -15,7 +15,7 @@ from nicegui import ui
 from nicegui.testing.user import User
 from nicegui.testing.user_simulation import user_simulation
 
-from trainly import home_ui, training_drafts, training_workflow
+from trainly import api, backend, home_ui, training_drafts, training_workflow
 from trainly.adaptation import AdaptedContent, MeaningReview
 from trainly.home_ui import (
     NAVIGATION,
@@ -40,13 +40,13 @@ from trainly.training_validation import GroundingReview, PointReview
 
 
 @pytest.fixture(autouse=True)
-def catalog_path(tmp_path, monkeypatch):
+def catalog_path(tmp_path, monkeypatch, http_backend):
     path = tmp_path / "knowledge_bases.json"
     monkeypatch.setattr(
-        home_ui, "list_knowledge_bases", partial(list_knowledge_bases, catalog_path=path)
+        api, "list_knowledge_bases", partial(list_knowledge_bases, catalog_path=path)
     )
     monkeypatch.setattr(
-        home_ui, "create_knowledge_base", partial(create_knowledge_base, catalog_path=path)
+        api, "create_knowledge_base", partial(create_knowledge_base, catalog_path=path)
     )
     return path
 
@@ -60,9 +60,7 @@ def draft_directory(tmp_path, monkeypatch):
         "load_training_draft",
         "list_training_drafts",
     ):
-        monkeypatch.setattr(
-            home_ui, name, partial(getattr(training_drafts, name), directory=directory)
-        )
+        monkeypatch.setattr(api, name, partial(getattr(training_drafts, name), directory=directory))
     return directory
 
 
@@ -115,10 +113,10 @@ def generation_setup(catalog_path, monkeypatch):
         yield "updates", {"content_adaptation": graph.output}
 
     graph.stream.side_effect = stream
-    monkeypatch.setattr(home_ui, "create_engine", create_engine)
-    monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
-    monkeypatch.setattr(home_ui, "ChatOpenAI", MagicMock(return_value=model))
-    monkeypatch.setattr(home_ui, "build_training_workflow", MagicMock(return_value=graph))
+    monkeypatch.setattr(backend, "create_engine", create_engine)
+    monkeypatch.setattr(backend, "create_vector_store", MagicMock(return_value=store))
+    monkeypatch.setattr(backend, "ChatOpenAI", MagicMock(return_value=model))
+    monkeypatch.setattr(backend, "build_training_workflow", MagicMock(return_value=graph))
     monkeypatch.setenv("TRAINLY_VECTOR_SCHEMA", "technical_training_schema")
     monkeypatch.setenv("TRAINLY_TRAINING_MODEL", "technical-model")
     monkeypatch.setenv("TRAINLY_TRAINING_REASONING_EFFORT", "low")
@@ -144,12 +142,12 @@ def test_generate_training_runs_workflow_and_preserves_client_plan(generation_se
             assert not next(iter(first.find(marker="generate-training").elements)).enabled
             complete_training_form(first)
             first.find(marker="training-submit").click()
-            await first.should_see("Your training draft is ready!")
-            assert first.client.storage["training_plan"] is plan
-            assert first.client.storage["presentation_plan"] is graph.output["presentation_plan"]
+            await first.should_see("Your training draft is ready!", retries=10)
+            assert first.client.storage["training_plan"] == plan
+            assert first.client.storage["presentation_plan"] == graph.output["presentation_plan"]
             assert first.client.storage["training_plan_knowledge_base_id"] == kb_id
             first.find(marker="training-close").click()
-            assert first.client.storage["training_plan"] is plan
+            assert first.client.storage["training_plan"] == plan
             second = User(first.http_client)
             await second.open("/")
             assert "training_plan" not in second.client.storage
@@ -167,8 +165,8 @@ def test_generate_training_runs_workflow_and_preserves_client_plan(generation_se
     context = graph.stream.call_args.kwargs["context"]
     assert context.store is store and context.model is model
     assert context.schema_name == "technical_training_schema"
-    home_ui.create_vector_store.assert_called_once_with(engine, "technical_training_schema")
-    home_ui.ChatOpenAI.assert_called_once_with(model="technical-model", reasoning_effort="low")
+    backend.create_vector_store.assert_called_once_with(engine, "technical_training_schema")
+    backend.ChatOpenAI.assert_called_once_with(model="technical-model", reasoning_effort="low")
     engine.close.assert_awaited_once()
 
 
@@ -214,7 +212,7 @@ def test_training_errors_do_not_store_a_plan(generation_setup, error):
                 await user.should_see("Document needs valid edition metadata")
             else:
                 await user.should_see(
-                    "Training could not complete. Check configuration or try again."
+                    "Operation failed. Check the model/database connection and backend logs."
                 )
                 await user.should_not_see("Private technical provider details")
             assert "training_plan" not in user.client.storage
@@ -257,7 +255,7 @@ def test_training_generation_keeps_ui_event_loop_responsive(generation_setup):
                 await asyncio.sleep(0)
             finally:
                 finish.set()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
 
     asyncio.run(scenario())
     graph.stream.assert_called_once()
@@ -272,7 +270,7 @@ def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, mon
     resolver = MagicMock(return_value=[source])
     agent = MagicMock(return_value=plan)
     monkeypatch.setattr(
-        home_ui, "build_training_workflow", training_workflow.build_training_workflow
+        backend, "build_training_workflow", training_workflow.build_training_workflow
     )
     monkeypatch.setattr(training_workflow, "resolve_knowledge_base_sources", resolver)
     monkeypatch.setattr(training_workflow, "design_training", agent)
@@ -282,8 +280,8 @@ def test_generation_ui_can_execute_the_real_compiled_graph(generation_setup, mon
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
-            assert user.client.storage["training_plan"] is plan
+            await user.should_see("Your training draft is ready!", retries=10)
+            assert user.client.storage["training_plan"] == plan
 
     asyncio.run(scenario())
     resolver.assert_called_once_with(kb_id, schema_name="technical_training_schema")
@@ -680,8 +678,8 @@ def test_generated_adapted_lesson_preview_navigation_and_client_isolation(genera
             complete_training_form(first)
             await first.should_not_see("Preview Training")
             first.find(marker="training-submit").click()
-            await first.should_see("Your training draft is ready!")
-            assert first.client.storage["adapted_lesson"] is lesson
+            await first.should_see("Your training draft is ready!", retries=10)
+            assert first.client.storage["adapted_lesson"] == lesson
             first.find(marker="preview-training").click()
             await first.should_see(
                 "Preview only · human review required · not approved or published."
@@ -751,7 +749,7 @@ def test_new_run_discards_previous_preview_even_when_generation_fails(generation
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             user.find(marker="preview-training").click()
             user.find(marker="close-preview").click()
             graph.stream.side_effect = ValueError("Technical generation failed")
@@ -778,7 +776,7 @@ def test_preview_rejects_another_knowledge_base_and_running_results(generation_s
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             with user.client:
                 home_ui.preview_training("other-kb")
                 user.client.storage["training_running"] = True
@@ -801,7 +799,7 @@ def test_generation_missing_or_invalid_presentation_keeps_text_preview(
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             user.find(marker="preview-training").click()
             await user.should_see(
                 "Presentation plan unavailable or invalid. Showing text-only content."
@@ -830,7 +828,7 @@ def test_subsequent_generation_replaces_presentation_in_client_storage(generatio
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             user.find(marker="preview-training").click()
             await user.should_see(marker="explanation-layout")
             user.find(marker="close-preview").click()
@@ -852,8 +850,8 @@ def test_subsequent_generation_replaces_presentation_in_client_storage(generatio
                 assert "presentation_plan" not in user.client.storage
             finally:
                 finish.set()
-            await user.should_see("Your training draft is ready!")
-            assert user.client.storage["presentation_plan"] is replacement
+            await user.should_see("Your training draft is ready!", retries=10)
+            assert user.client.storage["presentation_plan"] == replacement
             user.find(marker="preview-training").click()
             await user.should_see(marker="comparison-layout")
             await user.should_not_see(marker="explanation-layout")
@@ -875,7 +873,7 @@ def test_training_progress_closes_reopens_and_prevents_duplicate_runs(
 
     agent = MagicMock(side_effect=design)
     monkeypatch.setattr(
-        home_ui, "build_training_workflow", training_workflow.build_training_workflow
+        backend, "build_training_workflow", training_workflow.build_training_workflow
     )
     monkeypatch.setattr(training_workflow, "design_training", agent)
     monkeypatch.setattr(
@@ -924,7 +922,7 @@ def test_training_progress_closes_reopens_and_prevents_duplicate_runs(
                 await second.should_see("No operation started on this page.")
             finally:
                 finish.set()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             assert progress["screen_count"] == "1"
             assert progress["title"] == plan.title
             assert all(progress[stage] == "Completed" for stage in home_ui.TRAINING_STAGES)
@@ -965,7 +963,7 @@ def test_failure_marks_actual_stage_and_retry_can_succeed(generation_setup):
             await user.should_see("Retry")
             graph.stream.side_effect = initial_stream
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             assert progress["status"] == "Completed"
             assert progress["error"] is None
 
@@ -1044,7 +1042,7 @@ def test_delayed_training_callback_cannot_change_a_newer_run(generation_setup, m
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
             user.find(marker="training-submit").click()  # Edit details first.
             user.find(marker="training-submit").click()
             try:
@@ -1055,7 +1053,7 @@ def test_delayed_training_callback_cannot_change_a_newer_run(generation_setup, m
                 assert user.client.storage["current_run"]["content_adaptation"] == "Pending"
             finally:
                 finish.set()
-            await user.should_see("Your training draft is ready!")
+            await user.should_see("Your training draft is ready!", retries=10)
 
     asyncio.run(scenario())
     assert len(callbacks) == 2
@@ -1213,9 +1211,9 @@ def test_generated_training_can_be_saved_and_reopened_by_another_client(
 def test_save_failure_allows_retry_without_duplicate_files(
     generation_setup, draft_directory, monkeypatch
 ):
-    real_save = home_ui.save_training_draft
+    real_save = api.save_training_draft
     save = MagicMock(side_effect=OSError("No space"))
-    monkeypatch.setattr(home_ui, "save_training_draft", save)
+    monkeypatch.setattr(api, "save_training_draft", save)
 
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
@@ -1225,10 +1223,10 @@ def test_save_failure_allows_retry_without_duplicate_files(
             await user.should_see("Edit details")
             user.find(marker="preview-training").click()
             user.find(marker="save-draft").click()
-            await user.should_see("Draft could not be saved.")
+            await user.should_see("Storage is unavailable or invalid.")
             assert next(iter(user.find(marker="save-draft").elements)).enabled
             assert not list(draft_directory.glob("*.json"))
-            monkeypatch.setattr(home_ui, "save_training_draft", real_save)
+            monkeypatch.setattr(api, "save_training_draft", real_save)
             user.find(marker="save-draft").click()
             await user.should_see("Draft saved.")
             assert len(list(draft_directory.glob("*.json"))) == 1
@@ -1387,13 +1385,13 @@ def feedback_draft(generation_setup, draft_directory):
 def feedback_provider(monkeypatch):
     """Only external providers are mocked; dispatch and revision validation are real."""
     model = MagicMock(spec=ChatOpenAI)
-    monkeypatch.setattr(home_ui, "ChatOpenAI", MagicMock(return_value=model))
+    monkeypatch.setattr(backend, "ChatOpenAI", MagicMock(return_value=model))
     engine = MagicMock()
     engine.close = AsyncMock()
     create_engine = MagicMock(return_value=engine)
     store = MagicMock(spec=PGVectorStore)
-    monkeypatch.setattr(home_ui, "create_engine", create_engine)
-    monkeypatch.setattr(home_ui, "create_vector_store", MagicMock(return_value=store))
+    monkeypatch.setattr(backend, "create_engine", create_engine)
+    monkeypatch.setattr(backend, "create_vector_store", MagicMock(return_value=store))
     monkeypatch.setenv("TRAINLY_VECTOR_SCHEMA", "isolated_test_schema")
     return model, engine, create_engine, store
 
@@ -1444,8 +1442,8 @@ def test_saved_draft_visual_feedback_preview_and_discard(
             model.with_structured_output.assert_not_called()
             user.find(marker="feedback-text").type("Make this visually clearer.")
             user.find(marker="feedback-submit").click()
-            await user.should_see("Proposal ready for review.")
-            await user.should_see("Original vs. Proposed Revision")
+            await user.should_see("Proposal ready for review.", retries=10)
+            await user.should_see("Original vs. Proposed Revision", retries=10)
             await user.should_see("DRAFT · NOT SAVED")
             await user.should_see("Source: Synthetic procedure fixture · PDF pages 2")
             assert user.find(marker="composition-layout").elements
@@ -1518,7 +1516,7 @@ def test_saved_draft_wording_feedback_uses_both_verifiers(
             user.find(marker="feedback-submit").click()
             await user.should_see("Check the equipment label.")
             await user.should_see("Inspect the equipment label.")
-            await user.should_see("Proposal ready for review.")
+            await user.should_see("Proposal ready for review.", retries=10)
 
     asyncio.run(scenario())
     assert model.with_structured_output.return_value.invoke.call_count == 4
@@ -1565,7 +1563,7 @@ def test_feedback_ui_displays_failures_without_changing_draft(
         message = "Proposed visual revision failed presentation validation"
     else:
         responses = [RuntimeError("Provider unavailable")]
-        message = "Revision failed. Check the model/database connection and retry."
+        message = "Operation failed. Check the model/database connection and backend logs."
     model.with_structured_output.return_value.invoke.side_effect = responses
     path = draft_directory / f"{feedback_draft.draft_id}.json"
     before = path.read_bytes()
@@ -1578,7 +1576,7 @@ def test_feedback_ui_displays_failures_without_changing_draft(
             user.find(marker="give-feedback").click()
             user.find(marker="feedback-text").type("Improve this screen.")
             user.find(marker="feedback-submit").click()
-            await user.should_see(message)
+            await user.should_see(message, retries=10)
             await user.should_not_see("Original vs. Proposed Revision")
             assert next(iter(user.find(marker="feedback-submit").elements)).enabled
 
@@ -1796,7 +1794,7 @@ def test_accept_revision_saves_and_reopens_without_more_model_calls(
             ),
         ]
     model.with_structured_output.return_value.invoke.side_effect = responses
-    real_save = home_ui.save_training_revision
+    real_save = api.save_training_revision
     attempts = []
 
     def save(*args, **kwargs):
@@ -1805,7 +1803,7 @@ def test_accept_revision_saves_and_reopens_without_more_model_calls(
             raise OSError("Simulated full disk")
         return real_save(*args, **kwargs)
 
-    monkeypatch.setattr(home_ui, "save_training_revision", save)
+    monkeypatch.setattr(api, "save_training_revision", save)
     parent_path = draft_directory / f"{feedback_draft.draft_id}.json"
     parent_bytes = parent_path.read_bytes()
 
@@ -1821,12 +1819,12 @@ def test_accept_revision_saves_and_reopens_without_more_model_calls(
                 else "Simplify this wording."
             )
             user.find(marker="feedback-submit").click()
-            await user.should_see("Original vs. Proposed Revision")
+            await user.should_see("Original vs. Proposed Revision", retries=10)
             provider_calls = model.with_structured_output.return_value.invoke.call_count
             assert provider_calls == (2 if kind == "visual" else 4)
             user.find(marker="accept-revision").click()
             if fail_first_save:
-                await user.should_see("Revision could not be saved.")
+                await user.should_see("Storage is unavailable or invalid.")
                 assert next(iter(user.find(marker="accept-revision").elements)).enabled
                 assert len(list(draft_directory.glob("*.json"))) == 1
                 user.find(marker="accept-revision").click()
@@ -1899,7 +1897,7 @@ def test_two_clients_accept_independent_versions_of_same_parent(
                 user.find(marker="give-feedback").click()
                 user.find(marker="feedback-text").type("Improve the visual.")
                 user.find(marker="feedback-submit").click()
-                await user.should_see("Original vs. Proposed Revision")
+                await user.should_see("Original vs. Proposed Revision", retries=10)
             first.find(marker="accept-revision").click()
             await first.should_see("Revision saved as version 2.")
             await second.should_not_see("Revision saved as version 2.")
@@ -1934,6 +1932,24 @@ def test_generation_responses_api_is_opt_in(generation_setup, monkeypatch, enabl
         knowledge_base_id, "Technical preparation", "New technicians", 10
     )
     options = {"use_responses_api": True} if enabled else {}
-    home_ui.ChatOpenAI.assert_called_once_with(
+    backend.ChatOpenAI.assert_called_once_with(
         model="technical-model", reasoning_effort="low", **options
     )
+
+
+def test_saved_trainings_handles_backend_outage(monkeypatch):
+    from trainly import api_client
+
+    def unavailable(*args, **kwargs):
+        import httpx
+
+        raise httpx.ConnectError("Backend is stopped")
+
+    monkeypatch.setattr(api_client, "_send", unavailable)
+
+    async def scenario():
+        async with user_simulation(root=home_ui.show_saved_trainings) as user:
+            await user.open("/")
+            await user.should_see("Saved trainings could not be loaded. Check the API")
+
+    asyncio.run(scenario())
