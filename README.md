@@ -52,6 +52,10 @@ The application retains citations, highlights evidence gaps, and allows users to
 
 Trainly separates AI reasoning, evidence verification, presentation generation, and persistence into distinct responsibilities.
 
+NiceGUI calls a local FastAPI backend over HTTP. FastAPI owns workflow execution,
+progress and persistence, while NiceGUI retains forms, review dialogs and lesson
+navigation. The same typed HTTP API can serve a future React frontend.
+
 ### Core AI Components
 
 **1. Retrieval-Augmented Generation (RAG) Foundation**
@@ -91,6 +95,7 @@ Accepting saves a new draft version; discarding keeps the current draft. Users c
 | Document Processing | Docling |
 | Vector Database | PostgreSQL, pgvector |
 | User Interface | NiceGUI, Quasar |
+| HTTP Backend | FastAPI, Uvicorn |
 | Data Visualization | Apache ECharts |
 | Draft Persistence | JSON |
 | Development & Testing | uv, pytest, Ruff, mypy |
@@ -183,13 +188,26 @@ docker compose up -d --wait
 
 ### 5. Run Trainly
 
+Start the backend from the existing Trainly data directory (the directory containing
+`.cache/trainly`). It owns the database credentials, AI configuration and persistence:
+
 ~~~bash
+uv run uvicorn trainly.api:app --host 127.0.0.1 --port 8504
+~~~
+
+In a second terminal, start the existing NiceGUI frontend:
+
+~~~bash
+export TRAINLY_API_URL=http://127.0.0.1:8504
 uv run python -m trainly.learner_ui
 ~~~
 
 Open **http://localhost:8503** in your browser.
+The backend's interactive OpenAPI documentation is **http://127.0.0.1:8504/docs**.
+Use one backend process, without `--workers` or automatic reload during jobs.
 
-For detailed configuration, see [NiceGUI Setup and Limitations](docs/learner-ui.md).
+See [HTTP API and workflow usage](docs/api.md) and
+[NiceGUI Setup and Limitations](docs/learner-ui.md).
 
 ---
 

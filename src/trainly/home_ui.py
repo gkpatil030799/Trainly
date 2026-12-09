@@ -2,37 +2,32 @@
 
 import asyncio
 import logging
-import os
 from collections.abc import Callable
 from contextvars import copy_context
 from json import JSONDecodeError
-from typing import Any, cast
+from typing import cast
 from uuid import uuid4
 
-from langchain_openai import ChatOpenAI
 from nicegui import run, ui
 
-from trainly.knowledge_base_documents import list_documents_for_knowledge_base
-from trainly.knowledge_bases import create_knowledge_base, list_knowledge_bases
-from trainly.lesson import Lesson
-from trainly.presentation import PresentationPlan
-from trainly.retrieval import create_engine, create_vector_store
-from trainly.tracing import trace_config, trace_metadata, trace_operation, tracing_configured
-from trainly.training_design import TrainingPlan, TrainingRequest
-from trainly.training_drafts import (
-    TrainingDraft,
+from trainly.api_client import (
+    accept_revision,
+    create_knowledge_base,
+    discard_revision,
+    generate_feedback_proposal,
+    generate_training_plan,
+    list_documents_for_knowledge_base,
+    list_knowledge_bases,
     list_training_drafts,
     load_training_draft,
-    save_training_draft,
-    save_training_revision,
+    save_generated_training,
 )
-from trainly.training_feedback import (
-    TrainingFeedback,
-    interpret_feedback,
-    propose_visual_revision,
-    propose_wording_revision,
-)
-from trainly.training_workflow import TrainingContext, TrainlyState, build_training_workflow
+from trainly.lesson import Lesson
+from trainly.presentation import PresentationPlan
+from trainly.tracing import trace_metadata, trace_operation
+from trainly.training_design import TrainingRequest
+from trainly.training_drafts import TrainingDraft
+from trainly.training_feedback import TrainingFeedback
 from trainly.upload_ui import show_upload_button
 
 logger = logging.getLogger(__name__)
@@ -197,6 +192,9 @@ def create_knowledge_base_dialog(selector: ui.select) -> ui.dialog:
         message = ui.label("").classes("text-red-700 text-sm").mark("kb-create-error")
 
         def submit() -> None:
+            if not name.value or not name.value.strip():
+                message.set_text("Knowledge base name must not be empty")
+                return
             try:
                 record = create_knowledge_base(name.value, description.value or None)
             except (OSError, JSONDecodeError, KeyError, TypeError):
@@ -260,74 +258,6 @@ def show_knowledge_base_selector(state: dict[str, str | None]) -> None:
         ).style("min-height:28px").mark("kb-open-create")
 
 
-@trace_operation("training.generation")
-def generate_training_plan(
-    knowledge_base_id: str,
-    topic: str,
-    target_audience: str,
-    duration_minutes: int,
-    on_progress: Callable[[dict[str, str | None]], None] | None = None,
-    *,
-    additional_instructions: str | None = None,
-) -> tuple[TrainingPlan, Lesson, PresentationPlan | None, TrainingRequest]:
-    schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
-    if not schema_name:
-        raise ValueError("Set TRAINLY_VECTOR_SCHEMA before generating training")
-    engine = create_engine()
-    try:
-        store = create_vector_store(engine, schema_name)
-        api_options: dict[str, Any] = (
-            {"use_responses_api": True}
-            if os.getenv("TRAINLY_USE_RESPONSES_API", "false").lower() == "true"
-            else {}
-        )
-        model = ChatOpenAI(
-            model=os.getenv("TRAINLY_TRAINING_MODEL", "gpt-5.2"),
-            reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
-            **api_options,
-        )
-        result: dict[str, object] = {}
-        inputs: TrainlyState = {
-            "knowledge_base_id": knowledge_base_id,
-            "topic": topic,
-            "target_audience": target_audience,
-            "duration_minutes": duration_minutes,
-        }
-        if additional_instructions and additional_instructions.strip():
-            inputs["additional_instructions"] = additional_instructions
-        for streamed in build_training_workflow().stream(
-            inputs,
-            context=TrainingContext(store=store, model=model, schema_name=schema_name),
-            stream_mode=["custom", "updates"],
-            config=trace_config(),
-        ):
-            # Multiple stream modes yield (mode, payload) pairs in LangGraph's v1 API.
-            mode, event = cast(tuple[str, dict[str, Any]], streamed)
-            if mode == "custom" and on_progress is not None:
-                on_progress(event)
-            elif mode == "updates":
-                for values in event.values():
-                    result.update(values)
-        plan = result.get("training_plan")
-        if not isinstance(plan, TrainingPlan):
-            raise ValueError("The workflow did not return a validated TrainingPlan")
-        lesson = result.get("adapted_lesson")
-        if not isinstance(lesson, Lesson):
-            raise ValueError("The workflow did not return a validated adapted Lesson")
-        presentation = result.get("presentation_plan")
-        request = result.get("training_request")
-        if not isinstance(request, TrainingRequest):
-            raise ValueError("The workflow did not return the original validated TrainingRequest")
-        return (
-            plan,
-            lesson,
-            presentation if isinstance(presentation, PresentationPlan) else None,
-            request,
-        )
-    finally:
-        asyncio.run(engine.close())
-
-
 @trace_operation("training.preview")
 def preview_training(knowledge_base_id: str) -> None:
     storage = ui.context.client.storage
@@ -353,7 +283,6 @@ def preview_training(knowledge_base_id: str) -> None:
     )
 
 
-@trace_operation("draft.save-current")
 def save_current_training(knowledge_base_id: str, run_id: str | None) -> None:
     storage = ui.context.client.storage
     if (
@@ -370,18 +299,9 @@ def save_current_training(knowledge_base_id: str, run_id: str | None) -> None:
         raise ValueError("The completed lesson and validated presentation plan are required.")
     if not isinstance(request, TrainingRequest):
         raise ValueError("The original training request is unavailable. Generate a new draft.")
-    progress = storage.get("training_run", {})
-    save_training_draft(
-        lesson,
-        presentation,
-        request,
-        knowledge_base_id,
-        draft_id=run_id,
-        knowledge_base_name=progress.get("knowledge_base_name"),
-    )
+    save_generated_training(run_id)
 
 
-@trace_operation("draft.reopen")
 def open_saved_training(draft_id: str) -> None:
     try:
         draft = load_training_draft(draft_id)
@@ -415,41 +335,6 @@ def open_saved_training(draft_id: str) -> None:
     storage["saved_training_id"] = str(draft.draft_id)
 
 
-@trace_operation("feedback.proposal")
-def generate_feedback_proposal(
-    draft: TrainingDraft, feedback: TrainingFeedback
-) -> tuple[Lesson, PresentationPlan]:
-    """Dispatch supported feedback in the UI worker without saving or regenerating training."""
-    api_options: dict[str, Any] = (
-        {"use_responses_api": True}
-        if os.getenv("TRAINLY_USE_RESPONSES_API", "false").lower() == "true"
-        else {}
-    )
-    model = ChatOpenAI(
-        model=os.getenv("TRAINLY_TRAINING_MODEL", "gpt-5.2"),
-        reasoning_effort=os.getenv("TRAINLY_TRAINING_REASONING_EFFORT", "medium"),
-        **api_options,
-    )
-    interpretation = interpret_feedback(feedback, draft, model)
-    if interpretation.classification == "unclear_or_unsupported":
-        raise ValueError(interpretation.clarification_question)
-    if interpretation.classification == "visual_presentation_improvement":
-        return draft.lesson.model_copy(deep=True), propose_visual_revision(
-            draft, feedback, interpretation, model
-        )
-    if interpretation.classification != "wording_improvement":
-        raise ValueError("Request only wording or visual improvements for one screen at a time.")
-    schema_name = os.getenv("TRAINLY_VECTOR_SCHEMA")
-    if not schema_name:
-        raise ValueError("Set TRAINLY_VECTOR_SCHEMA to verify wording against original evidence")
-    engine = create_engine()
-    try:
-        store = create_vector_store(engine, schema_name)
-        return propose_wording_revision(draft, feedback, interpretation, store, model)
-    finally:
-        asyncio.run(engine.close())
-
-
 def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
     """Keep submission, temporary proposals and busy state local to this preview's client."""
     from trainly.learner_ui import show_revision_comparison
@@ -459,6 +344,7 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
     if isinstance(previous, ui.dialog) and not previous.is_deleted:
         previous.delete()
     running = False
+    proposal_id: str | None = None
     with ui.dialog().props("maximized persistent").mark("training-feedback") as dialog:
         with ui.card().classes("w-full min-h-full p-6 gap-4"):
             ui.label("Give Feedback").classes("text-2xl font-bold")
@@ -477,18 +363,27 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
             comparison = ui.column().classes("w-full").mark("feedback-comparison")
 
             def clear_proposal() -> None:
+                nonlocal proposal_id
+                if proposal_id is not None:
+                    try:
+                        discard_revision(proposal_id)
+                    except ValueError as error:
+                        message.set_text(str(error))
+                        return
+                    proposal_id = None
                 comparison.clear()
                 message.set_text("")
 
             screen.on_value_change(clear_proposal)
             text.on_value_change(clear_proposal)
 
-            @trace_operation("feedback.revision")
             async def submit() -> None:
-                nonlocal running
+                nonlocal running, proposal_id
                 if running:
                     return
                 clear_proposal()
+                if proposal_id is not None:
+                    return
                 if screen.value not in range(1, len(draft.lesson.screens) + 1):
                     message.set_text("Select a screen and enter feedback.")
                     return
@@ -508,24 +403,26 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
                     control.disable()
                 message.set_text("Interpreting feedback and preparing a verified proposal…")
                 try:
-                    result = (
-                        await run.io_bound(
-                            copy_context().run, generate_feedback_proposal, draft, feedback
-                        )
-                        if tracing_configured()
-                        else await run.io_bound(generate_feedback_proposal, draft, feedback)
-                    )
+                    result = await run.io_bound(generate_feedback_proposal, feedback)
                     if dialog.is_deleted:
+                        if result is not None:
+                            discard_revision(str(result.proposal_id))
                         return
                     if result is None:
                         raise ValueError("Revision was interrupted. Please retry.")
-                    lesson, plan = result
+                    proposal_id = str(result.proposal_id)
+                    lesson, plan = result.lesson, result.presentation_plan
                     with comparison:
                         show_revision_comparison(
                             draft.lesson, draft.presentation_plan, lesson, plan, number
                         )
                         if lesson != draft.lesson or plan != draft.presentation_plan:
-                            show_revision_acceptance(draft, lesson, plan, feedback)
+
+                            def accepted() -> None:
+                                nonlocal proposal_id
+                                proposal_id = None
+
+                            show_revision_acceptance(proposal_id, accepted)
                     if lesson == draft.lesson and plan == draft.presentation_plan:
                         message.set_text(
                             "No supported change was proposed. The saved draft is unchanged."
@@ -553,38 +450,34 @@ def show_training_feedback(draft: TrainingDraft, screen_number: int) -> None:
                 button = ui.button("Preview Revision", on_click=submit).mark("feedback-submit")
                 ui.button(
                     "Discard / Close",
-                    on_click=lambda: discard_feedback(dialog, str(draft.draft_id)),
+                    on_click=lambda: discard_feedback(dialog, str(draft.draft_id), proposal_id),
                 ).props("flat no-caps").mark("feedback-discard")
     storage["training_feedback_dialog"] = dialog
     dialog.open()
 
 
-@trace_operation("feedback.discard")
-def discard_feedback(dialog: ui.dialog, draft_id: str) -> None:
+def discard_feedback(dialog: ui.dialog, draft_id: str, proposal_id: str | None = None) -> None:
+    if proposal_id is not None:
+        try:
+            discard_revision(proposal_id)
+        except ValueError as error:
+            ui.notify(str(error), type="warning")
     dialog.delete()
 
 
 def show_revision_acceptance(
-    parent: TrainingDraft, lesson: Lesson, plan: PresentationPlan, feedback: TrainingFeedback
+    proposal_id: str,
+    on_accepted: Callable[[], None] | None = None,
 ) -> None:
     """Bind an idempotent save action to this exact proposal, independent of later form edits."""
-    identifier = str(uuid4())
+    identifier = proposal_id
     message = ui.label("").mark("accept-revision-message")
 
     def accept() -> None:
         if button.is_deleted:
             return
         try:
-            if feedback.screen_number is None:
-                raise ValueError("Select one screen before accepting a revision")
-            saved = save_training_revision(
-                str(parent.draft_id),
-                lesson,
-                plan,
-                feedback.feedback_text,
-                feedback.screen_number,
-                draft_id=identifier,
-            )
+            saved = accept_revision(identifier)
         except OSError:
             message.set_text("Revision could not be saved. Check storage permissions and retry.")
         except ValueError as error:
@@ -595,6 +488,8 @@ def show_revision_acceptance(
             )
             button.disable()
             reopen.set_visibility(True)
+            if on_accepted is not None:
+                on_accepted()
 
     with ui.row():
         button = ui.button("Accept Revision", on_click=accept).mark("accept-revision")
@@ -613,10 +508,10 @@ def show_saved_trainings() -> None:
     ):
         try:
             drafts, unreadable = list_training_drafts()
-        except OSError:
-            ui.label("Saved trainings could not be loaded. Check the storage directory.").classes(
-                "text-red-700"
-            )
+        except (OSError, ValueError):
+            ui.label(
+                "Saved trainings could not be loaded. Check the API and storage directory."
+            ).classes("text-red-700")
             return
         for name in unreadable:
             ui.label(f"Unavailable saved draft: {name} (invalid or unreadable file)").classes(
@@ -824,6 +719,7 @@ def show_training_dialog(
                         int(duration.value),
                         queue_progress,
                         additional_instructions=instructions.value,
+                        run_id=run_id,
                     )
                     if result is None:
                         raise RuntimeError("Training generation was interrupted")

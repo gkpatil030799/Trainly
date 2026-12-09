@@ -1,8 +1,9 @@
 # NiceGUI dashboard and learner interface
 
 The dashboard links to a read-only interface for the existing `Lesson` schema.
-PDF uploads call the existing ingestion/indexing workflow; lesson viewing itself
-does not need a database or API key. The Streamlit viewer is unchanged.
+PDF uploads and author operations call the existing services through FastAPI;
+lesson rendering itself does not need a database or API key. The Streamlit viewer
+is unchanged. See [HTTP API setup and endpoints](api.md).
 
 ## Launch
 
@@ -10,17 +11,24 @@ does not need a database or API key. The Streamlit viewer is unchanged.
 uv sync --locked
 ```
 
-Place your existing Lesson JSON at `output/lesson.json` (generated outputs stay out
-of Git), then run:
+Start the backend from the directory containing your existing `.cache/trainly` data:
 
 ```bash
+uv run uvicorn trainly.api:app --host 127.0.0.1 --port 8504
+```
+
+In a second terminal, run:
+
+```bash
+export TRAINLY_API_URL=http://127.0.0.1:8504
 uv run python -m trainly.learner_ui
 ```
 
 Open `http://localhost:8503` on the computer running that command. A custom file can
 be selected with `TRAINLY_LESSON_PATH`; `TRAINLY_LEARNER_PORT` overrides the default port.
 The homepage is `/`; Training Modules at `/training-modules` links to the configured
-lesson at `/learn`.
+lesson at `/learn`. That optional static page reads `output/lesson.json` by default;
+generated previews and Saved Trainings use the HTTP backend.
 
 ```bash
 TRAINLY_LESSON_PATH=/path/to/lesson.json uv run python -m trainly.learner_ui
@@ -38,7 +46,8 @@ uv run python -m trainly.learner_ui
 The homepage uses Trainly's existing blue/navy theme and branding with a desktop
 sidebar, three linked summary cards, one training action area and one Current Run card.
 On mobile the native drawer starts closed and can be opened from the menu button.
-The Knowledge Base selector calls `list_knowledge_bases()` from the local catalog.
+The Knowledge Base selector calls the API client; FastAPI reuses
+`list_knowledge_bases()` from the local catalog.
 It displays names and binds UUID values to page-local `selected_knowledge_base_id`
 state. Selection remains during interactions on that page and is isolated between
 clients; reloading or leaving the homepage resets it. Empty catalogs show
@@ -46,7 +55,7 @@ clients; reloading or leaving the homepage resets it. Empty catalogs show
 disable the selector. Catalog files are never read or parsed directly by the UI.
 
 The compact **Create Knowledge Base** button opens a name/optional-description
-dialog. Create uses the existing catalog function, reloads the dropdown, and
+dialog. Create calls the API's existing catalog service, reloads the dropdown, and
 selects the new UUID. Empty and duplicate names show validation messages; save
 errors keep the dialog open. Cancel closes it without saving or changing selection.
 If saving succeeds but refreshing fails, the dialog reports that distinction and
@@ -62,19 +71,20 @@ dedicated pages explaining these limitations.
 
 Select a knowledge base, then choose **Add Documents**. The native NiceGUI
 dialog accepts one PDF at a time, bounded by `MAX_PDF_SIZE`. Processing happens
-in a background thread, preserving the homepage layout and keeping the event loop
-responsive. The selected knowledge base is captured at the start of each upload.
+in the backend worker, preserving the homepage layout and keeping the event loop
+responsive while NiceGUI polls over HTTP in its own background thread. The selected
+knowledge base is captured at the start of each upload.
 
-For uploads, configure the existing `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`,
+On the backend, configure the existing `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`,
 `POSTGRES_USER`, `POSTGRES_PASSWORD`, `OPENAI_API_KEY` and `TRAINLY_VECTOR_SCHEMA`
 environment variables. The schema must already exist. The existing
 `setup_vector_store()` opens or initializes its LangChain vector table. Processing
 may download Docling models and make billable embedding API calls when caches
 are missing. No external services are called merely by viewing the page.
 
-The UI saves the upload in a temporary directory, calls `register_uploaded_document()`,
-and removes that temporary file after registration. The registered UUID-named copy
-remains. It calls `process_uploaded_document()` through the existing PostgreSQL and
+The UI sends its temporary uploaded PDF to FastAPI. The backend calls
+`register_uploaded_document()` and removes its temporary transfer copy after processing.
+The registered UUID-named copy remains. It calls `process_uploaded_document()` through the existing PostgreSQL and
 OpenAI setup, then `assign_document_to_knowledge_base()` only after processing
 succeeds. Registration validates the PDF's actual contents, not just its suffix.
 Client and server-side handler checks enforce the configured file-size limit.
@@ -102,7 +112,7 @@ errors are reported when its existing workflow resolves that KB's sources.
 
 Select a knowledge base and click **Generate Training**. The dialog requires a
 topic, target audience and a positive whole-number duration in minutes. Native
-NiceGUI validation checks the fields before starting services. The worker passes
+NiceGUI validation checks the fields before starting services. The backend worker passes
 the four KB input values to the existing LangGraph workflow using its injected
 vector store/model and matching schema. Model and database clients are initialized
 outside the graph node using the existing connection helpers.
@@ -124,7 +134,8 @@ Use the same PostgreSQL/OpenAI variables as uploads, plus these optional setting
 
 After submission, the form gives way to three actual workflow stages: Training
 Design, Adaptation & Verification, and Learning Experience. Generation runs through
-NiceGUI's `run.io_bound()`. Submit is disabled while running; Close stays enabled.
+the backend worker; NiceGUI's `run.io_bound()` starts the HTTP request and polls
+its run ID. Submit is disabled while running; Close stays enabled.
 The homepage's Current Run remains visible, and **Generate Training** or **View
 progress** reopens the same running dialog. Other clients remain independent.
 No model call is made merely by opening the dialog. Actual generation can incur
