@@ -1,7 +1,10 @@
-"""Official source documents maintained by the project."""
+"""Shared application settings and configured source documents."""
 
 from dataclasses import dataclass
 from pathlib import Path
+
+DEFAULT_SEMANTIC_TOP_K = 12
+DEFAULT_CONTINUATION_TOP_K = 5
 
 MAX_PDF_SIZE = 25 * 1024 * 1024
 KNOWLEDGE_BASE_CATALOG_PATH = Path(".cache/trainly/knowledge_bases.json")

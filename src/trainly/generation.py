@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage
 from langchain_openai import ChatOpenAI
 from langchain_postgres import PGVectorStore
 
+from trainly.config import DEFAULT_SEMANTIC_TOP_K
 from trainly.retrieval import retrieve_chunks
 from trainly.tracing import trace_config, trace_operation
 
@@ -88,7 +89,7 @@ def answer_question(
     question: str,
     store: PGVectorStore,
     model: ChatOpenAI,
-    top_k: int = 5,
+    top_k: int = DEFAULT_SEMANTIC_TOP_K,
     edition: str | None = None,
 ) -> dict[str, object]:
     """Coordinate retrieval and generation without changing either component."""

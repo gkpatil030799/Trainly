@@ -144,3 +144,49 @@ def test_continuation_cannot_change_selected_source_version(
     with pytest.raises(ValueError, match="selected document version"):
         search.invoke({"continue_from": anchor})
     following.assert_not_called()
+
+
+@pytest.mark.parametrize("continuation,expected", [(False, 12), (True, 5)])
+def test_omitted_tool_limit_uses_the_correct_retrieval_mode_default(
+    monkeypatch, selected, chunks, continuation, expected
+):
+    semantic = MagicMock(return_value=chunks)
+    following = MagicMock(return_value=chunks)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", semantic)
+    monkeypatch.setattr(training_tools, "retrieve_following_chunks", following)
+    store = MagicMock()
+    search = training_tools.create_retrieval_tool(store, selected)
+    args = (
+        {"continue_from": source_citation(chunks[0]).model_dump()}
+        if continuation
+        else {"query": "Technical question?"}
+    )
+    assert search.invoke(args) == chunks
+    if continuation:
+        following.assert_called_once_with(source_citation(chunks[0]), store, top_k=expected)
+        semantic.assert_not_called()
+    else:
+        semantic.assert_called_once_with(
+            "Technical question?", store, top_k=expected, source_versions=[selected[0].model_dump()]
+        )
+        following.assert_not_called()
+    description = " ".join(search.description.split())
+    assert "semantic searches return up to 12 chunks" in description
+    assert "continuation reads return up to 5 chunks" in description
+
+
+@pytest.mark.parametrize("top_k", [1, 5, 12, 15])
+@pytest.mark.parametrize("continuation", [False, True])
+def test_explicit_tool_limits_are_preserved(monkeypatch, selected, chunks, top_k, continuation):
+    semantic = MagicMock(return_value=chunks)
+    following = MagicMock(return_value=chunks)
+    monkeypatch.setattr(training_tools, "retrieve_chunks", semantic)
+    monkeypatch.setattr(training_tools, "retrieve_following_chunks", following)
+    search = training_tools.create_retrieval_tool(MagicMock(), selected)
+    args = {"top_k": top_k, "query": "Technical question?"}
+    if continuation:
+        args["continue_from"] = source_citation(chunks[0]).model_dump()
+    assert search.invoke(args) == chunks
+    called = following if continuation else semantic
+    assert called.call_args.kwargs["top_k"] == top_k
+    (semantic if continuation else following).assert_not_called()
