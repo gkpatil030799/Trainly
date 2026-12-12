@@ -100,7 +100,7 @@ def test_agent_uses_official_factory_existing_tool_and_training_plan_schema(
     retrieve.assert_called_once_with(
         "Preparation evidence?",
         store,
-        top_k=5,
+        top_k=12,
         source_versions=[training_request.selected_sources[0].model_dump()],
     )
 

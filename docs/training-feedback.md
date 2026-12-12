@@ -44,9 +44,14 @@ the function raises an error and leaves the audit available for review.
 
 Grounding checks are fallible. These outputs remain drafts for human review.
 
+Semantic retrieval defaults to **12 chunks** through the direct retrieval function,
+the training evidence tool and the question-answer wrapper. Explicit `top_k` values
+are preserved. The defaults live in `config.py`; evaluation cutoffs are independent.
+
 For complete timelines and ordered lists, the existing retrieval tool also accepts
 `continue_from`, an exact source citation. It reads the next `top_k` indexed chunks
-through stored sequence links, without query embeddings. The agent can discover
+through stored sequence links, without query embeddings; its omitted limit remains
+**5 chunks**. The agent can discover
 items that are not similar enough to appear in a semantic top-K result. It must
 inspect the introduction and section boundary before claiming complete coverage.
 Searches and continuations share the existing six-call limit and selected source

@@ -219,7 +219,7 @@ def test_continuation_recovers_sparse_ordered_items_omitted_by_top_k(monkeypatch
     assert missing <= {r["chunk_id"] for r in following}
     assert following == linked_records[1:]
     retrieve.assert_called_once_with(
-        "Complete ordered milestones", store, top_k=5, source_versions=[version.model_dump()]
+        "Complete ordered milestones", store, top_k=12, source_versions=[version.model_dump()]
     )
     store.similarity_search_with_relevance_scores.assert_not_called()
 
@@ -397,7 +397,7 @@ def test_empty_edition_survives_source_filter_and_exact_citation_lookup(records)
     assert source_citation(results[0]) == citation
     store.similarity_search_with_relevance_scores.assert_called_once_with(
         "Technical question?",
-        k=5,
+        k=12,
         filter={"$and": [{"embedding_model": MODEL}, {"$or": [version]}]},
     )
     assert retrieve_cited_chunks([citation], store) == [record]
@@ -414,3 +414,40 @@ def test_unknown_edition_does_not_match_a_replacement_label(records):
     ]
     with pytest.raises(ValueError, match="requested citation identities"):
         retrieve_cited_chunks([source_citation(record)], store)
+
+
+def test_default_semantic_limit_is_12_and_preserves_backend_ranking():
+    store = MagicMock()
+    ranked = [
+        (Document(page_content=f"Evidence {i}", metadata={"chunk_id": f"chunk-{i}"}), 0.9 - i / 100)
+        for i in range(15)
+    ]
+    store.similarity_search_with_relevance_scores.side_effect = lambda question, *, k, filter: (
+        ranked[:k]
+    )
+    results = retrieve_chunks("Technical question?", store)
+    assert len(results) == 12
+    assert results == [
+        {**doc.metadata, "text": doc.page_content, "similarity": score}
+        for doc, score in ranked[:12]
+    ]
+    store.similarity_search_with_relevance_scores.assert_called_once_with(
+        "Technical question?", k=12, filter={"embedding_model": MODEL}
+    )
+
+
+def test_default_continuation_stops_after_five_following_chunks(linked_records):
+    rows = [
+        {
+            **linked_records[0],
+            "chunk_id": f"point-{i}",
+            "chunk_order": i + 1,
+            "previous_chunk_id": f"point-{i - 1}" if i else None,
+            "next_chunk_id": f"point-{i + 1}" if i < 7 else None,
+        }
+        for i in range(8)
+    ]
+    store = linked_store(rows)
+    assert retrieve_following_chunks(source_citation(rows[0]), store) == rows[1:6]
+    assert store.get_by_ids.call_count == 6
+    store.similarity_search_with_relevance_scores.assert_not_called()

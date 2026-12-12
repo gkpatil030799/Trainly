@@ -12,6 +12,7 @@ from langchain_postgres import PGEngine, PGVectorStore
 from langchain_postgres.v2.indexes import DistanceStrategy
 from sqlalchemy import URL
 
+from trainly.config import DEFAULT_CONTINUATION_TOP_K, DEFAULT_SEMANTIC_TOP_K
 from trainly.embeddings import DIMENSIONS, MODEL, AsyncTracedEmbeddingClient, TracedEmbeddingClient
 from trainly.tracing import trace_operation
 from trainly.training_design import SourceCitation
@@ -104,7 +105,7 @@ def retrieve_cited_chunks(
 def retrieve_following_chunks(
     anchor: SourceCitation,
     store: PGVectorStore,
-    top_k: int = 5,
+    top_k: int = DEFAULT_CONTINUATION_TOP_K,
 ) -> list[dict[str, object]]:
     """Read the next indexed source chunks using verified links, without embeddings."""
     if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
@@ -146,7 +147,7 @@ def retrieve_following_chunks(
 def retrieve_chunks(
     question: str,
     store: PGVectorStore,
-    top_k: int = 5,
+    top_k: int = DEFAULT_SEMANTIC_TOP_K,
     edition: str | None = None,
     *,
     source_versions: list[dict[str, str]] | None = None,

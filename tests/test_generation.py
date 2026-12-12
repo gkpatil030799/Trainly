@@ -133,3 +133,12 @@ def test_uncertainty_is_preserved_and_provider_errors_propagate(chunks, model, m
     model.invoke.side_effect = RuntimeError("Model unavailable")
     with pytest.raises(RuntimeError, match="unavailable"):
         generation.answer_question("Technical question?", MagicMock(), model)
+
+
+def test_answer_workflow_uses_semantic_default_12_without_override(model, monkeypatch):
+    retrieve = MagicMock(return_value=[])
+    monkeypatch.setattr(generation, "retrieve_chunks", retrieve)
+    store = MagicMock()
+    generation.answer_question("Technical question?", store, model)
+    retrieve.assert_called_once_with("Technical question?", store, top_k=12, edition=None)
+    model.invoke.assert_not_called()
