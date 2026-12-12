@@ -1,0 +1,3607 @@
+[
+  {
+    "id": "R01",
+    "query": "My personal stop adds $92 to the round trip. What evidence should I keep and who pays?",
+    "output": [
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Build the report"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 124,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+        "text_sha256": "a8f9d7c79ec7ff04938c230314832aa86359e715245ac46e1c6f9976fb79a530",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Build the report\nAttach the travel authorization and any special approvals. Enter the date, vendor, business purpose, amount and currency for each charge. Match company card transactions and label costs you paid yourself.\nAirfare, lodging or car rental, Evidence to attach = Always attach an itemized receipt, regardless of price.. Other purchases, Evidence to attach = Attach an itemized receipt at $25 or more per purchase. Use the USD value after conversion.. Mileage and meal allowances, Evidence to attach = Attach the mileage log or the daily meal calculation. Do not submit meal receipts for per diem.",
+        "similarity": 0.5419796204424263
+      },
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/27"
+        ],
+        "section_headings": [
+          "Send the record"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 37,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "9cdcc5ada4b863695e83a2d8f9961c742bfc2416333b3e36928dc47fb707c685",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Send the record\nAttach the log to the trip report. Identify who paid for parking or tolls. Finance reimburses only the share you paid personally, plus eligible mileage.",
+        "similarity": 0.5229406159584024
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:7",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/21"
+        ],
+        "section_headings": [
+          "Keep the evidence together"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 45,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:8",
+        "text_sha256": "532c39d8b358d4b59e01512142ca41788e0250e3206130809c41c9feef5f8585",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Keep the evidence together\nFor an unfamiliar transaction, retain the merchant description, amount and issuer reference. For a personal purchase, retain confirmation of repayment. Do not present either as an eligible out-of-pocket expense.",
+        "similarity": 0.5158150204122789
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Check the report against the trip"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 93,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:8",
+        "text_sha256": "f0d0e00259621f0bd0e518a21f60e4810fff75cd0a73e9ccf0c3400294831f17",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Check the report against the trip\nPurpose and scope, What to look for = Compare business dates and locations to the approved itinerary. Exclude personal days and companion costs.. Limits and evidence, What to look for = Check nightly rates, provided meals, mileage logs and receipts. Confirm that every exception has a written decision.. Who paid, What to look for = Compare card lines with personal claims. Look for refunds and credits before recommending payment.",
+        "similarity": 0.510167050285541
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Get the trip approved"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "text_sha256": "f67c24696e25dc4df734e81bd53e4e8e9a0678f0cf6e50d96bc1eddb606d01a5",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Get the trip approved\nBuild one estimate for the whole trip. A prepaid room or flight still counts toward the total, even when you expect no personal reimbursement.",
+        "similarity": 0.5064406167628925
+      }
+    ],
+    "trace_id": "4589900d4c936ffb1b3e3222d19e6c3a",
+    "status": "ok",
+    "elapsed_seconds": 1.2808614509995095
+  },
+  {
+    "id": "R02",
+    "query": "After a canceled client meeting the hotel returned $115 to me after Finance had paid me. What are my deadlines?",
+    "output": [
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:9",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "A deposit comes back after payment"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 57,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:8",
+        "next_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:10",
+        "text_sha256": "9c4ff69b54952beb0eb2ecc17d92463e71eaf6a49600b6c5e926022bf4e25a83",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A deposit comes back after payment\nFinance reimbursed your $180 hotel deposit. After the meeting was canceled, the hotel refunded $150 and kept an unavoidable $30 fee. Report the refund and return $150. The company bears the $30.",
+        "similarity": 0.6392789213078508
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:5",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/12"
+        ],
+        "section_headings": [
+          "Review and payment"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 39,
+        "context_uncertain": false,
+        "chunk_order": 5,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:6",
+        "text_sha256": "0e9c04d0ad5b9daac16cb57a02621176a66d1581205ec6c622ccab9dcc6cea2a",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Review and payment\nAfter final Finance approval, Finance pays eligible out-of-pocket costs, mileage and meal allowances within five business days. Reconcile company-paid items without claiming them again.",
+        "similarity": 0.542926612604868
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:9",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "If a provider returns money"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 39,
+        "context_uncertain": true,
+        "chunk_order": 9,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:8",
+        "next_chunk_id": null,
+        "text_sha256": "3ecc19243bf27d5c922e339b4c6e3acb14919169f7a76f65e2051f766037977b",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "If a provider returns money\nMatch the refund to the original payment method. Use PC-TE-01 for cancellations and for overpayments that Finance has already reimbursed.",
+        "similarity": 0.524611243153516
+      },
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:7",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/21",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Record a cancellation"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 113,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:6",
+        "next_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:8",
+        "text_sha256": "a2747b0525e80c582e5a195b3af0e1cab13356268cbf5ff015f556cbf26da55a",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Record a cancellation\nCancel promptly with the provider. Within two business days of cancellation, log the reason, confirmation and all fees, refunds or credits in the portal. PC-TE-01 explains who pays cancellation fees and how to handle refunds.\nRefund, How to record it = Match it to the original payment method. Reduce the eligible claim by the refunded amount.. Company-funded credit, How to record it = Record the named traveler, value and expiration date. The credit belongs to Penguin & Co. Reserve it for company travel.",
+        "similarity": 0.523628851959874
+      },
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:8",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/23"
+        ],
+        "section_headings": [
+          "Reconcile the refund"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 57,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:7",
+        "next_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:9",
+        "text_sha256": "69c7de2b1c1e8cb4e7cc52eec22756d9e2bfbafa697c502b535dbf5f13bf50ef",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Reconcile the refund\nRefunds go to the original payment method. Claim only the net eligible amount. If Finance already reimbursed you, notify Finance within two business days of the refund and return the overpayment within five business days of that same refund.",
+        "similarity": 0.5234006577381808
+      }
+    ],
+    "trace_id": "d9a3fda4051a5829485675a3b072c7cc",
+    "status": "ok",
+    "elapsed_seconds": 0.7222455590090249
+  },
+  {
+    "id": "R03",
+    "query": "A domestic trip costs $2,150 plus $350 prepaid. No exceptions. Whose sign-off is required?",
+    "output": [
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10",
+          "#/texts/11"
+        ],
+        "section_headings": [
+          "A prepaid flight changes the route"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 49,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:5",
+        "text_sha256": "f1c7dd0958a9f2d7263b16cf90690479b336b9297738215f441fc673a1314a54",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A prepaid flight changes the route\nA domestic visit has $1,900 of estimated remaining costs and a $700 prepaid ticket.\nThe $2,600 total requires both a manager and a director. Include the prepaid ticket only once.",
+        "similarity": 0.65870748510825
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Get the trip approved"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "text_sha256": "f67c24696e25dc4df734e81bd53e4e8e9a0678f0cf6e50d96bc1eddb606d01a5",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Get the trip approved\nBuild one estimate for the whole trip. A prepaid room or flight still counts toward the total, even when you expect no personal reimbursement.",
+        "similarity": 0.5866773421693408
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Prepare the request"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 131,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "text_sha256": "8f4fe6ede54331836681fb68f250f286b27748f8b318cda75856f87adcc2b66e",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Prepare the request\nIn the Penguin Expense Portal, enter the business purpose, dates, destinations and cost center. Add the estimated cost of bookings, taxes, fees, allowances and prepaid items. Attach quotes and flag every exception before submitting.\nDomestic, $2,500 or less, Who must approve? = Your direct manager checks the business need and budget.. Domestic, over $2,500, Who must approve? = Your manager approves first. A department director reviews next.. International, any cost, Who must approve? = Your manager and then a department director must approve. See PC-TE-01 for destination rules.",
+        "similarity": 0.5858993904777958
+      },
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Define the business trip"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 101,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:1",
+        "next_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+        "text_sha256": "7e4044cf03ec21c8197f37e4822963c2511927d85fd154884e84aa580fe15fc2",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Define the business trip\nPenguin & Co. covers necessary business expenses on approved employee trips. This policy excludes relocation and contractor travel. All limits use U.S. dollars.\nOnly the 50 U.S. states and Washington, D.C., Trip classification = Domestic. The estimated trip cost determines the approval route in PC-TE-02.. Any destination outside that area, Trip classification = International. Include every business stop in the same request, even on a partly domestic itinerary.",
+        "similarity": 0.5435839771987655
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:2",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/5"
+        ],
+        "section_headings": [
+          "Before approving a trip"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 44,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:1",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+        "text_sha256": "26751365af76e7c5e92663cbb061cfa13c94eeb2a084adde6b360c2c6b1900c6",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Before approving a trip\nVerify the business dates, destinations, cost center and total estimate. Include prepaid expenses. PC-TE-02 defines the approval route. Review exception evidence separately and record exactly what you recommend.",
+        "similarity": 0.5364308577711612
+      }
+    ],
+    "trace_id": "732b910a8913dc4ca967e9e3ce8ab0f1",
+    "status": "ok",
+    "elapsed_seconds": 0.5381249600031879
+  },
+  {
+    "id": "R04",
+    "query": "An outage requires immediate travel to Mexico. Who can clear booking and what is still due?",
+    "output": [
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/24"
+        ],
+        "section_headings": [
+          "A short-notice site visit"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 47,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:9",
+        "text_sha256": "cf62aff62ab80eb2781d70bb340f0123672fa21cd0a90c21ab8ba5081457c776",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A short-notice site visit\nAn urgent outage requires an immediate visit abroad. Your manager emails clearance. You may book standard travel, then file the request on time and route it for manager and director review. Keep the email attached.",
+        "similarity": 0.5543488960443027
+      },
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:6",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "When the trip is canceled"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 25,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:5",
+        "next_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:7",
+        "text_sha256": "7a38e5abe0b8e30948f372fb26a1a4a2c742ff2d1b43c1c1e150c164951a2361",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "When the trip is canceled\nCancel promptly with each provider. Canceling a flight may leave the hotel and rental car reservations open.",
+        "similarity": 0.5028016653205665
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/22",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Respond to an urgent business disruption"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 117,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+        "text_sha256": "21405e3b922be0c0ecdcfb64a84755e052ec4df89e7717c0a7adb289fbd523b7",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Respond to an urgent business disruption\nUse the emergency process only when waiting for ordinary approval would prevent a business response. Late planning does not qualify.\nBefore booking, What to do = Get written clearance by email or portal from your manager or registered delegate. Save the message.. Before special spending, What to do = Obtain the usual advance approvals for business class, a conference room above the cap or a rental car.. Within one business day of the first booking, What to do = File the full request and clearance in the portal. Complete the usual chain, including any director review.",
+        "similarity": 0.4896375911171136
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/8"
+        ],
+        "section_headings": [
+          "Separate the trip from special purchases"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 48,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+        "text_sha256": "90d63e618cbf9d2d1b3da35fca1aec1e6549223e8a5f3c5b9b4187bf39c3b80f",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Separate the trip from special purchases\nWait for all required decisions before booking. Business class and conference rooms above the cap each require a manager recommendation and explicit written director approval. See PC-TE-03 and PC-TE-09 for eligibility.",
+        "similarity": 0.4532182678084865
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/21",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Request the exception before booking"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 103,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "text_sha256": "b748e569a6baecace884c112ddcd2eacbb6eca0f8ba2eb2583cfdaba07155dc4",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Request the exception before booking\nAttach the official event rate, dates and business reason in the portal. Explain why staying at the venue matters. Obtain the manager's recommendation and the director's written approval for the specific rate under PC-TE-09.\nApproved in writing, How to proceed = Book at the approved published rate. Retain the approval alongside the hotel confirmation.. Pending or denied, How to proceed = Choose a room within the limit or bear the excess yourself. General trip approval cannot cover the excess.",
+        "similarity": 0.4350973793461197
+      }
+    ],
+    "trace_id": "4e43ba6f12902f479406936a263e2157",
+    "status": "ok",
+    "elapsed_seconds": 0.6093762910168152
+  },
+  {
+    "id": "R05",
+    "query": "My domestic request was approved at $2,400. Adding a $180 fee increases the estimate. Can I book now?",
+    "output": [
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Prepare the request"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 131,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "text_sha256": "8f4fe6ede54331836681fb68f250f286b27748f8b318cda75856f87adcc2b66e",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Prepare the request\nIn the Penguin Expense Portal, enter the business purpose, dates, destinations and cost center. Add the estimated cost of bookings, taxes, fees, allowances and prepaid items. Attach quotes and flag every exception before submitting.\nDomestic, $2,500 or less, Who must approve? = Your direct manager checks the business need and budget.. Domestic, over $2,500, Who must approve? = Your manager approves first. A department director reviews next.. International, any cost, Who must approve? = Your manager and then a department director must approve. See PC-TE-01 for destination rules.",
+        "similarity": 0.5237546401398905
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/21",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Request the exception before booking"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 103,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "text_sha256": "b748e569a6baecace884c112ddcd2eacbb6eca0f8ba2eb2583cfdaba07155dc4",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Request the exception before booking\nAttach the official event rate, dates and business reason in the portal. Explain why staying at the venue matters. Obtain the manager's recommendation and the director's written approval for the specific rate under PC-TE-09.\nApproved in writing, How to proceed = Book at the approved published rate. Retain the approval alongside the hotel confirmation.. Pending or denied, How to proceed = Choose a room within the limit or bear the excess yourself. General trip approval cannot cover the excess.",
+        "similarity": 0.49555112913982624
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/texts/7"
+        ],
+        "section_headings": [
+          "Before you book"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 74,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+        "text_sha256": "d1aa8d409212453617a1034c2a896eadebc9cf4d5f8f28ac91d0eabb2eab67ee",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Before you book\nFor a conference hotel above the cap, attach the published event rate and business reason. Obtain specific approval before booking. Without that approval you bear the excess room cost. Use PC-TE-04 to check the nightly limit.\nFor business class, check each flight against PC-TE-03 before requesting approval. General trip approval is insufficient for either exception.",
+        "similarity": 0.49204152001510715
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Get the trip approved"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "text_sha256": "f67c24696e25dc4df734e81bd53e4e8e9a0678f0cf6e50d96bc1eddb606d01a5",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Get the trip approved\nBuild one estimate for the whole trip. A prepaid room or flight still counts toward the total, even when you expect no personal reimbursement.",
+        "similarity": 0.4685633522245569
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10",
+          "#/texts/11"
+        ],
+        "section_headings": [
+          "A prepaid flight changes the route"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 49,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:5",
+        "text_sha256": "f1c7dd0958a9f2d7263b16cf90690479b336b9297738215f441fc673a1314a54",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A prepaid flight changes the route\nA domestic visit has $1,900 of estimated remaining costs and a $700 prepaid ticket.\nThe $2,600 total requires both a manager and a director. Include the prepaid ticket only once.",
+        "similarity": 0.4566229394320356
+      }
+    ],
+    "trace_id": "c6faa453778517ff12fce96e97595804",
+    "status": "ok",
+    "elapsed_seconds": 0.6394010279909708
+  },
+  {
+    "id": "R06",
+    "query": "Do consecutive flights of 8 hours and 3 hours qualify for a premium cabin if the layover is 2 hours?",
+    "output": [
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:3",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/8"
+        ],
+        "section_headings": [
+          "Read each leg separately"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:2",
+        "next_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:4",
+        "text_sha256": "c578aaf020022ac67aa47843e8ace2a54c4bfbc70fb418a44b496a5857ebc635",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Read each leg separately\nUse the scheduled duration of each individual flight. Never add connecting flights or layovers together. A longer segment does not qualify the connecting flight for an upgrade.",
+        "similarity": 0.5398447922713951
+      },
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:2",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Start with economy"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 86,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:1",
+        "next_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:3",
+        "text_sha256": "1b41f75d8b7cc42a35089b25bf079fe2cbec2d2c84f52a13483da42469c9e372",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Start with economy\nBook the lowest available economy fare that meets the approved schedule. A preferred seat or departure time alone does not change the comparison. First class is ineligible.\nEight hours or less, Business-class decision = Use economy. A flight scheduled for exactly eight hours does not qualify.. More than eight hours, Business-class decision = The segment is eligible for consideration. Obtain a manager recommendation and written director approval before purchase.",
+        "similarity": 0.535649183463957
+      },
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:4",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "A long itinerary with a short connection"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 47,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:3",
+        "next_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:5",
+        "text_sha256": "bd211cc02c18161c06afed8c9e6f5f37023217f6e0dcbaa50bdc24b194077a6e",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A long itinerary with a short connection\nThe first leg takes nine hours. The second takes two. You may request business class on the first flight only. Choose economy for the connection, even if the director approved the international trip.",
+        "similarity": 0.49134273028010145
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/8"
+        ],
+        "section_headings": [
+          "Separate the trip from special purchases"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 48,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+        "text_sha256": "90d63e618cbf9d2d1b3da35fca1aec1e6549223e8a5f3c5b9b4187bf39c3b80f",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Separate the trip from special purchases\nWait for all required decisions before booking. Business class and conference rooms above the cap each require a manager recommendation and explicit written director approval. See PC-TE-03 and PC-TE-09 for eligibility.",
+        "similarity": 0.4467269721646727
+      },
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:4",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "A weekend extension"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 47,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+        "next_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:5",
+        "text_sha256": "e46f6c57b5595623be2e3fc3af117eb07cef498a743a8e575461c28d55dae358",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A weekend extension\nA Thursday return would cost $420. A Sunday return costs $495. You pay the $75 difference and your personal weekend costs. The business fare is still subject to the flight rules in PC-TE-03.",
+        "similarity": 0.43014460118524855
+      }
+    ],
+    "trace_id": "7062527de514134ae1af01b7b50b93a9",
+    "status": "ok",
+    "elapsed_seconds": 0.2377628489921335
+  },
+  {
+    "id": "R07",
+    "query": "The airline gave me a company-funded voucher in my name. What fields do I record and how can I use it?",
+    "output": [
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:10",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/27"
+        ],
+        "section_headings": [
+          "If an airline issues credit"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 38,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "16936907d8808ac1ab4077e7e64fc5a0302d27eae6960ff89622c1c72b6f7769",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "If an airline issues credit\nFollow PC-TE-03 to record the credit and reuse it for business. Count business days from the day after the event, excluding weekends and company holidays.",
+        "similarity": 0.5808491534163486
+      },
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:6",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Use airline credits correctly"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 31,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:5",
+        "next_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:7",
+        "text_sha256": "cdbbf871dc4471c71423ea7c06c6dd3d4bf6084126fc48802896b7e99e209dd4",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Use airline credits correctly\nA ticket issued in your name can still carry value that belongs to Penguin & Co. Check for available credits before buying another business fare.",
+        "similarity": 0.5254082434107851
+      },
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:8",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/23"
+        ],
+        "section_headings": [
+          "Apply the credit"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 40,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:7",
+        "next_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:9",
+        "text_sha256": "adb9dbe13ccacc4a8b6610f30555a4c31f0c3dc97f8e356dbb7ce1210a9db8ca",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Apply the credit\nUse the credit on the next eligible business flight before it expires. Keep the old booking reference and the new fare breakdown together. Record the credit separately from the amount newly charged.",
+        "similarity": 0.5171076770415498
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:1",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Use the company card"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 33,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:2",
+        "text_sha256": "4f63cd09016f27857bc6f078fdb8cf692edf99f55b0c0ce13a8c7d47614318a8",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Use the company card\nThe card pays for eligible company expenses. The bank sets the amount you can charge, while the travel policy determines what Penguin & Co. covers.",
+        "similarity": 0.49872691764734456
+      },
+      {
+        "chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:10",
+        "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+        "edition": "1.0",
+        "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266",
+        "batch_file": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/27"
+        ],
+        "section_headings": [
+          "Close the record"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "bc161869143ca3336c8f2ceef663c04feae5e47e0aecd90d9a1a7fc220ee0f50",
+        "title": "PC-TE-03-Flight-Booking.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:05.961727+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Close the record\nAttach the booking confirmation and itemized airfare receipt regardless of price. Use PC-TE-08 to separate company payments from any approved amount you paid personally.",
+        "similarity": 0.48965852900457474
+      }
+    ],
+    "trace_id": "6a53d208e6b5801c5b40e13d97959240",
+    "status": "ok",
+    "elapsed_seconds": 0.2715047620004043
+  },
+  {
+    "id": "R08",
+    "query": "I stayed in the same hotel room in Boston for two nights. The first night cost $255 and the second night cost $295, excluding mandatory taxes of $40 for the entire stay. I have no approved exception. How much can I claim?",
+    "output": [
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Find the nightly limit"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 106,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:1",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:3",
+        "text_sha256": "3d6eb80ea4c48bd697076d21d6269b75b57d8d15d0be38cc61084c2beeb1c70e",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Find the nightly limit\nCompare each night's base room rate in USD with the table. Mandatory taxes and mandatory fees sit outside the room cap. Claim them separately at actual cost.\nNew York City, San Francisco or Boston, Room cap per night = $275 before mandatory taxes and fees.. Other domestic locations, Room cap per night = $200 before mandatory taxes and fees.. Outside the domestic area, Room cap per night = $250 before mandatory taxes and fees. See PC-TE-01 for the domestic boundary.",
+        "similarity": 0.6438493855676947
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:4",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "Two nights in Phoenix"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 46,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:3",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:5",
+        "text_sha256": "2c4991b473f796819c075c88a1fb147020519ceb400eed4e8139ca8ff4447bd2",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Two nights in Phoenix\nThe first night costs $170 and the second costs $230, before taxes. Although the average is $200, the eligible room total is $370 without an approved exception. You bear the $30 excess.",
+        "similarity": 0.6260423021922347
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:4",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "A trip with two cities"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 45,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5",
+        "text_sha256": "e1f15bc45738b53ffd81c945d04ea52c198e8df6d36746c02533a744b8bcd301",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A trip with two cities\nYou spend Monday night in Phoenix, Tuesday night in Boston and return Wednesday. Before deductions, claim $48.75 on Monday, $85 on Tuesday and $63.75 on Wednesday.",
+        "similarity": 0.6236852682612885
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:9",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "Breakfast is included"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 36,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:10",
+        "text_sha256": "d45ad28b79b8db476921978cfc59d3124d4c5c0e4e6e8bbd716e02f3291bd445",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Breakfast is included\nA hotel in Boston includes breakfast in the room price. Keep the room calculation separate. Record the included breakfast when calculating the meal allowance under PC-TE-05.",
+        "similarity": 0.5899260386264642
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/23"
+        ],
+        "section_headings": [
+          "At checkout"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 41,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:9",
+        "text_sha256": "6e6137cac52af770fa8b4b34739d6ef0aee79ce2b1e75d9727d3ad0f2fa9ee36",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "At checkout\nObtain an itemized hotel folio even for a small charge. Identify each night, mandatory fees, taxes and personal extras. Keep personal-day and companion costs out of the business claim.",
+        "similarity": 0.5358160783816518
+      }
+    ],
+    "trace_id": "93da2e0993b0c668b7caebe6886da8c1",
+    "status": "ok",
+    "elapsed_seconds": 0.25579716099309735
+  },
+  {
+    "id": "R09",
+    "query": "I am attending a business conference in Denver. The official conference hotel costs $215 per night before taxes. My manager has already approved the trip. What additional approvals and documentation do I need before booking the hotel?",
+    "output": [
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/texts/7"
+        ],
+        "section_headings": [
+          "Before you book"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 74,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+        "text_sha256": "d1aa8d409212453617a1034c2a896eadebc9cf4d5f8f28ac91d0eabb2eab67ee",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Before you book\nFor a conference hotel above the cap, attach the published event rate and business reason. Obtain specific approval before booking. Without that approval you bear the excess room cost. Use PC-TE-04 to check the nightly limit.\nFor business class, check each flight against PC-TE-03 before requesting approval. General trip approval is insufficient for either exception.",
+        "similarity": 0.624774861010789
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/21",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Request the exception before booking"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 103,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "text_sha256": "b748e569a6baecace884c112ddcd2eacbb6eca0f8ba2eb2583cfdaba07155dc4",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Request the exception before booking\nAttach the official event rate, dates and business reason in the portal. Explain why staying at the venue matters. Obtain the manager's recommendation and the director's written approval for the specific rate under PC-TE-09.\nApproved in writing, How to proceed = Book at the approved published rate. Retain the approval alongside the hotel confirmation.. Pending or denied, How to proceed = Choose a room within the limit or bear the excess yourself. General trip approval cannot cover the excess.",
+        "similarity": 0.5636184907495508
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/8"
+        ],
+        "section_headings": [
+          "Separate the trip from special purchases"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 48,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+        "text_sha256": "90d63e618cbf9d2d1b3da35fca1aec1e6549223e8a5f3c5b9b4187bf39c3b80f",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Separate the trip from special purchases\nWait for all required decisions before booking. Business class and conference rooms above the cap each require a manager recommendation and explicit written director approval. See PC-TE-03 and PC-TE-09 for eligibility.",
+        "similarity": 0.5503034028269238
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Prepare the request"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 131,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "text_sha256": "8f4fe6ede54331836681fb68f250f286b27748f8b318cda75856f87adcc2b66e",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Prepare the request\nIn the Penguin Expense Portal, enter the business purpose, dates, destinations and cost center. Add the estimated cost of bookings, taxes, fees, allowances and prepaid items. Attach quotes and flag every exception before submitting.\nDomestic, $2,500 or less, Who must approve? = Your direct manager checks the business need and budget.. Domestic, over $2,500, Who must approve? = Your manager approves first. A department director reviews next.. International, any cost, Who must approve? = Your manager and then a department director must approve. See PC-TE-01 for destination rules.",
+        "similarity": 0.5494124206727333
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Book a conference hotel"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 30,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:5",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+        "text_sha256": "8b10f8d1e637e43c1e363da554b198e0971d596ac41c63cf47fe5e69da8d385b",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Book a conference hotel\nThe organizer's published room rate is evidence for an exception request. A conference invitation by itself does not raise the nightly limit.",
+        "similarity": 0.5426810329155777
+      }
+    ],
+    "trace_id": "90ad18a5ce9b371c85d2aedd54785bc2",
+    "status": "ok",
+    "elapsed_seconds": 0.2628057019901462
+  },
+  {
+    "id": "R10",
+    "query": "I am returning home today after an overnight business trip to New York City. My hotel provided complimentary breakfast this morning. What meal allowance can I claim for today?",
+    "output": [
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:1",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Find the daily meal allowance"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 37,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+        "text_sha256": "1d0c67bc64e1fb820d2c2f29e63ae0d8d82d2599c3d0c30f0aeaa767428f71fe",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Find the daily meal allowance\nPay for your meals personally. On eligible overnight business trips, claim a fixed meal allowance once for each business travel day. You do not need individual meal receipts.",
+        "similarity": 0.6502484161072739
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:9",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "Breakfast is included"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 36,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:10",
+        "text_sha256": "d45ad28b79b8db476921978cfc59d3124d4c5c0e4e6e8bbd716e02f3291bd445",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Breakfast is included\nA hotel in Boston includes breakfast in the room price. Keep the room calculation separate. Record the included breakfast when calculating the meal allowance under PC-TE-05.",
+        "similarity": 0.5655601315576884
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/8"
+        ],
+        "section_headings": [
+          "Apply the travel-day rule"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 48,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:4",
+        "text_sha256": "3680e28e1e36e389b4de0b3e6e659d603baa12435669d958913bf4b73dd30d1f",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Apply the travel-day rule\nThe first and last business travel days each earn 75% of the full daily rate. Intervening business days earn 100%. Same-day trips without an overnight stay earn no meal allowance. Personal days are excluded.",
+        "similarity": 0.5299248757820942
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:9",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "A hosted dinner on arrival"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 54,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:8",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:10",
+        "text_sha256": "c88c4d33481bdd0fc5d1e2fa1ec9b0e2d4dcaecb8c1cb213618a50172d67567c",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A hosted dinner on arrival\nYour first overnight stop is San Francisco. Start at $63.75. The host provides dinner, worth $42.50 at the full rate. Claim $21.25. Applying 50% to the reduced amount would overstate the claim.",
+        "similarity": 0.47401451360384605
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:6",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Subtract provided meals"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 37,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7",
+        "text_sha256": "cae2a583fb25c2a9a96727758e9c6e87593b46f2fc673723c431da809a1c3e2a",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Subtract provided meals\nA meal included by the hotel, an event or a host reduces the allowance. Use the full daily rate to value each meal, even on a partial day.",
+        "similarity": 0.46413880012655495
+      }
+    ],
+    "trace_id": "f0c86b8e30b7dca9f8fca78a5ef72d77",
+    "status": "ok",
+    "elapsed_seconds": 0.24126357500790618
+  },
+  {
+    "id": "R11",
+    "query": "I travelled to a customer site for a business meeting and returned home the same evening without an overnight stay. Am I eligible for a meal allowance?",
+    "output": [
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:1",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Find the daily meal allowance"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 37,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+        "text_sha256": "1d0c67bc64e1fb820d2c2f29e63ae0d8d82d2599c3d0c30f0aeaa767428f71fe",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Find the daily meal allowance\nPay for your meals personally. On eligible overnight business trips, claim a fixed meal allowance once for each business travel day. You do not need individual meal receipts.",
+        "similarity": 0.7252930070458703
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/8"
+        ],
+        "section_headings": [
+          "Apply the travel-day rule"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 48,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:4",
+        "text_sha256": "3680e28e1e36e389b4de0b3e6e659d603baa12435669d958913bf4b73dd30d1f",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Apply the travel-day rule\nThe first and last business travel days each earn 75% of the full daily rate. Intervening business days earn 100%. Same-day trips without an overnight stay earn no meal allowance. Personal days are excluded.",
+        "similarity": 0.5948321409020035
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:10",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/27"
+        ],
+        "section_headings": [
+          "Avoid double payment"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 50,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "376a1c8754843b5fd48ffa6c20c7ced1b24d7d04773d016e35ce78b5794fe27f",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Avoid double payment\nDo not submit actual meal charges alongside the allowance. If a meal went on the corporate card by mistake, report the personal charge under PC-TE-07. Include your daily allowance in the trip report under PC-TE-08.",
+        "similarity": 0.5233519980653861
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/12"
+        ],
+        "section_headings": [
+          "Keep the daily breakdown"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 36,
+        "context_uncertain": false,
+        "chunk_order": 5,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:4",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:6",
+        "text_sha256": "7d1a3a13d7c0e24f8c50f4c6cbf445da66dc0f6e1bcd05dcb2d1ed183e1b0101",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Keep the daily breakdown\nRecord the dates, overnight locations and provided meals in your expense report. Use PC-TE-01 to identify the business dates when a trip includes personal time.",
+        "similarity": 0.4960645180886758
+      },
+      {
+        "chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:9",
+        "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+        "edition": "1.0",
+        "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003",
+        "batch_file": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "Breakfast is included"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 36,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "next_chunk_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:10",
+        "text_sha256": "d45ad28b79b8db476921978cfc59d3124d4c5c0e4e6e8bbd716e02f3291bd445",
+        "title": "PC-TE-04-Hotels.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:13.305411+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Breakfast is included\nA hotel in Boston includes breakfast in the room price. Keep the room calculation separate. Record the included breakfast when calculating the meal allowance under PC-TE-05.",
+        "similarity": 0.4867448741120757
+      }
+    ],
+    "trace_id": "6a25a60038c9fea23dd9e7d5965612e1",
+    "status": "ok",
+    "elapsed_seconds": 0.2480877979833167
+  },
+  {
+    "id": "R12",
+    "query": "I drove 120 miles in my personal car for a customer visit, including 20 miles of my regular commute. I also paid $9 for business parking and $18 for fuel. How much can I claim?",
+    "output": [
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:9",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "A customer visit by car"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 50,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8",
+        "next_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+        "text_sha256": "17ab0b55adccef178963877b64336fb8e5abcb3f76ba12f6e1387bd05fb58fd9",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A customer visit by car\nYou drove 76 miles, including 16 miles of normal commuting. The 60 eligible miles earn $39. Add $12 in business parking and a $4 toll for a total of $55. Do not add fuel.",
+        "similarity": 0.7702874584532481
+      },
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/21",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Keep a mileage log"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 123,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6",
+        "next_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8",
+        "text_sha256": "86b465a6f4638edd69f661db085a504c06760bf0e707ea4fcec0ea5acdb51843",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Keep a mileage log\nFor each drive, record the date, route, business purpose and eligible miles. Separate mileage from parking and tolls so the reviewer can check the calculation.\nPersonal car mileage, How to claim it = Multiply eligible miles by $0.65. Fuel is included, so leave gasoline purchases off the claim.. Business parking and tolls, How to claim it = Claim actual costs on separate lines. Apply the receipt rule to each purchase.. Rental vehicle, How to claim it = Claim actual approved rental costs and fuel. Never claim personal vehicle mileage for a rental.",
+        "similarity": 0.6636688044238896
+      },
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Calculate personal vehicle mileage"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 33,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:5",
+        "next_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7",
+        "text_sha256": "dbd7cc9732f0f8298d49b856e893d63d7af2c1de3d43030399122f133959d790",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Calculate personal vehicle mileage\nPenguin & Co. pays $0.65 per eligible business mile in your own vehicle. Exclude your normal commute and personal detours.",
+        "similarity": 0.5990713597370466
+      },
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Match the transport to the trip"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 133,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:1",
+        "next_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:3",
+        "text_sha256": "4a8a5d846f98614dd8ea9b34f4a72dc5c333b7fab908c8169b4c4b9e4f4de561",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Match the transport to the trip\nUse public transit, a standard taxi or a standard rideshare. If a compact rental would work better for the itinerary, submit the comparison for manager approval before renting.\nTransit, taxi or rideshare, What to record = Record the actual business fare, trip date, vendor, route and purpose. Apply the receipt rules in PC-TE-08.. Compact rental, What to record = Keep the approved comparison and the itemized rental receipt. Record actual rental fuel separately.. Personal vehicle, What to record = Use eligible business miles. Follow page 2 for the mileage log, parking and tolls.",
+        "similarity": 0.4820308027187501
+      },
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:4",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "A rental that looks cheaper"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 48,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:3",
+        "next_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:5",
+        "text_sha256": "b441486b1ad53ea02ed4a8e6e1d4be5437d63439c27ac5797bb5ba7d50676b11",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A rental that looks cheaper\nThe rental costs $85. Add $18 for fuel and $30 for parking. The total is $133, compared with $110 for standard rideshares. Show both totals to your manager before reserving.",
+        "similarity": 0.481266972494373
+      }
+    ],
+    "trace_id": "0593844699b4e903309813287d8d0249",
+    "status": "ok",
+    "elapsed_seconds": 0.37785429100040346
+  },
+  {
+    "id": "R13",
+    "query": "I want to rent a compact car for a business trip. The total rental cost is only $19. Do I need prior approval, and am I required to submit a receipt for reimbursement?",
+    "output": [
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Match the transport to the trip"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 133,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:1",
+        "next_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:3",
+        "text_sha256": "4a8a5d846f98614dd8ea9b34f4a72dc5c333b7fab908c8169b4c4b9e4f4de561",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Match the transport to the trip\nUse public transit, a standard taxi or a standard rideshare. If a compact rental would work better for the itinerary, submit the comparison for manager approval before renting.\nTransit, taxi or rideshare, What to record = Record the actual business fare, trip date, vendor, route and purpose. Apply the receipt rules in PC-TE-08.. Compact rental, What to record = Keep the approved comparison and the itemized rental receipt. Record actual rental fuel separately.. Personal vehicle, What to record = Use eligible business miles. Follow page 2 for the mileage log, parking and tolls.",
+        "similarity": 0.552490616091902
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Get the trip approved"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "text_sha256": "f67c24696e25dc4df734e81bd53e4e8e9a0678f0cf6e50d96bc1eddb606d01a5",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Get the trip approved\nBuild one estimate for the whole trip. A prepaid room or flight still counts toward the total, even when you expect no personal reimbursement.",
+        "similarity": 0.5348581280730454
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Prepare the request"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 131,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "next_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "text_sha256": "8f4fe6ede54331836681fb68f250f286b27748f8b318cda75856f87adcc2b66e",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Prepare the request\nIn the Penguin Expense Portal, enter the business purpose, dates, destinations and cost center. Add the estimated cost of bookings, taxes, fees, allowances and prepaid items. Attach quotes and flag every exception before submitting.\nDomestic, $2,500 or less, Who must approve? = Your direct manager checks the business need and budget.. Domestic, over $2,500, Who must approve? = Your manager approves first. A department director reviews next.. International, any cost, Who must approve? = Your manager and then a department director must approve. See PC-TE-01 for destination rules.",
+        "similarity": 0.5137122329747169
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:2",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/5"
+        ],
+        "section_headings": [
+          "Before approving a trip"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 44,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:1",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+        "text_sha256": "26751365af76e7c5e92663cbb061cfa13c94eeb2a084adde6b360c2c6b1900c6",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Before approving a trip\nVerify the business dates, destinations, cost center and total estimate. Include prepaid expenses. PC-TE-02 defines the approval route. Review exception evidence separately and record exactly what you recommend.",
+        "similarity": 0.5122578319530955
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/texts/7"
+        ],
+        "section_headings": [
+          "Before you book"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 74,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+        "text_sha256": "d1aa8d409212453617a1034c2a896eadebc9cf4d5f8f28ac91d0eabb2eab67ee",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Before you book\nFor a conference hotel above the cap, attach the published event rate and business reason. Obtain specific approval before booking. Without that approval you bear the excess room cost. Use PC-TE-04 to check the nightly limit.\nFor business class, check each flight against PC-TE-03 before requesting approval. General trip approval is insufficient for either exception.",
+        "similarity": 0.5104835150686549
+      }
+    ],
+    "trace_id": "1bd8649ce11c42af3f1c144ad2f5821e",
+    "status": "ok",
+    "elapsed_seconds": 0.2612146190076601
+  },
+  {
+    "id": "R14",
+    "query": "While reviewing my corporate credit card statement, I noticed a transaction from a merchant I don't recognize. Who should I notify, and how quickly should I report it?",
+    "output": [
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:5",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Report a problem with your card"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 29,
+        "context_uncertain": false,
+        "chunk_order": 5,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:4",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+        "text_sha256": "827d9ebc86dcaa068e3bd07ab4d8890da6606983623a04e43696c555d8583196",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Report a problem with your card\nFirst decide whether you recognize the transaction. A personal purchase you made by mistake and an unfamiliar charge follow different routes.",
+        "similarity": 0.693322256255247
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Start the clock at discovery"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 115,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:5",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:7",
+        "text_sha256": "280166551adaeef6c7ae76dfe54aad6a6fd058232cbc200c7618f66ea998b1bb",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Start the clock at discovery\nCount from the day after you discover the issue. Skip weekends and company holidays when counting business days. Record when you first noticed the problem.\nLost card, Required action = Notify the card issuer and Finance within one business day. Keep both reports with the card record.. Unfamiliar charge, Required action = Notify the issuer and Finance within one business day. Flag the disputed line in the portal.. Accidental personal use, Required action = Notify Finance within one business day. Repay Penguin & Co. within five business days of discovery.",
+        "similarity": 0.635365627322414
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Choose the route"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 96,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:8",
+        "text_sha256": "ad8bcc06f62cdcdf8d9be0e9030055f9c6f3f01957fee99c00a8ac9f5e3ca403",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Choose the route\nReturned for correction, Your next step = Read the reviewer's reason. Correct the affected lines and resubmit within five business days of the return.. Denied claim, Your next step = File an appeal in the portal within five business days of denial. Attach the decision and supporting evidence.. Unfamiliar company card charge, Your next step = Use the issuer and Finance reporting process in PC-TE-07. Do not wait for the expense appeal process.",
+        "similarity": 0.5099549014196612
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Correct a report or appeal a denial"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 34,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+        "text_sha256": "1275dc47f7f3fe6bb7543d848e96a7d5a85f221b702bbf6aad5d163a21afd5b5",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Correct a report or appeal a denial\nCheck the status in the portal. A request for more detail, a denied claim and an unfamiliar card transaction each require a different response.",
+        "similarity": 0.48059689527795846
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:8",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/23"
+        ],
+        "section_headings": [
+          "A Friday discovery"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 40,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:7",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:9",
+        "text_sha256": "453ca20623a70f4d62319b09f265f78eef8ec33c2867e2fc235addbe1892e30d",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A Friday discovery\nOn Friday you notice a personal charge you made by mistake. With no holidays, notify Finance by Monday and repay the company by the following Friday. Both deadlines run from discovery.",
+        "similarity": 0.46949746804925907
+      }
+    ],
+    "trace_id": "06c37a630dd713809fd9c2440b244567",
+    "status": "ok",
+    "elapsed_seconds": 0.28360600100131705
+  },
+  {
+    "id": "R15",
+    "query": "I accidentally used my corporate credit card to purchase groceries on Tuesday but discovered the mistake on Thursday. When should I report the transaction and repay the company? Assume there are no company holidays.",
+    "output": [
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19",
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Start the clock at discovery"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 115,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:5",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:7",
+        "text_sha256": "280166551adaeef6c7ae76dfe54aad6a6fd058232cbc200c7618f66ea998b1bb",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Start the clock at discovery\nCount from the day after you discover the issue. Skip weekends and company holidays when counting business days. Record when you first noticed the problem.\nLost card, Required action = Notify the card issuer and Finance within one business day. Keep both reports with the card record.. Unfamiliar charge, Required action = Notify the issuer and Finance within one business day. Flag the disputed line in the portal.. Accidental personal use, Required action = Notify Finance within one business day. Repay Penguin & Co. within five business days of discovery.",
+        "similarity": 0.6246970567941673
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:8",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/23"
+        ],
+        "section_headings": [
+          "A Friday discovery"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 40,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:7",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:9",
+        "text_sha256": "453ca20623a70f4d62319b09f265f78eef8ec33c2867e2fc235addbe1892e30d",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A Friday discovery\nOn Friday you notice a personal charge you made by mistake. With no holidays, notify Finance by Monday and repay the company by the following Friday. Both deadlines run from discovery.",
+        "similarity": 0.6096006337980305
+      },
+      {
+        "chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:5",
+        "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+        "edition": "1.0",
+        "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c",
+        "batch_file": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Report a problem with your card"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 29,
+        "context_uncertain": false,
+        "chunk_order": 5,
+        "previous_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:4",
+        "next_chunk_id": "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+        "text_sha256": "827d9ebc86dcaa068e3bd07ab4d8890da6606983623a04e43696c555d8583196",
+        "title": "PC-TE-07-Corporate-Card.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:35.812374+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Report a problem with your card\nFirst decide whether you recognize the transaction. A personal purchase you made by mistake and an unfamiliar charge follow different routes.",
+        "similarity": 0.5666492500555949
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Review the expense report"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 32,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:5",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "text_sha256": "973ac72487f96a864ee7a79edb3670045e5c8243ffef1a07a6624d1e1f8da46d",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Review the expense report\nComplete the manager review within three business days of each submission, including corrected reports. Start counting the next day and exclude weekends and company holidays.",
+        "similarity": 0.49870619665943927
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:10",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/27"
+        ],
+        "section_headings": [
+          "Avoid double payment"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 50,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "376a1c8754843b5fd48ffa6c20c7ced1b24d7d04773d016e35ce78b5794fe27f",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Avoid double payment\nDo not submit actual meal charges alongside the allowance. If a meal went on the corporate card by mistake, report the personal charge under PC-TE-07. Include your daily allowance in the trip report under PC-TE-08.",
+        "similarity": 0.4847548792099934
+      }
+    ],
+    "trace_id": "5238bd3b8efe4ef0844c3f77d9c8a6f4",
+    "status": "ok",
+    "elapsed_seconds": 0.23685245201340877
+  },
+  {
+    "id": "R16",
+    "query": "During an international business trip, I paid 50 units of local currency in cash for a taxi. I have the taxi receipt but lost the currency exchange receipt. The Finance portal has no exchange rate for the purchase date, and the most recent earlier rate is $0.50 per unit. How much can I claim, and what documentation should I submit?",
+    "output": [
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:9",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/25"
+        ],
+        "section_headings": [
+          "A cash fare on a weekend"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 53,
+        "context_uncertain": false,
+        "chunk_order": 9,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:8",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:10",
+        "text_sha256": "6f7dce9340a4e31087fbd96035807eae459f8166ae17b8ab946bb66e91993a5b",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "A cash fare on a weekend\nA taxi costs 40 local units. No exchange receipt is available. Saturday has no published rate. Friday's portal rate is $0.70 per unit. Enter $28, attach the rate and provide the itemized taxi receipt.",
+        "similarity": 0.5941341433553522
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:8",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/23"
+        ],
+        "section_headings": [
+          "Calculate once"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 45,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:7",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:9",
+        "text_sha256": "54ef4cb27a9d880e09620dc6ca659942633b66d4d5820ee7b0aa3ff14cf317ea",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Calculate once\nFor a rate stated in USD per unit of foreign currency, multiply the local amount by that rate. Round to the nearest cent, with half cents rounded up. Apply the purchase receipt threshold to the converted amount.",
+        "similarity": 0.5407905226188398
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "One report, two payment methods"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 44,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:5",
+        "text_sha256": "87680de6497333f0c20c39793b308607c885bc343cf5f06793393c760f9d6522",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "One report, two payment methods\nA company card paid for the hotel. You paid for a $29 taxi when the card was declined. Attach both receipts, explain the decline and mark only the taxi as out of pocket.",
+        "similarity": 0.5305300384965459
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Build the report"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 124,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+        "text_sha256": "a8f9d7c79ec7ff04938c230314832aa86359e715245ac46e1c6f9976fb79a530",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Build the report\nAttach the travel authorization and any special approvals. Enter the date, vendor, business purpose, amount and currency for each charge. Match company card transactions and label costs you paid yourself.\nAirfare, lodging or car rental, Evidence to attach = Always attach an itemized receipt, regardless of price.. Other purchases, Evidence to attach = Attach an itemized receipt at $25 or more per purchase. Use the USD value after conversion.. Mileage and meal allowances, Evidence to attach = Attach the mileage log or the daily meal calculation. Do not submit meal receipts for per diem.",
+        "similarity": 0.5191503786383886
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:6",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Convert foreign expenses to USD"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 28,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:5",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:7",
+        "text_sha256": "fc1f81051505a06670662a109acd66b4526bd62428aa55f7df5ac3bf843b2a3c",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Convert foreign expenses to USD\nKeep the original currency and amount in the report. The payment method determines which exchange rate or posted value to use.",
+        "similarity": 0.5081057240629169
+      }
+    ],
+    "trace_id": "6192dba433cd800834c87cb398e87a6e",
+    "status": "ok",
+    "elapsed_seconds": 0.2582269769918639
+  },
+  {
+    "id": "R17",
+    "query": "My business trip ended on May 3, but I stayed at the destination for a personal vacation and returned home on May 7. What is the deadline for submitting my expense report?",
+    "output": [
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "Submit one report per trip"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 35,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+        "text_sha256": "498ddee44acd3acc183b78a71e2c7c6975da096a8cdc5480985e6b87fdeb9252",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Submit one report per trip\nSend your report through the Penguin Expense Portal within 10 calendar days after the business trip ends. The following day is day one, including weekends and holidays.",
+        "similarity": 0.614229238600379
+      },
+      {
+        "chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5",
+        "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+        "edition": "1.0",
+        "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f",
+        "batch_file": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/12"
+        ],
+        "section_headings": [
+          "Keep the daily breakdown"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 36,
+        "context_uncertain": false,
+        "chunk_order": 5,
+        "previous_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:4",
+        "next_chunk_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:6",
+        "text_sha256": "7d1a3a13d7c0e24f8c50f4c6cbf445da66dc0f6e1bcd05dcb2d1ed183e1b0101",
+        "title": "PC-TE-05-Meals.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:21.210165+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Keep the daily breakdown\nRecord the dates, overnight locations and provided meals in your expense report. Use PC-TE-01 to identify the business dates when a trip includes personal time.",
+        "similarity": 0.5501333030082544
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Review the expense report"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 32,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:5",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "text_sha256": "973ac72487f96a864ee7a79edb3670045e5c8243ffef1a07a6624d1e1f8da46d",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Review the expense report\nComplete the manager review within three business days of each submission, including corrected reports. Start counting the next day and exclude weekends and company holidays.",
+        "similarity": 0.548944097421677
+      },
+      {
+        "chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:1",
+        "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+        "edition": "1.0",
+        "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8",
+        "batch_file": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/4"
+        ],
+        "section_headings": [
+          "What counts as business travel?"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 38,
+        "context_uncertain": true,
+        "chunk_order": 1,
+        "previous_chunk_id": null,
+        "next_chunk_id": "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+        "text_sha256": "1748b616da37e0a130f5e29392c595052af4b3343306e635ae4ab69acc77d280",
+        "title": "PC-TE-01-Corporate-Travel.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:35.299065+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "What counts as business travel?\nUse this policy for employee trips starting on or after January 1, 2027. Start with the business itinerary, even if you plan to stay longer.",
+        "similarity": 0.5165035266480057
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/6",
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Build the report"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 124,
+        "context_uncertain": false,
+        "chunk_order": 2,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+        "text_sha256": "a8f9d7c79ec7ff04938c230314832aa86359e715245ac46e1c6f9976fb79a530",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Build the report\nAttach the travel authorization and any special approvals. Enter the date, vendor, business purpose, amount and currency for each charge. Match company card transactions and label costs you paid yourself.\nAirfare, lodging or car rental, Evidence to attach = Always attach an itemized receipt, regardless of price.. Other purchases, Evidence to attach = Attach an itemized receipt at $25 or more per purchase. Use the USD value after conversion.. Mileage and meal allowances, Evidence to attach = Attach the mileage log or the daily meal calculation. Do not submit meal receipts for per diem.",
+        "similarity": 0.49880990994111296
+      }
+    ],
+    "trace_id": "4492701307625aec916a95ea761f2d84",
+    "status": "ok",
+    "elapsed_seconds": 0.24248112802160904
+  },
+  {
+    "id": "R18",
+    "query": "I paid $36 for a business-related taxi ride but lost the receipt. I also missed the expense report submission deadline. What steps should I follow to resolve both issues and receive reimbursement?",
+    "output": [
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "Two issues in one report"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 51,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5",
+        "text_sha256": "b3dfc3ac74aa4d4e29eb250dc8b401e97d60d7a744f845f11f9566373395a5ec",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Two issues in one report\nYour report is late and the required taxi receipt is missing. Explain the delay, request a duplicate and document any failed attempt. If no duplicate is available, attach the signed explanation and payment evidence. Obtain a decision covering each issue.",
+        "similarity": 0.6826166768150743
+      },
+      {
+        "chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+        "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+        "edition": "1.0",
+        "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3",
+        "batch_file": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "One report, two payment methods"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 44,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+        "next_chunk_id": "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:5",
+        "text_sha256": "87680de6497333f0c20c39793b308607c885bc343cf5f06793393c760f9d6522",
+        "title": "PC-TE-08-Expense-Reports.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:41.928477+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "One report, two payment methods\nA company card paid for the hotel. You paid for a $29 taxi when the card was declined. Attach both receipts, explain the decline and mark only the taxi as out of pocket.",
+        "similarity": 0.5906922658176643
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Choose the route"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 96,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:8",
+        "text_sha256": "ad8bcc06f62cdcdf8d9be0e9030055f9c6f3f01957fee99c00a8ac9f5e3ca403",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Choose the route\nReturned for correction, Your next step = Read the reviewer's reason. Correct the affected lines and resubmit within five business days of the return.. Denied claim, Your next step = File an appeal in the portal within five business days of denial. Attach the decision and supporting evidence.. Unfamiliar company card charge, Your next step = Use the issuer and Finance reporting process in PC-TE-07. Do not wait for the expense appeal process.",
+        "similarity": 0.5483469358820354
+      },
+      {
+        "chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+        "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+        "edition": "1.0",
+        "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf",
+        "batch_file": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/27"
+        ],
+        "section_headings": [
+          "Send the record"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 37,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "9cdcc5ada4b863695e83a2d8f9961c742bfc2416333b3e36928dc47fb707c685",
+        "title": "PC-TE-06-Ground-Transport.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:29.115451+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Send the record\nAttach the log to the trip report. Identify who paid for parking or tolls. Finance reimburses only the share you paid personally, plus eligible mileage.",
+        "similarity": 0.5248446839599217
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Review the expense report"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 32,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:5",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "text_sha256": "973ac72487f96a864ee7a79edb3670045e5c8243ffef1a07a6624d1e1f8da46d",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Review the expense report\nComplete the manager review within three business days of each submission, including corrected reports. Start counting the next day and exclude weekends and company holidays.",
+        "similarity": 0.5129709035457373
+      }
+    ],
+    "trace_id": "1f3ce5d87be9c12a25ea358abbc5099f",
+    "status": "ok",
+    "elapsed_seconds": 0.3314372910244856
+  },
+  {
+    "id": "R19",
+    "query": "My expense report was returned for correction, while my colleague’s expense claim was denied. What steps should each of us follow, and what are the applicable deadlines?",
+    "output": [
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/tables/1"
+        ],
+        "section_headings": [
+          "Choose the route"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 96,
+        "context_uncertain": false,
+        "chunk_order": 7,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:8",
+        "text_sha256": "ad8bcc06f62cdcdf8d9be0e9030055f9c6f3f01957fee99c00a8ac9f5e3ca403",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Choose the route\nReturned for correction, Your next step = Read the reviewer's reason. Correct the affected lines and resubmit within five business days of the return.. Denied claim, Your next step = File an appeal in the portal within five business days of denial. Attach the decision and supporting evidence.. Unfamiliar company card charge, Your next step = Use the issuer and Finance reporting process in PC-TE-07. Do not wait for the expense appeal process.",
+        "similarity": 0.6037876408826115
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Review the expense report"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 32,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:5",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "text_sha256": "973ac72487f96a864ee7a79edb3670045e5c8243ffef1a07a6624d1e1f8da46d",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Review the expense report\nComplete the manager review within three business days of each submission, including corrected reports. Start counting the next day and exclude weekends and company holidays.",
+        "similarity": 0.5899058956853468
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "Two issues in one report"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 51,
+        "context_uncertain": false,
+        "chunk_order": 4,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5",
+        "text_sha256": "b3dfc3ac74aa4d4e29eb250dc8b401e97d60d7a744f845f11f9566373395a5ec",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Two issues in one report\nYour report is late and the required taxi receipt is missing. Explain the delay, request a duplicate and document any failed attempt. If no duplicate is available, attach the signed explanation and payment evidence. Obtain a decision covering each issue.",
+        "similarity": 0.5311774956626208
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/19"
+        ],
+        "section_headings": [
+          "Correct a report or appeal a denial"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 34,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5",
+        "next_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+        "text_sha256": "1275dc47f7f3fe6bb7543d848e96a7d5a85f221b702bbf6aad5d163a21afd5b5",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Correct a report or appeal a denial\nCheck the status in the portal. A request for more detail, a denied claim and an unfamiliar card transaction each require a different response.",
+        "similarity": 0.5297236121949216
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:8",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/20"
+        ],
+        "section_headings": [
+          "Return a specific correction"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 49,
+        "context_uncertain": false,
+        "chunk_order": 8,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:9",
+        "text_sha256": "3b7555fb63c079542fc6e5036fa69e0e8787b099f134ef785add41cf8d0c3802",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Return a specific correction\nName the line, the missing evidence and what the employee should correct. Allow five business days from the return for resubmission. For a denied claim, direct the traveler to the appeal steps in PC-TE-09.",
+        "similarity": 0.5210754340496494
+      }
+    ],
+    "trace_id": "2203a409f2043648f5560f9a3372495e",
+    "status": "ok",
+    "elapsed_seconds": 0.3093887970026117
+  },
+  {
+    "id": "R20",
+    "query": "I submitted my expense report, but my manager is on leave and did not assign a delegate before leaving. Who is responsible for assigning a replacement reviewer, and does the usual review deadline still apply?",
+    "output": [
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/tables/0"
+        ],
+        "section_headings": [
+          "Arrange coverage for an absence"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 108,
+        "context_uncertain": false,
+        "chunk_order": 3,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:2",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:4",
+        "text_sha256": "45caa6a018624e125addee077d463f71c976cf9692f1443cbd4a8c5b7b241323",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Arrange coverage for an absence\nPlanned leave, How to preserve independent review = Register a substitute of equal or higher authority in the portal before leaving. Include start and end dates.. No registered delegate, How to preserve independent review = Ask Finance to assign an independent substitute of equal or higher authority. Deadlines continue during leave.. Conflict or shared roles, How to preserve independent review = No one approves their own travel. Finance assigns independent replacements for conflicts. If the manager is also the director, another director must decide at the second level.",
+        "similarity": 0.6390345621035249
+      },
+      {
+        "chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:9",
+        "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+        "edition": "1.0",
+        "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d",
+        "batch_file": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/26"
+        ],
+        "section_headings": [
+          "If the manager is away"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 38,
+        "context_uncertain": true,
+        "chunk_order": 9,
+        "previous_chunk_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+        "next_chunk_id": null,
+        "text_sha256": "0a596a0ef065451ddf50c466666e7e40e22f45d9a9b8e9dbfeb63986ca620c81",
+        "title": "PC-TE-02-Travel-Authorization.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:35:58.815881+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "If the manager is away\nLook up the registered delegate. If no one is registered, ask Finance to assign an independent substitute under PC-TE-10. Do not approve your own request.",
+        "similarity": 0.6279641570194582
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/17"
+        ],
+        "section_headings": [
+          "Review the expense report"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 32,
+        "context_uncertain": false,
+        "chunk_order": 6,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:5",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "text_sha256": "973ac72487f96a864ee7a79edb3670045e5c8243ffef1a07a6624d1e1f8da46d",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Review the expense report\nComplete the manager review within three business days of each submission, including corrected reports. Start counting the next day and exclude weekends and company holidays.",
+        "similarity": 0.5992364978262607
+      },
+      {
+        "chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:5",
+        "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+        "edition": "1.0",
+        "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1",
+        "batch_file": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/10"
+        ],
+        "section_headings": [
+          "Leave a clear record"
+        ],
+        "source_pages": [
+          1
+        ],
+        "missing_page_references": false,
+        "token_count": 30,
+        "context_uncertain": false,
+        "chunk_order": 5,
+        "previous_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:4",
+        "next_chunk_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "text_sha256": "4bbca40cf69bde1cfb64f0b2162c9efe4dde8bef08a07a3311962b8889e21cd4",
+        "title": "PC-TE-10-Manager-Review.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:55.612241+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Leave a clear record\nRecord the substitute's name and decision in the portal. A delegated manager cannot use one signature to satisfy both approval levels.",
+        "similarity": 0.4906283133860607
+      },
+      {
+        "chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10",
+        "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+        "edition": "1.0",
+        "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55",
+        "batch_file": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55/pages-0001-0002.json",
+        "batch_page_range": [
+          1,
+          2
+        ],
+        "source_item_refs": [
+          "#/texts/26"
+        ],
+        "section_headings": [
+          "Who decides?"
+        ],
+        "source_pages": [
+          2
+        ],
+        "missing_page_references": false,
+        "token_count": 40,
+        "context_uncertain": true,
+        "chunk_order": 10,
+        "previous_chunk_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:9",
+        "next_chunk_id": null,
+        "text_sha256": "752b231850e518479aef657bd4e29073ab766cf2c166f4bbc78e86935a46db89",
+        "title": "PC-TE-09-Exceptions.pdf",
+        "url": "",
+        "registered_at": "2026-12-12T17:36:49.072722+00:00",
+        "local_path": "/workspace/Trainly/.cache/trainly/documents/a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55.pdf",
+        "embedding_model": "text-embedding-3-small",
+        "text": "Who decides?\nAn independent Finance lead issues a final written decision within five business days of the appeal. Count from the following day and skip weekends and company holidays. Keep the decision with the trip record.",
+        "similarity": 0.4902183884313822
+      }
+    ],
+    "trace_id": "5adaef64503d81c75b9fb8f0f548bb77",
+    "status": "ok",
+    "elapsed_seconds": 0.30689011499634944
+  }
+]
