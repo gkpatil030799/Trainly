@@ -1,0 +1,56 @@
+{
+  "started_at": "2026-12-18T22:28:12.656302+00:00",
+  "finished_at": "2026-12-18T22:28:26.974112+00:00",
+  "question_count": 43,
+  "retrieval_invocations": 43,
+  "successful_queries": 43,
+  "failed_queries": 0,
+  "semantic_candidates_per_query": 30,
+  "keyword_candidates_per_query": 30,
+  "final_unique_chunks_per_query": 12,
+  "rrf_weights": [
+    0.5,
+    0.5
+  ],
+  "rrf_c": 60,
+  "deduplicated_by": "chunk_id",
+  "new_keyword_searches": 0,
+  "keyword_rankings_reused": 43,
+  "new_semantic_attempts_per_question": 1,
+  "automatic_query_reruns_in_completion": 0,
+  "earlier_failed_semantic_attempts": 43,
+  "earlier_failed_run_preserved": true,
+  "new_semantic_requests_during_fusion": 0,
+  "question_wording_unchanged": true,
+  "source_version_filters_unchanged": true,
+  "original_keyword_rankings_identical": true,
+  "application_and_index_unchanged": true,
+  "datasets": {
+    "penguin": {
+      "knowledge_base_id": "a962c988-3fe2-40cd-b308-5f01dde67495",
+      "questions": 20,
+      "chunks": 98,
+      "documents": 10
+    },
+    "apple": {
+      "knowledge_base_id": "c5651adb-9e9e-4564-b24e-00d83b54add4",
+      "questions": 23,
+      "chunks": 1116,
+      "documents": 5
+    }
+  },
+  "semantic_entries": 1290,
+  "keyword_entries": 1290,
+  "fused_entries": 516,
+  "failures": [],
+  "embedding_calls": 43,
+  "embedding_tokens": 1418,
+  "estimated_api_cost_usd": 2.836e-05,
+  "cost_status": "complete_Langfuse_builtin_estimate",
+  "results_sha256": "4c5a700b1417db6d0e843487a870a6bf45afcc9592a8e0c49e077f05a7fedeae",
+  "observed_embedding_calls": 43,
+  "embedding_models": [
+    "text-embedding-3-small"
+  ],
+  "cost_basis": "Existing Langfuse built-in estimate from returned embedding usage; not an invoice"
+}
