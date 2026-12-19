@@ -1,0 +1,4015 @@
+{
+  "knowledge_base_name": "FIST – Hydroelectric Equipment Maintenance",
+  "knowledge_base_id": "9f90b674-df82-40a9-949c-9fedf556adf7",
+  "code_commit": "ec6b01fc50755bcd0c872984e608caf6f69ae308",
+  "main_merge_commit": "1ae5495",
+  "started_at": "2026-12-19T21:56:59.033464+00:00",
+  "schema": "trainly_fda_2026_full",
+  "embedding_model": "text-embedding-3-small",
+  "embedding_dimensions": 1536,
+  "configuration": "Existing upload/parse/chunk/embed/index defaults; existing app cache and database schema",
+  "source_manifest": "sources.json",
+  "declared_document_count": 17,
+  "declared_total_pages": 1604,
+  "downloaded_document_count": 17,
+  "page_count_discrepancies": [],
+  "metadata_note": "Existing upload workflow: native title is original filename; native edition and URL are empty; supplied URL/title/catalog_date are retained in this summary.",
+  "documents": [
+    {
+      "volume": "2-1",
+      "title": "Alignment of Rotating Machinery",
+      "filename": "FIST_2-1_(5-2024).pdf",
+      "sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28",
+      "total_pages": 109,
+      "expected_pages": 109,
+      "page_count_matches": true,
+      "catalog_date": "May 2024",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_2-1_%285-2024%29.pdf",
+      "download_status": "validated",
+      "bytes": 3705908,
+      "status": "indexed",
+      "source_id": "3b96ae43-1ae0-45b5-83d6-0cdef96979c8",
+      "processed_pages": 109,
+      "total_chunks": 226,
+      "embeddings_generated": 226,
+      "indexed_chunks": 226,
+      "indexed_embeddings": 226,
+      "api_calls": 23,
+      "total_tokens": 55787,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "MatchingPostProcessor: 2 of 272 pdf cells matched neither a row nor a column band of the 39x4 grid and were dropped from the table",
+        "6 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "2 detected tables have neither direct cell text nor text in explicit child/reference items.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8234 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "fdd662ced5fc1d383752d212d5d333b0",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28",
+      "parsed_batches": 5,
+      "chunks_upserted": 226,
+      "embedded_texts": 226,
+      "cache_hits": 0,
+      "embedding_cache_hits": 0,
+      "indexed_page_coverage": 103,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "3b96ae43-1ae0-45b5-83d6-0cdef96979c8",
+        "edition": "",
+        "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28"
+      },
+      "indexed_unique_chunk_ids": 226,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        1,
+        10,
+        94,
+        100,
+        108,
+        109
+      ],
+      "parsing_quality": {
+        "tables_detected": 22,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          25,
+          34,
+          43,
+          45,
+          46,
+          54,
+          55,
+          56,
+          69,
+          91,
+          96,
+          97,
+          101,
+          102,
+          109
+        ],
+        "tables_without_any_resolved_text": 2,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 50,
+        "figure_pages": [
+          1,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20,
+          22,
+          23,
+          28,
+          29,
+          31,
+          32,
+          35,
+          36,
+          37,
+          44,
+          45,
+          46,
+          49,
+          55,
+          56,
+          59,
+          65,
+          66,
+          69,
+          77,
+          79,
+          84,
+          85,
+          86,
+          91,
+          92,
+          97,
+          98,
+          100,
+          101,
+          102,
+          108,
+          109
+        ],
+        "pictures_without_caption_references": 14,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 1,
+          "pdf_text_characters": 140,
+          "excerpt": "U.S. Department of the Interior May 2024\r\nFacilities Instructions, Standards, \r\nand Techniques – Volume 2-1\r\nAlignment of Rotating Machinery",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 10,
+          "pdf_text_characters": 177,
+          "excerpt": "FIST Volume 2-1\r\nAlignment of Rotating Machinery\r\n(FIST 007) 08/02/2016\r\nNEW RELEASE\r\nviii (Minor revisions approved 09/16/2016, 05/29/2024)\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 94,
+          "pdf_text_characters": 175,
+          "excerpt": "FIST Volume 2-1\r\nAlignment of Rotating Machinery\r\n(FIST 007) 08/02/2016\r\nNEW RELEASE\r\n84 (Minor revisions approved 09/16/2016, 05/29/2024)\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 100,
+          "pdf_text_characters": 151,
+          "excerpt": "FIST Volume 2-1\r\nAlignment of Rotating Machinery – Appendix A\r\n(FIST 007) 08/02/2016\r\nNEW RELEASE\r\nA6 (Minor revisions approved 09/16/2016, 05/29/2024)",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 108,
+          "pdf_text_characters": 1240,
+          "excerpt": "FIST Volume 2-1\r\nAlignment of Rotating Machinery – Appendix D\r\n(FIST 007) 08/02/2016\r\nNEW RELEASE\r\nD2 (Minor revisions approved 09/16/2016, 05/29/2024)\r\nFace and Rim Alignment Worksheet\r\nColumn 1 \r\nReading\r\nColumn 2 \r\nTwice Bar Sag\r\nColumn 3 \r\nReadin",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 109,
+          "pdf_text_characters": 151,
+          "excerpt": "FIST Volume 2-1\r\nAlignment of Rotating Machinery – Appendix D\r\n(FIST 007) 08/02/2016\r\nNEW RELEASE\r\n(Minor revisions approved 09/16/2016, 05/29/2024) D3",
+          "native_picture_present": true,
+          "native_table_present": true
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 2,
+        "max_tokens": 500,
+        "mean_tokens": 314.07964601769913,
+        "under_50_tokens": 26,
+        "context_uncertain": 10,
+        "missing_page_flags": 0,
+        "table_chunks": 96,
+        "multipage_chunks": 43,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "MatchingPostProcessor: 2 of 272 pdf cells matched neither a row nor a column band of the 39x4 grid and were dropped from the table",
+          "occurrences": 1
+        },
+        {
+          "message": "6 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "2 detected tables have neither direct cell text nor text in explicit child/reference items.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8234 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/fdd662ced5fc1d383752d212d5d333b0",
+      "observed_embedding_calls": 23,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 55787,
+      "estimated_embedding_cost_usd": 0.00111574,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "WARNING:MatchingPostProcessor:2 of 272 pdf cells matched neither a row nor a column band of the 39x4 grid and were dropped from the table",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8234 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 1,
+      "table_matching_warnings": [
+        "WARNING:MatchingPostProcessor:2 of 272 pdf cells matched neither a row nor a column band of the 39x4 grid and were dropped from the table"
+      ],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "2-2",
+      "title": "Field Balancing Large Rotating Machinery",
+      "filename": "FIST2-2_8.16.pdf",
+      "sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452",
+      "total_pages": 44,
+      "expected_pages": 44,
+      "page_count_matches": true,
+      "catalog_date": "August 2016",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/fist2_2/FIST2-2_8.16.pdf",
+      "download_status": "validated",
+      "bytes": 3477024,
+      "status": "indexed",
+      "source_id": "fae20114-1f61-479f-8d21-378bc165e7d2",
+      "processed_pages": 44,
+      "total_chunks": 57,
+      "embeddings_generated": 56,
+      "indexed_chunks": 57,
+      "indexed_embeddings": 57,
+      "api_calls": 6,
+      "total_tokens": 13279,
+      "errors": [],
+      "warnings": [
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (564 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "e58dc23208702132542839c957f4c800",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452",
+      "parsed_batches": 2,
+      "chunks_upserted": 57,
+      "embedded_texts": 56,
+      "cache_hits": 1,
+      "embedding_cache_hits": 1,
+      "indexed_page_coverage": 44,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "fae20114-1f61-479f-8d21-378bc165e7d2",
+        "edition": "",
+        "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452"
+      },
+      "indexed_unique_chunk_ids": 57,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [],
+      "parsing_quality": {
+        "tables_detected": 17,
+        "table_pages": [
+          2,
+          4,
+          21,
+          26,
+          29,
+          34,
+          37
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 24,
+        "figure_pages": [
+          1,
+          3,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          19,
+          23,
+          25,
+          27,
+          28,
+          32,
+          33,
+          35,
+          36,
+          39,
+          42,
+          44
+        ],
+        "pictures_without_caption_references": 13,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 15,
+        "max_tokens": 500,
+        "mean_tokens": 256.03508771929825,
+        "under_50_tokens": 6,
+        "context_uncertain": 4,
+        "missing_page_flags": 0,
+        "table_chunks": 13,
+        "multipage_chunks": 16,
+        "replacement_characters": 12
+      },
+      "warning_occurrences": [
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (564 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/e58dc23208702132542839c957f4c800",
+      "observed_embedding_calls": 6,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 13279,
+      "estimated_embedding_cost_usd": 0.00026558,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (564 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "2-3",
+      "title": "Mechanical Maintenance of Mechanical and Digital Governors for Hydroelectric Units",
+      "filename": "FIST_2-3_(1-2021).pdf",
+      "sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4",
+      "total_pages": 66,
+      "expected_pages": 66,
+      "page_count_matches": true,
+      "catalog_date": "January 2021",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_2-3_%281-2021%29.pdf",
+      "download_status": "validated",
+      "bytes": 2547932,
+      "status": "indexed",
+      "source_id": "81e6c372-8298-4ad2-bb26-723875070b2f",
+      "processed_pages": 66,
+      "total_chunks": 215,
+      "embeddings_generated": 213,
+      "indexed_chunks": 215,
+      "indexed_embeddings": 215,
+      "api_calls": 22,
+      "total_tokens": 33264,
+      "errors": [],
+      "warnings": [
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (534 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "409320727aab514510ac3c6e74c0dcdc",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4",
+      "parsed_batches": 3,
+      "chunks_upserted": 215,
+      "embedded_texts": 213,
+      "cache_hits": 1,
+      "embedding_cache_hits": 1,
+      "indexed_page_coverage": 66,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "81e6c372-8298-4ad2-bb26-723875070b2f",
+        "edition": "",
+        "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4"
+      },
+      "indexed_unique_chunk_ids": 215,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [],
+      "parsing_quality": {
+        "tables_detected": 8,
+        "table_pages": [
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          38
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 38,
+        "figure_pages": [
+          1,
+          14,
+          15,
+          16,
+          17,
+          19,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          34,
+          35,
+          39,
+          40,
+          42,
+          43,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "pictures_without_caption_references": 1,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 3,
+        "max_tokens": 500,
+        "mean_tokens": 286.95813953488374,
+        "under_50_tokens": 20,
+        "context_uncertain": 6,
+        "missing_page_flags": 0,
+        "table_chunks": 82,
+        "multipage_chunks": 23,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (534 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/409320727aab514510ac3c6e74c0dcdc",
+      "observed_embedding_calls": 22,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 33264,
+      "estimated_embedding_cost_usd": 0.00066528,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (534 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "2-4",
+      "title": "Lubrication of Equipment",
+      "filename": "FIST_2-4_(5-2024).pdf",
+      "sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae",
+      "total_pages": 48,
+      "expected_pages": 48,
+      "page_count_matches": true,
+      "catalog_date": "May 2024",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_2-4_%285-2024%29.pdf",
+      "download_status": "validated",
+      "bytes": 1299067,
+      "status": "indexed",
+      "source_id": "23195352-256e-4c84-9759-7a386d1cf3bc",
+      "processed_pages": 48,
+      "total_chunks": 147,
+      "embeddings_generated": 145,
+      "indexed_chunks": 147,
+      "indexed_embeddings": 147,
+      "api_calls": 15,
+      "total_tokens": 24933,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "MatchingPostProcessor: 1 of 171 pdf cells matched neither a row nor a column band of the 31x5 grid and were dropped from the table",
+        "1 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8998 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "555fe0e97a1a174b853416931003f387",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae",
+      "parsed_batches": 2,
+      "chunks_upserted": 147,
+      "embedded_texts": 145,
+      "cache_hits": 2,
+      "embedding_cache_hits": 2,
+      "indexed_page_coverage": 47,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "23195352-256e-4c84-9759-7a386d1cf3bc",
+        "edition": "",
+        "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae"
+      },
+      "indexed_unique_chunk_ids": 147,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        10
+      ],
+      "parsing_quality": {
+        "tables_detected": 7,
+        "table_pages": [
+          5,
+          6,
+          7,
+          22,
+          38,
+          42,
+          44
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 7,
+        "figure_pages": [
+          1,
+          14,
+          15,
+          16,
+          17,
+          20
+        ],
+        "pictures_without_caption_references": 2,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 10,
+          "pdf_text_characters": 158,
+          "excerpt": "FIST Volume 2-4\r\nLubrication of Equipment\r\n(FIST 025) 07/01/2004\r\nNEW RELEASE\r\nviii (Minor revisions approved 05/29/2024)\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 10,
+        "max_tokens": 500,
+        "mean_tokens": 282.6258503401361,
+        "under_50_tokens": 17,
+        "context_uncertain": 4,
+        "missing_page_flags": 0,
+        "table_chunks": 61,
+        "multipage_chunks": 24,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "MatchingPostProcessor: 1 of 171 pdf cells matched neither a row nor a column band of the 31x5 grid and were dropped from the table",
+          "occurrences": 1
+        },
+        {
+          "message": "1 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8998 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/555fe0e97a1a174b853416931003f387",
+      "observed_embedding_calls": 15,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 24933,
+      "estimated_embedding_cost_usd": 0.0004986599999999999,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "WARNING:MatchingPostProcessor:1 of 171 pdf cells matched neither a row nor a column band of the 31x5 grid and were dropped from the table",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8998 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 1,
+      "table_matching_warnings": [
+        "WARNING:MatchingPostProcessor:1 of 171 pdf cells matched neither a row nor a column band of the 31x5 grid and were dropped from the table"
+      ],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "2-6",
+      "title": "Maintenance of Auxiliary Mechanical Equipment",
+      "filename": "FIST_2-6_(01-2026).pdf",
+      "sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17",
+      "total_pages": 86,
+      "expected_pages": 86,
+      "page_count_matches": true,
+      "catalog_date": "January 2026",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_2-6_%2801-2026%29.pdf",
+      "download_status": "validated",
+      "bytes": 2947845,
+      "status": "indexed",
+      "source_id": "001d1463-4204-416f-8997-28cc8bbbd3d0",
+      "processed_pages": 86,
+      "total_chunks": 156,
+      "embeddings_generated": 153,
+      "indexed_chunks": 156,
+      "indexed_embeddings": 156,
+      "api_calls": 16,
+      "total_tokens": 30497,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "3 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (7402 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "e69182b520d2934a6796a48cae46dfd3",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17",
+      "parsed_batches": 4,
+      "chunks_upserted": 156,
+      "embedded_texts": 153,
+      "cache_hits": 3,
+      "embedding_cache_hits": 3,
+      "indexed_page_coverage": 83,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "001d1463-4204-416f-8997-28cc8bbbd3d0",
+        "edition": "",
+        "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17"
+      },
+      "indexed_unique_chunk_ids": 156,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": [
+          2
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        10,
+        64,
+        84
+      ],
+      "parsing_quality": {
+        "tables_detected": 8,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          69,
+          70,
+          85
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 2,
+        "pictures_detected": 34,
+        "figure_pages": [
+          1,
+          15,
+          16,
+          18,
+          19,
+          20,
+          21,
+          24,
+          26,
+          27,
+          28,
+          30,
+          33,
+          36,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          49,
+          50,
+          51,
+          52,
+          53,
+          61,
+          67,
+          69,
+          70,
+          72,
+          78
+        ],
+        "pictures_without_caption_references": 5,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 10,
+          "pdf_text_characters": 121,
+          "excerpt": "FIST Volume 2-6 \r\nMaintenance of Auxiliary Mechanical Equipment \r\nviii Revision 1.0 \r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 64,
+          "pdf_text_characters": 119,
+          "excerpt": "FIST Volume 2-6 \r\nMaintenance of Auxiliary Mechanical Equipment \r\n54 Revision 1.0 \r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 84,
+          "pdf_text_characters": 119,
+          "excerpt": "FIST Volume 2-6 \r\nMaintenance of Auxiliary Mechanical Equipment \r\n74 Revision 1.0 \r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 7,
+        "max_tokens": 500,
+        "mean_tokens": 301.9102564102564,
+        "under_50_tokens": 13,
+        "context_uncertain": 8,
+        "missing_page_flags": 0,
+        "table_chunks": 48,
+        "multipage_chunks": 41,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "3 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (7402 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/e69182b520d2934a6796a48cae46dfd3",
+      "observed_embedding_calls": 16,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 30497,
+      "estimated_embedding_cost_usd": 0.00060994,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (7402 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "2-7",
+      "title": "Mechanical Overhaul Procedures for Hydroelectric and Large Pump Units",
+      "filename": "FIST_2-7_(5-2024).pdf",
+      "sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b",
+      "total_pages": 73,
+      "expected_pages": 73,
+      "page_count_matches": true,
+      "catalog_date": "May 2024",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_2-7_%285-2024%29.pdf",
+      "download_status": "validated",
+      "bytes": 1808678,
+      "status": "indexed",
+      "source_id": "248912c0-469b-4e12-a37f-96c2dbec1220",
+      "processed_pages": 73,
+      "total_chunks": 131,
+      "embeddings_generated": 124,
+      "indexed_chunks": 131,
+      "indexed_embeddings": 131,
+      "api_calls": 14,
+      "total_tokens": 27678,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "5 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (522 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "cd7951ee8808815576c0ee0326c9b8d7",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b",
+      "parsed_batches": 3,
+      "chunks_upserted": 131,
+      "embedded_texts": 124,
+      "cache_hits": 7,
+      "embedding_cache_hits": 7,
+      "indexed_page_coverage": 68,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "248912c0-469b-4e12-a37f-96c2dbec1220",
+        "edition": "",
+        "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b"
+      },
+      "indexed_unique_chunk_ids": 131,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        2,
+        49,
+        55,
+        61,
+        65
+      ],
+      "parsing_quality": {
+        "tables_detected": 4,
+        "table_pages": [
+          5,
+          6,
+          7,
+          62
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 10,
+        "figure_pages": [
+          1,
+          23,
+          24,
+          60,
+          63,
+          69,
+          70,
+          72,
+          73
+        ],
+        "pictures_without_caption_references": 2,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 2,
+          "pdf_text_characters": 198,
+          "excerpt": "FIST Volume 2-7\r\nMechanical Overhaul Procedures for Hydroelectric and Large Pump Units\r\n(FIST 026) 07/01/1994\r\nNEW RELEASE\r\n(Minor revisions approved 05/29/2024)\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 49,
+          "pdf_text_characters": 213,
+          "excerpt": "FIST Volume 2-7\r\nMechanical Overhaul Procedures for Hydroelectric and Large Pump Units\r\n(FIST 026) 07/01/1994\r\nNEW RELEASE\r\n(Minor revisions approved 05/29/2024) A1\r\nAppendix A\r\nSeal Ring Design and Specifications",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 55,
+          "pdf_text_characters": 223,
+          "excerpt": "FIST Volume 2-7\r\nMechanical Overhaul Procedures for Hydroelectric and Large Pump Units\r\n(FIST 026) 07/01/1994\r\nNEW RELEASE\r\n(Minor revisions approved 05/29/2024) B1\r\nAppendix B\r\nSample Calculation for Seal Ring Installation",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 61,
+          "pdf_text_characters": 228,
+          "excerpt": "FIST Volume 2-7\r\nMechanical Overhaul Procedures for Hydroelectric and Large Pump Units\r\n(FIST 026) 07/01/1994\r\nNEW RELEASE\r\n(Minor revisions approved 05/29/2024) C1\r\nAppendix C\r\nTolerances for Hydroelectric and Large Pumps Units",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 65,
+          "pdf_text_characters": 211,
+          "excerpt": "FIST Volume 2-7\r\nMechanical Overhaul Procedures for Hydroelectric and Large Pump Units\r\n(FIST 026) 07/01/1994\r\nNEW RELEASE\r\n(Minor revisions approved 05/29/2024) D1\r\nAppendix D\r\nWicket Gate Adjustment Procedures",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 4,
+        "max_tokens": 500,
+        "mean_tokens": 276.5648854961832,
+        "under_50_tokens": 12,
+        "context_uncertain": 9,
+        "missing_page_flags": 0,
+        "table_chunks": 24,
+        "multipage_chunks": 29,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "5 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (522 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/cd7951ee8808815576c0ee0326c9b8d7",
+      "observed_embedding_calls": 14,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 27678,
+      "estimated_embedding_cost_usd": 0.00055356,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (522 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "2-12",
+      "title": "Mechanical Maintenance of Hydroelectric and Large Pump Units",
+      "filename": "FIST_2-12_(5-2024).pdf",
+      "sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2",
+      "total_pages": 62,
+      "expected_pages": 62,
+      "page_count_matches": true,
+      "catalog_date": "May 2024",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_2-12_%285-2024%29.pdf",
+      "download_status": "validated",
+      "bytes": 3677646,
+      "status": "indexed",
+      "source_id": "859ab8c0-c256-42cc-ada0-c92612ae9381",
+      "processed_pages": 62,
+      "total_chunks": 145,
+      "embeddings_generated": 141,
+      "indexed_chunks": 145,
+      "indexed_embeddings": 145,
+      "api_calls": 15,
+      "total_tokens": 22789,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8155 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "d5c4ff4e59de9795f247ba230e71594c",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2",
+      "parsed_batches": 3,
+      "chunks_upserted": 145,
+      "embedded_texts": 141,
+      "cache_hits": 4,
+      "embedding_cache_hits": 4,
+      "indexed_page_coverage": 60,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "859ab8c0-c256-42cc-ada0-c92612ae9381",
+        "edition": "",
+        "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2"
+      },
+      "indexed_unique_chunk_ids": 145,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        1,
+        10
+      ],
+      "parsing_quality": {
+        "tables_detected": 5,
+        "table_pages": [
+          5,
+          6,
+          9,
+          15,
+          16
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 26,
+        "figure_pages": [
+          1,
+          15,
+          16,
+          17,
+          19,
+          20,
+          28,
+          32,
+          34,
+          36,
+          37,
+          41,
+          42,
+          43,
+          48,
+          50,
+          51,
+          52,
+          53,
+          56,
+          61
+        ],
+        "pictures_without_caption_references": 5,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 1,
+          "pdf_text_characters": 172,
+          "excerpt": "U.S. Department of the Interior May 2024\r\nFacilities Instructions, Standards, \r\nand Techniques - Volume 2–12\r\nMechanical Maintenance of Hydroelectric and Large Pump \r\nUnits",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 10,
+          "pdf_text_characters": 156,
+          "excerpt": "FIST Volume 2-12\r\nMechanical Maintenance of Hydroelectric and Large Pump Units\r\n(FIST 027) 05/29/2024\r\nviii NEW RELEASE\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 4,
+        "max_tokens": 500,
+        "mean_tokens": 227.3793103448276,
+        "under_50_tokens": 22,
+        "context_uncertain": 6,
+        "missing_page_flags": 0,
+        "table_chunks": 30,
+        "multipage_chunks": 34,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8155 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/d5c4ff4e59de9795f247ba230e71594c",
+      "observed_embedding_calls": 15,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 22789,
+      "estimated_embedding_cost_usd": 0.00045578,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8155 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "3-6",
+      "title": "Storage Battery Maintenance and Principles",
+      "filename": "fist3-6.pdf",
+      "sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53",
+      "total_pages": 115,
+      "expected_pages": 115,
+      "page_count_matches": true,
+      "catalog_date": "April 2020",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/fist3_6/fist3-6.pdf",
+      "download_status": "validated",
+      "bytes": 2212071,
+      "status": "indexed",
+      "source_id": "61c8e55d-a574-487f-97bf-5f926a747634",
+      "processed_pages": 115,
+      "total_chunks": 299,
+      "embeddings_generated": 296,
+      "indexed_chunks": 299,
+      "indexed_embeddings": 299,
+      "api_calls": 30,
+      "total_tokens": 52318,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "9 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (816 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "17fbe2f2ff3f1f98d006c0864718aeb9",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53",
+      "parsed_batches": 5,
+      "chunks_upserted": 299,
+      "embedded_texts": 296,
+      "cache_hits": 3,
+      "embedding_cache_hits": 3,
+      "indexed_page_coverage": 106,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "61c8e55d-a574-487f-97bf-5f926a747634",
+        "edition": "",
+        "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53"
+      },
+      "indexed_unique_chunk_ids": 299,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        26,
+        30,
+        31,
+        38,
+        62,
+        64,
+        86,
+        90,
+        114
+      ],
+      "parsing_quality": {
+        "tables_detected": 10,
+        "table_pages": [
+          3,
+          5,
+          6,
+          7,
+          8,
+          24,
+          25,
+          58,
+          59,
+          76
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 15,
+        "figure_pages": [
+          1,
+          26,
+          27,
+          29,
+          30,
+          31,
+          35,
+          36,
+          38,
+          46,
+          47,
+          62,
+          63,
+          103,
+          114
+        ],
+        "pictures_without_caption_references": 8,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 26,
+          "pdf_text_characters": 241,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n16\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nFigure 1. Percent capacity of batteries with pasted and Planté type plates for various discharge rates",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 30,
+          "pdf_text_characters": 290,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n20\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nFigure 4. Approximate variation of local action in lead-acid storage cells with changes in specific \r\ngravity o",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 31,
+          "pdf_text_characters": 250,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n21\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nFigure 5. Approximate variation of capacity with respect to temperature in vented lead-acid storage \r\nbatteries",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 38,
+          "pdf_text_characters": 137,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n28\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 62,
+          "pdf_text_characters": 191,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n52\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nFigure 11. Typical lead-acid battery discharge curve",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 64,
+          "pdf_text_characters": 168,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n54\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nPage Intentionally Left Blank",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 86,
+          "pdf_text_characters": 168,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n76\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nPage Intentionally Left Blank",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 90,
+          "pdf_text_characters": 168,
+          "excerpt": "FIST Volume 3-6\r\nStorage Battery Maintenance and Principles\r\n80\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nPage Intentionally Left Blank",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 114,
+          "pdf_text_characters": 124,
+          "excerpt": "104\r\nApril 2020\r\n(FIST 011) 01/06/2017\r\n(Minor revisions approved 04/24/2020)\r\nAppendix 1 – VLA Battery Room Signage Example",
+          "native_picture_present": true,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 16,
+        "max_tokens": 500,
+        "mean_tokens": 248.25752508361205,
+        "under_50_tokens": 32,
+        "context_uncertain": 10,
+        "missing_page_flags": 0,
+        "table_chunks": 70,
+        "multipage_chunks": 47,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "9 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (816 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/17fbe2f2ff3f1f98d006c0864718aeb9",
+      "observed_embedding_calls": 30,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 52318,
+      "estimated_embedding_cost_usd": 0.00104636,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (816 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "3-8",
+      "title": "Field Test Procedure for Protective Relays",
+      "filename": "FIST_3-8_(9-2021).pdf",
+      "sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975",
+      "total_pages": 125,
+      "expected_pages": 125,
+      "page_count_matches": true,
+      "catalog_date": "September 2021",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_3-8_%289-2021%29.pdf",
+      "download_status": "validated",
+      "bytes": 2083470,
+      "status": "indexed",
+      "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+      "processed_pages": 125,
+      "total_chunks": 202,
+      "embeddings_generated": 201,
+      "indexed_chunks": 202,
+      "indexed_embeddings": 202,
+      "api_calls": 21,
+      "total_tokens": 49417,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "8 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (589 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "c206eebdd49de36b18d536946872bf3c",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975",
+      "parsed_batches": 5,
+      "chunks_upserted": 202,
+      "embedded_texts": 201,
+      "cache_hits": 1,
+      "embedding_cache_hits": 1,
+      "indexed_page_coverage": 117,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+        "edition": "",
+        "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975"
+      },
+      "indexed_unique_chunk_ids": 202,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [
+          10,
+          64,
+          110
+        ],
+        "pages_under_100_characters": [
+          10,
+          24,
+          64,
+          80,
+          108,
+          110,
+          124
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        3,
+        10,
+        24,
+        64,
+        80,
+        108,
+        110,
+        124
+      ],
+      "parsing_quality": {
+        "tables_detected": 14,
+        "table_pages": [
+          2,
+          6,
+          7,
+          8,
+          9,
+          17,
+          18,
+          19,
+          42,
+          90,
+          94,
+          97
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 21,
+        "figure_pages": [
+          1,
+          32,
+          40,
+          89,
+          90,
+          91,
+          92,
+          96,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          106,
+          112,
+          113,
+          121
+        ],
+        "pictures_without_caption_references": 9,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 3,
+          "pdf_text_characters": 244,
+          "excerpt": "May 2011\r\n (Minor revisions 09/27/2021)\r\nFacilities, Instructions, Standards, and Techniques\r\nVolume 3-8\r\nOperation, Maintenance, and \r\nField Test Procedures for \r\nProtective Relays and \r\nAssociated Circuits\r\nHydropower Technical Services Group",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 10,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 24,
+          "pdf_text_characters": 59,
+          "excerpt": "FIST Volume 3-8\r\n14 May 2011\r\n (Minor revisions 09/27/2021)",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 64,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 80,
+          "pdf_text_characters": 71,
+          "excerpt": "FIST Volume 3-8\r\nAppendix A\r\n70 May 2011\r\n (Minor revisions 09/27/2021)",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 108,
+          "pdf_text_characters": 71,
+          "excerpt": "FIST Volume 3-8\r\nAppendix E\r\n98 May 2011\r\n (Minor revisions 09/27/2021)",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 110,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 124,
+          "pdf_text_characters": 72,
+          "excerpt": "FIST Volume 3-8\r\nAppendix J\r\n114 May 2011\r\n (Minor revisions 09/27/2021)",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 12,
+        "max_tokens": 500,
+        "mean_tokens": 276.3217821782178,
+        "under_50_tokens": 16,
+        "context_uncertain": 10,
+        "missing_page_flags": 0,
+        "table_chunks": 38,
+        "multipage_chunks": 57,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "8 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (589 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/c206eebdd49de36b18d536946872bf3c",
+      "observed_embedding_calls": 21,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 49417,
+      "estimated_embedding_cost_usd": 0.00098834,
+      "cost_status": "Langfuse_builtin_estimate",
+      "direct_pdf_quality_observations": [
+        {
+          "volume": "3-8",
+          "physical_pdf_page": 10,
+          "observation": "This no-text page is visually blank. Missing native text on this page does not demonstrate lost technical information.",
+          "original_page_image": "quality-3-8-page-10.png",
+          "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+          "indexed_chunk_ids": [],
+          "indexed_text_excerpts": []
+        }
+      ],
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (589 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "3-14",
+      "title": "Excitation Systems for Hydroelectric Units",
+      "filename": "FIST_3-14_(01-2026).pdf",
+      "sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be",
+      "total_pages": 82,
+      "expected_pages": 82,
+      "page_count_matches": true,
+      "catalog_date": "January 2026",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_3-14_%2801-2026%29.pdf",
+      "download_status": "validated",
+      "bytes": 4603827,
+      "status": "indexed",
+      "source_id": "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d",
+      "processed_pages": 82,
+      "total_chunks": 152,
+      "embeddings_generated": 149,
+      "indexed_chunks": 152,
+      "indexed_embeddings": 152,
+      "api_calls": 16,
+      "total_tokens": 30127,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (7991 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "1925982e95bbd3e880f1cf1f968440b2",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be",
+      "parsed_batches": 4,
+      "chunks_upserted": 152,
+      "embedded_texts": 149,
+      "cache_hits": 3,
+      "embedding_cache_hits": 3,
+      "indexed_page_coverage": 80,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d",
+        "edition": "",
+        "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be"
+      },
+      "indexed_unique_chunk_ids": 152,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": [
+          56
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        1,
+        56
+      ],
+      "parsing_quality": {
+        "tables_detected": 10,
+        "table_pages": [
+          5,
+          6,
+          7,
+          10,
+          11,
+          12,
+          57,
+          68,
+          81,
+          82
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 37,
+        "figure_pages": [
+          1,
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          33,
+          34,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          54,
+          55,
+          71,
+          72,
+          75,
+          76,
+          78,
+          79
+        ],
+        "pictures_without_caption_references": 4,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 1,
+          "pdf_text_characters": 158,
+          "excerpt": "Facilities Instructions, Standards, \r\nand Techniques - Volume 3-14 \r\nExcitation Systems for Hydroelectric Units \r\nU.S. Department of the Interior Revision 1.0",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 56,
+          "pdf_text_characters": 79,
+          "excerpt": "FIST Volume 3-14 \r\nExcitation Systems for Hydroelectric Units \r\n44 Revision 1.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 2,
+        "max_tokens": 500,
+        "mean_tokens": 275.69736842105266,
+        "under_50_tokens": 9,
+        "context_uncertain": 8,
+        "missing_page_flags": 0,
+        "table_chunks": 47,
+        "multipage_chunks": 27,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (7991 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/1925982e95bbd3e880f1cf1f968440b2",
+      "observed_embedding_calls": 16,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 30127,
+      "estimated_embedding_cost_usd": 0.00060254,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (7991 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "3-16",
+      "title": "Maintenance of Power Circuit Breakers",
+      "filename": "FIST_3-16_(5-2024).pdf",
+      "sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621",
+      "total_pages": 99,
+      "expected_pages": 99,
+      "page_count_matches": true,
+      "catalog_date": "May 2024",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_3-16_%285-2024%29.pdf",
+      "download_status": "validated",
+      "bytes": 3372132,
+      "status": "indexed",
+      "source_id": "16110309-dadf-4dca-abdd-a5d3ea3db06e",
+      "processed_pages": 99,
+      "total_chunks": 283,
+      "embeddings_generated": 281,
+      "indexed_chunks": 283,
+      "indexed_embeddings": 283,
+      "api_calls": 29,
+      "total_tokens": 44292,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "1 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (17076 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "d9b330730588f0982ccbe49b813b033a",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621",
+      "parsed_batches": 4,
+      "chunks_upserted": 283,
+      "embedded_texts": 281,
+      "cache_hits": 2,
+      "embedding_cache_hits": 2,
+      "indexed_page_coverage": 98,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "16110309-dadf-4dca-abdd-a5d3ea3db06e",
+        "edition": "",
+        "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621"
+      },
+      "indexed_unique_chunk_ids": 283,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        2
+      ],
+      "parsing_quality": {
+        "tables_detected": 15,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          35,
+          36,
+          59,
+          80,
+          81,
+          96
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 31,
+        "figure_pages": [
+          1,
+          21,
+          22,
+          23,
+          24,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          38,
+          39,
+          53,
+          54,
+          60,
+          61,
+          62,
+          74,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "pictures_without_caption_references": 3,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 2,
+          "pdf_text_characters": 167,
+          "excerpt": "FIST Volume 3-16\r\nMaintenance of Power Circuit Breakers\r\n(FIST 015) 06/05/2020\r\nNEW RELEASE\r\n(Minor revisions approved 05/29/2024)\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 1,
+        "max_tokens": 500,
+        "mean_tokens": 286.42402826855124,
+        "under_50_tokens": 20,
+        "context_uncertain": 9,
+        "missing_page_flags": 0,
+        "table_chunks": 110,
+        "multipage_chunks": 46,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "1 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (17076 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/d9b330730588f0982ccbe49b813b033a",
+      "observed_embedding_calls": 29,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 44292,
+      "estimated_embedding_cost_usd": 0.00088584,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (17076 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "3-30",
+      "title": "Transformer Maintenance",
+      "filename": "fist3_30.pdf",
+      "sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5",
+      "total_pages": 87,
+      "expected_pages": 87,
+      "page_count_matches": true,
+      "catalog_date": "October 2000",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/fist3_30/fist3_30.pdf",
+      "download_status": "validated",
+      "bytes": 2944298,
+      "status": "indexed",
+      "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+      "processed_pages": 87,
+      "total_chunks": 142,
+      "embeddings_generated": 142,
+      "indexed_chunks": 142,
+      "indexed_embeddings": 142,
+      "api_calls": 15,
+      "total_tokens": 57290,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "3 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "2 detected tables have neither direct cell text nor text in explicit child/reference items.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (525 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "6c40d310f06c73cee64db965e95c2e10",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5",
+      "parsed_batches": 4,
+      "chunks_upserted": 142,
+      "embedded_texts": 142,
+      "cache_hits": 0,
+      "embedding_cache_hits": 0,
+      "indexed_page_coverage": 84,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+        "edition": "",
+        "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5"
+      },
+      "indexed_unique_chunk_ids": 142,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [
+          71
+        ],
+        "pages_under_100_characters": [
+          47,
+          71
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        2,
+        66,
+        71
+      ],
+      "parsing_quality": {
+        "tables_detected": 25,
+        "table_pages": [
+          4,
+          5,
+          6,
+          8,
+          11,
+          37,
+          39,
+          44,
+          45,
+          50,
+          51,
+          53,
+          56,
+          57,
+          60,
+          61,
+          70,
+          71,
+          79,
+          81,
+          85
+        ],
+        "tables_without_any_resolved_text": 2,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 30,
+        "figure_pages": [
+          1,
+          12,
+          19,
+          20,
+          22,
+          23,
+          27,
+          28,
+          29,
+          31,
+          32,
+          33,
+          38,
+          40,
+          41,
+          42,
+          47,
+          62,
+          63,
+          64,
+          65,
+          66,
+          68,
+          74,
+          75,
+          77
+        ],
+        "pictures_without_caption_references": 6,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 2,
+          "pdf_text_characters": 251,
+          "excerpt": "F+5,*\u0015\u000f\u0015W\n\r\nF7/+�+,+'5*+05,RU/,+105\u0018\n\r\n5,70&7R&5\u0018*70&*,'/0+3U'5\n\r\nTRANSFORMER \n\r\nMAINTENANCE\n\r\n1E%4\u0013\u00166*2WWW\r\n(&R1'�'/,R+/*R'5'7R/*70&*\r\n,'/0+/7�*5'R\u001b+/'5*)R1U<\r\n&\u000f�H\u0017W\r\nU0+,'&*5,7,'5*&'<7R,9'0,*1F*,'*+0,'R+1R\n\r\n�UR'7U*1F*R'/�797,+10\n\r\n&'0\u001b'R\u0018*/1�1R7&",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 66,
+          "pdf_text_characters": 1113,
+          "excerpt": "This nomograph, \r\npublished by General \r\nElectric in 1974 (figure \r\n23), gives the percent \r\nsaturation of oil and \r\npercent M/DW of \r\ninsulation. Use the \r\nnomograph to check \r\nyourself after you have \r\ncompleted the method \r\nillustrated in figure 2",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 71,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": true
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 11,
+        "max_tokens": 500,
+        "mean_tokens": 395.96478873239437,
+        "under_50_tokens": 1,
+        "context_uncertain": 19,
+        "missing_page_flags": 0,
+        "table_chunks": 43,
+        "multipage_chunks": 62,
+        "replacement_characters": 24
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "3 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "2 detected tables have neither direct cell text nor text in explicit child/reference items.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (525 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/6c40d310f06c73cee64db965e95c2e10",
+      "observed_embedding_calls": 15,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 57290,
+      "estimated_embedding_cost_usd": 0.0011458,
+      "cost_status": "Langfuse_builtin_estimate",
+      "direct_pdf_quality_observations": [
+        {
+          "volume": "3-30",
+          "physical_pdf_page": 47,
+          "observation": "The original page contains a large graph with gas labels, temperature markers and relational geometry, but the PDF text extraction returns only its caption and footer. Existing OCR-disabled, text-only embedding cannot be assumed to capture the graph body. Confirm indexed content after ingestion.",
+          "original_page_image": "quality-3-30-page-47.png",
+          "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+          "indexed_chunk_ids": [
+            "7e2a7f01-4e59-43f9-af78-7c28eed31527:pages-0026-0050:38"
+          ],
+          "indexed_text_excerpts": [
+            "4.2.2 Gas Pressure Control Components. After 1 month of\nIf it can be determined what is causing gassing and the risk can be assessed, the sampling interval may be extended. For example, if the core is tested with a megohmmeter and an additional core ground is found, even though table 5 may recommend a monthly sampling interval, an operator may choose to lengthen the sampling interval, because the source of the gassing and generation rate is known.\nA decision should never be made on the basis of just one DGA. It is very easy to contaminate the sample by accidentally exposing it to air. Mislabeling a sample is also a common cause of error. Mislabeling could occur when the sample is taken, or i"
+          ]
+        }
+      ],
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (525 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "3-31",
+      "title": "Transformer Diagnostics",
+      "filename": "fist3-31.pdf",
+      "sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6",
+      "total_pages": 71,
+      "expected_pages": 71,
+      "page_count_matches": true,
+      "catalog_date": "June 2003",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/fist3_31/fist3-31.pdf",
+      "download_status": "validated",
+      "bytes": 2107496,
+      "status": "indexed",
+      "source_id": "5f2b2fe6-6eb1-4280-a441-216aa8adad22",
+      "processed_pages": 71,
+      "total_chunks": 183,
+      "embeddings_generated": 183,
+      "indexed_chunks": 183,
+      "indexed_embeddings": 183,
+      "api_calls": 19,
+      "total_tokens": 36171,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2849 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "c33095958f194cae384998d67360c340",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6",
+      "parsed_batches": 3,
+      "chunks_upserted": 183,
+      "embedded_texts": 183,
+      "cache_hits": 0,
+      "embedding_cache_hits": 0,
+      "indexed_page_coverage": 69,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "5f2b2fe6-6eb1-4280-a441-216aa8adad22",
+        "edition": "",
+        "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6"
+      },
+      "indexed_unique_chunk_ids": 183,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        3,
+        67
+      ],
+      "parsing_quality": {
+        "tables_detected": 33,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14,
+          17,
+          19,
+          25,
+          44,
+          46,
+          47,
+          50,
+          51,
+          56,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          68,
+          69,
+          70,
+          71
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 18,
+        "figure_pages": [
+          1,
+          11,
+          17,
+          19,
+          22,
+          29,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          67
+        ],
+        "pictures_without_caption_references": 3,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 3,
+          "pdf_text_characters": 228,
+          "excerpt": "FACILITIES INSTRUCTIONS, \n\r\nSTANDARDS, AND TECHNIQUES\n\r\nVOLUME 3-31\n\r\nTRANSFORMER DIAGNOSTICS \r\nHYDROELECTRIC RESEARCH AND \r\nTECHNICAL SERVICES GROUP \r\nUNITED STATES DEPARTMENT OF THE INTERIOR \r\nBUREAU OF RECLAMATION \r\nJUNE 2003",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 67,
+          "pdf_text_characters": 1644,
+          "excerpt": "Page 60 of 63 June 2003 \r\nFist 3-31 \r\nTRANSFORMER DIAGNOSTICS \r\nl\r\nTier 1 \r\nOil i i i\r\ni\r\nSonic\r\ni\r\nic \r\ni\r\ni\r\nl is io Test \r\nl\r\ni\r\nl l i\r\nl\r\nNi l\r\ni i\r\nWindi\r\nNO \r\nYES* \r\nNO \r\nYES \r\ni\r\nNO \r\nl \r\nion \r\nl\r\nifi iti\r\ni i\r\niti\r\nOil Sl\r\nl Wi or \r\nWi\r\nions ",
+          "native_picture_present": true,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 7,
+        "max_tokens": 500,
+        "mean_tokens": 231.2568306010929,
+        "under_50_tokens": 14,
+        "context_uncertain": 6,
+        "missing_page_flags": 0,
+        "table_chunks": 56,
+        "multipage_chunks": 8,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2849 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/c33095958f194cae384998d67360c340",
+      "observed_embedding_calls": 19,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 36171,
+      "estimated_embedding_cost_usd": 0.00072342,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2849 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "4-1A",
+      "title": "Maintenance Scheduling for Mechanical Equipment",
+      "filename": "FIST_4-1A_(01-2026).pdf",
+      "sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565",
+      "total_pages": 200,
+      "expected_pages": 200,
+      "page_count_matches": true,
+      "catalog_date": "January 2026",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_4-1A_%2801-2026%29.pdf",
+      "download_status": "validated",
+      "bytes": 5635936,
+      "status": "indexed",
+      "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+      "processed_pages": 200,
+      "total_chunks": 394,
+      "embeddings_generated": 390,
+      "indexed_chunks": 394,
+      "indexed_embeddings": 394,
+      "api_calls": 40,
+      "total_tokens": 80735,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "docling.models.stages.table_structure.table_structure_model: Discarding the 34x3 structure predicted for table 1 on page 10 because the predicted structure hit the 1024-step decode limit; its text is kept as a single cell.",
+        "11 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "1 detected tables have neither direct cell text nor text in explicit child/reference items.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (16339 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "b1f1ee33d24e04cdc2b26e3e2704a36e",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565",
+      "parsed_batches": 8,
+      "chunks_upserted": 394,
+      "embedded_texts": 390,
+      "cache_hits": 4,
+      "embedding_cache_hits": 4,
+      "indexed_page_coverage": 189,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+        "edition": "",
+        "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565"
+      },
+      "indexed_unique_chunk_ids": 394,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": [
+          2,
+          126
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        2,
+        9,
+        19,
+        31,
+        45,
+        49,
+        51,
+        57,
+        59,
+        61,
+        126
+      ],
+      "parsing_quality": {
+        "tables_detected": 63,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          10,
+          11,
+          12,
+          13,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          44,
+          46,
+          47,
+          52,
+          53,
+          54,
+          55,
+          56,
+          58,
+          62,
+          63,
+          66,
+          87,
+          108,
+          109,
+          125,
+          127,
+          128,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197
+        ],
+        "tables_without_any_resolved_text": 1,
+        "tables_with_text_in_explicit_child_references": 1,
+        "pictures_detected": 25,
+        "figure_pages": [
+          1,
+          77,
+          78,
+          79,
+          81,
+          83,
+          85,
+          86,
+          87,
+          89,
+          90,
+          91,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106
+        ],
+        "pictures_without_caption_references": 2,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 2,
+          "pdf_text_characters": 35,
+          "excerpt": "This page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 9,
+          "pdf_text_characters": 449,
+          "excerpt": "Powerplant Heating and Ventilating Systems............................................................ 184 \r\nMechanical Drawings ................................................................................................... 185 \r\nEngine Generato",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 19,
+          "pdf_text_characters": 121,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 5",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 31,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 17",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 45,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 31",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 49,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 35",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 51,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 37",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 57,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 43",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 59,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 45",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 61,
+          "pdf_text_characters": 122,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\nThis page intentionally left blank. \r\nRevision 3.0 47",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 126,
+          "pdf_text_characters": 85,
+          "excerpt": "FIST Volume 4-1A \r\nMaintenance Scheduling for Mechanical Equipment \r\n112 Revision 3.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 7,
+        "max_tokens": 500,
+        "mean_tokens": 295.18781725888323,
+        "under_50_tokens": 51,
+        "context_uncertain": 23,
+        "missing_page_flags": 0,
+        "table_chunks": 174,
+        "multipage_chunks": 83,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "docling.models.stages.table_structure.table_structure_model: Discarding the 34x3 structure predicted for table 1 on page 10 because the predicted structure hit the 1024-step decode limit; its text is kept as a single cell.",
+          "occurrences": 1
+        },
+        {
+          "message": "11 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "1 detected tables have neither direct cell text nor text in explicit child/reference items.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (16339 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/b1f1ee33d24e04cdc2b26e3e2704a36e",
+      "observed_embedding_calls": 40,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 80735,
+      "estimated_embedding_cost_usd": 0.0016147,
+      "cost_status": "Langfuse_builtin_estimate",
+      "direct_pdf_quality_observations": [
+        {
+          "volume": "4-1A",
+          "physical_pdf_page": 10,
+          "observation": "Parser discarded a predicted 34x3 table structure after reaching its 1024-step decode limit. The original page is a list of figures/tables. Native Docling table cell text is empty but explicitly references a child group whose text items retain the entries. This is flattened structure, not proof of complete text loss. Indexed content is checked by the page-linked chunk references.",
+          "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+          "indexed_chunk_ids": [
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:88",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:89",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:90",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:91",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:92",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:93",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:94",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:95",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:96",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:97",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:98",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:99",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:100",
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0001-0025:101"
+          ],
+          "indexed_text_excerpts": [
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFiguresPageFigure 5. Common gate and valve arrangements .......................................................................... 63Figure 6. Intake arrangements ....................................................................................................... 64",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 7. Intake arrangements ....................................................................................................... 65",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 8. Radial Gates ................................................................................................................... 67",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 9. Slide gate ....................................................................................................................... 69Figure 10. Roller mounted gate (coaster gate) .............................................................................. 71",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 11. Wheel mounted gate (fixed wheel gate) ...................................................................... 72Figure 12. Jet flow gate ................................................................................................................. 74",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 13. Ring follower gate ....................................................................................................... 75Figure 14. Ring seal gate (mechanically operated) ....................................................................... 76",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 15. Ring seal gate (hydraulically operated) ....................................................................... 77Figure 16. Bulkhead gate .............................................................................................................. 79",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 17. Stop logs ...................................................................................................................... 80",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 18. Tube Valve .................................................................................................................. 81Figure 19. Hollow jet valve (mechanically operated) ................................................................... 82",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 20. Hollow jet valve (hydraulically operated) ................................................................... 83Figure 21. Butterfly valve ............................................................................................................. 84",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 22. Rising stem gate hoist .................................................................................................. 86Figure 23. Twin threaded stem gate hoist (nonrising stem) .......................................................... 87",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 24. Chain and sprocket hoist ............................................................................................. 88Figure 25. Wire rope hoist ............................................................................................................ 89",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nFigure 26. Typical hydraulic hoist system .................................................................................... 90Figure 27. Typical hydraulic hoist system (gravity closing gate) ................................................. 91Figure 28. Typical hydraulic hoist system (hydraulic cylinders) ...............................",
+            "Powerplant Heating and Ventilating Systems ............................................................ 184 Mechanical Drawings ................................................................................................... 185 Engine Generators ........................................................................................................ 186\nTablesPageTable 1. Crane and hoist equipment inspection criteria .............................................. 111Table 2. Overhead crane inspection standards ...................................................................... 113"
+          ]
+        }
+      ],
+      "observed_warning_events": [
+        {
+          "message": "WARNING:docling.models.stages.table_structure.table_structure_model:Discarding the 34x3 structure predicted for table 1 on page 10 because the predicted structure hit the 1024-step decode limit; its text is kept as a single cell.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (16339 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "4-1B",
+      "title": "Maintenance Scheduling for Electrical Equipment",
+      "filename": "FIST_4-1B_(01-2026).pdf",
+      "sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13",
+      "total_pages": 167,
+      "expected_pages": 167,
+      "page_count_matches": true,
+      "catalog_date": "January 2026",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_4-1B_%2801-2026%29.pdf",
+      "download_status": "validated",
+      "bytes": 1221355,
+      "status": "indexed",
+      "source_id": "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a",
+      "processed_pages": 167,
+      "total_chunks": 237,
+      "embeddings_generated": 235,
+      "indexed_chunks": 237,
+      "indexed_embeddings": 237,
+      "api_calls": 24,
+      "total_tokens": 56190,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "28 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (9990 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "62532bac7cf9ab5bbddeae0194865406",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13",
+      "parsed_batches": 7,
+      "chunks_upserted": 237,
+      "embedded_texts": 235,
+      "cache_hits": 2,
+      "embedding_cache_hits": 2,
+      "indexed_page_coverage": 139,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a",
+        "edition": "",
+        "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13"
+      },
+      "indexed_unique_chunk_ids": 237,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": [
+          2,
+          39
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        2,
+        39,
+        40,
+        48,
+        58,
+        66,
+        68,
+        70,
+        78,
+        82,
+        83,
+        84,
+        86,
+        90,
+        91,
+        92,
+        94,
+        98,
+        110,
+        138,
+        142,
+        146,
+        147,
+        148,
+        152,
+        163,
+        165,
+        167
+      ],
+      "parsing_quality": {
+        "tables_detected": 128,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          10,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          57,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          67,
+          69,
+          71,
+          72,
+          73,
+          74,
+          76,
+          77,
+          79,
+          80,
+          81,
+          87,
+          88,
+          89,
+          93,
+          95,
+          96,
+          97,
+          100,
+          101,
+          102,
+          103,
+          104,
+          106,
+          107,
+          108,
+          109,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          139,
+          140,
+          141,
+          143,
+          144,
+          145,
+          149,
+          150,
+          151,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          164,
+          166
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 1,
+        "figure_pages": [
+          1
+        ],
+        "pictures_without_caption_references": 1,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 2,
+          "pdf_text_characters": 29,
+          "excerpt": "Page Intentionally Left Blank",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 39,
+          "pdf_text_characters": 99,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\n5.0 RESERVED \r\nRevision 4.0 29",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 40,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n30 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 48,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n38 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 58,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n48 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 66,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n56 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 68,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n58 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 70,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n60 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 78,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n68 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 82,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n72 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 83,
+          "pdf_text_characters": 100,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\n19.0 RESERVED \r\nRevision 4.0 73",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 84,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n74 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 86,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n76 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 90,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n80 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 91,
+          "pdf_text_characters": 100,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\n22.0 Reserved \r\nRevision 4.0 81",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 92,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n82 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 94,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n84 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 98,
+          "pdf_text_characters": 116,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n88 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 110,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n100 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 138,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n128 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 142,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n132 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 146,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n136 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 147,
+          "pdf_text_characters": 101,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\n32.0 RESERVED \r\nRevision 4.0 137",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 148,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n138 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 152,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\n142 Revision 4.0",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 163,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\nRevision 4.0 153",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 165,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\nRevision 4.0 155",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 167,
+          "pdf_text_characters": 117,
+          "excerpt": "FIST Volume 4-1B \r\nMaintenance Scheduling for Electrical Equipment \r\nPage Intentionally Left Blank \r\nRevision 4.0 157",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 14,
+        "max_tokens": 500,
+        "mean_tokens": 311.5822784810127,
+        "under_50_tokens": 18,
+        "context_uncertain": 27,
+        "missing_page_flags": 0,
+        "table_chunks": 180,
+        "multipage_chunks": 24,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "28 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (9990 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/62532bac7cf9ab5bbddeae0194865406",
+      "observed_embedding_calls": 24,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 56190,
+      "estimated_embedding_cost_usd": 0.0011237999999999999,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (9990 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "4-5",
+      "title": "Corrosion Protection",
+      "filename": "FIST_4-5_(5-2024).pdf",
+      "sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53",
+      "total_pages": 77,
+      "expected_pages": 77,
+      "page_count_matches": true,
+      "catalog_date": "May 2024",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/FIST_4-5_%285-2024%29.pdf",
+      "download_status": "validated",
+      "bytes": 4982211,
+      "status": "indexed",
+      "source_id": "59f4a6da-6eb5-4253-a702-f2a0774d3211",
+      "processed_pages": 77,
+      "total_chunks": 179,
+      "embeddings_generated": 175,
+      "indexed_chunks": 179,
+      "indexed_embeddings": 179,
+      "api_calls": 18,
+      "total_tokens": 27615,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13147 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "c6467a361595cb997a1fdf3d5f82d1f2",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53",
+      "parsed_batches": 4,
+      "chunks_upserted": 179,
+      "embedded_texts": 175,
+      "cache_hits": 2,
+      "embedding_cache_hits": 2,
+      "indexed_page_coverage": 75,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "59f4a6da-6eb5-4253-a702-f2a0774d3211",
+        "edition": "",
+        "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53"
+      },
+      "indexed_unique_chunk_ids": 179,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [],
+        "pages_under_100_characters": []
+      },
+      "pages_without_indexed_text_references": [
+        1,
+        2
+      ],
+      "parsing_quality": {
+        "tables_detected": 12,
+        "table_pages": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          23,
+          26,
+          33,
+          52,
+          77
+        ],
+        "tables_without_any_resolved_text": 0,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 48,
+        "figure_pages": [
+          1,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          28,
+          29,
+          32,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          64,
+          65,
+          67,
+          68
+        ],
+        "pictures_without_caption_references": 5,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 1,
+          "pdf_text_characters": 128,
+          "excerpt": "U.S. Department of the Interior May 2024\r\nFacilities Instructions, Standards \r\nand Techniques - Volume 4-5\r\nCorrosion Protection",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 2,
+          "pdf_text_characters": 131,
+          "excerpt": "FIST Volume 4-5\r\nCorrosion Protection\r\n(FIST 031) 05/29/2024\r\nSUPERSEDES (FIST 008) 09/09/2016\r\nThis page intentionally left blank.",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 1,
+        "max_tokens": 500,
+        "mean_tokens": 283.7262569832402,
+        "under_50_tokens": 12,
+        "context_uncertain": 11,
+        "missing_page_flags": 0,
+        "table_chunks": 69,
+        "multipage_chunks": 25,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "2 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13147 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/c6467a361595cb997a1fdf3d5f82d1f2",
+      "observed_embedding_calls": 18,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 27615,
+      "estimated_embedding_cost_usd": 0.0005523,
+      "cost_status": "Langfuse_builtin_estimate",
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13147 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    },
+    {
+      "volume": "4-13",
+      "title": "Thermal Analysis",
+      "filename": "vol4-13.pdf",
+      "sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df",
+      "total_pages": 93,
+      "expected_pages": 93,
+      "page_count_matches": true,
+      "catalog_date": "November 2011",
+      "manifest_url": "https://www.usbr.gov/power/data/fist/fist4_13/vol4-13.pdf",
+      "download_status": "validated",
+      "bytes": 3106677,
+      "status": "indexed",
+      "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+      "processed_pages": 93,
+      "total_chunks": 157,
+      "embeddings_generated": 156,
+      "indexed_chunks": 157,
+      "indexed_embeddings": 157,
+      "api_calls": 16,
+      "total_tokens": 44768,
+      "errors": [],
+      "warnings": [
+        "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+        "12 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+        "5 detected tables have neither direct cell text nor text in explicit child/reference items.",
+        "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+        "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2947 > 512). Running this sequence through the model will result in indexing errors"
+      ],
+      "trace_id": "e4f52e14f6c16a28d9942fb91d5706ee",
+      "edition": "",
+      "url": "",
+      "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df",
+      "parsed_batches": 4,
+      "chunks_upserted": 157,
+      "embedded_texts": 156,
+      "cache_hits": 1,
+      "embedding_cache_hits": 1,
+      "indexed_page_coverage": 81,
+      "associated_with_knowledge_base": true,
+      "source_version": {
+        "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+        "edition": "",
+        "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df"
+      },
+      "indexed_unique_chunk_ids": 157,
+      "pdf_text_layer": {
+        "pages_with_no_extractable_text": [
+          10,
+          64,
+          68,
+          72,
+          78,
+          80
+        ],
+        "pages_under_100_characters": [
+          6,
+          10,
+          17,
+          64,
+          68,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          80
+        ]
+      },
+      "pages_without_indexed_text_references": [
+        3,
+        10,
+        64,
+        68,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        80
+      ],
+      "parsing_quality": {
+        "tables_detected": 37,
+        "table_pages": [
+          7,
+          8,
+          9,
+          18,
+          28,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          46,
+          47,
+          49,
+          50,
+          69,
+          70,
+          71,
+          74,
+          75,
+          76,
+          77,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "tables_without_any_resolved_text": 5,
+        "tables_with_text_in_explicit_child_references": 0,
+        "pictures_detected": 22,
+        "figure_pages": [
+          1,
+          3,
+          12,
+          17,
+          24,
+          26,
+          29,
+          41,
+          42,
+          43,
+          73,
+          74,
+          75,
+          76,
+          77
+        ],
+        "pictures_without_caption_references": 15,
+        "ocr_enabled": false,
+        "image_embeddings_generated": false
+      },
+      "missing_page_source_context": [
+        {
+          "page": 3,
+          "pdf_text_characters": 251,
+          "excerpt": "U.S. Department of the Interior\r\nTechnical Service Center\r\nBureau of Reclamation\r\nDenver, Colorado November 2011\r\nFacilities, Instructions, Standards, and Techniques \r\nVolume 4-13\r\nThermal Analysis \r\nHydroelectric Research and Technical Services Grou",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 10,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 64,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 68,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 72,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 73,
+          "pdf_text_characters": 62,
+          "excerpt": "FIST 4-13 \r\nThermal Analysis\r\n63\r\nAppendix D\r\nSample IR Report",
+          "native_picture_present": true,
+          "native_table_present": false
+        },
+        {
+          "page": 74,
+          "pdf_text_characters": 32,
+          "excerpt": "FIST 4-13 \r\nThermal Analysis\r\n64",
+          "native_picture_present": true,
+          "native_table_present": true
+        },
+        {
+          "page": 75,
+          "pdf_text_characters": 32,
+          "excerpt": "FIST 4-13 \r\nThermal Analysis\r\n65",
+          "native_picture_present": true,
+          "native_table_present": true
+        },
+        {
+          "page": 76,
+          "pdf_text_characters": 32,
+          "excerpt": "FIST 4-13 \r\nThermal Analysis\r\n66",
+          "native_picture_present": true,
+          "native_table_present": true
+        },
+        {
+          "page": 77,
+          "pdf_text_characters": 32,
+          "excerpt": "FIST 4-13 \r\nThermal Analysis\r\n67",
+          "native_picture_present": true,
+          "native_table_present": true
+        },
+        {
+          "page": 78,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        },
+        {
+          "page": 80,
+          "pdf_text_characters": 0,
+          "excerpt": "",
+          "native_picture_present": false,
+          "native_table_present": false
+        }
+      ],
+      "chunk_quality": {
+        "empty_chunks": 0,
+        "min_tokens": 19,
+        "max_tokens": 500,
+        "mean_tokens": 318.828025477707,
+        "under_50_tokens": 7,
+        "context_uncertain": 8,
+        "missing_page_flags": 0,
+        "table_chunks": 71,
+        "multipage_chunks": 35,
+        "replacement_characters": 0
+      },
+      "warning_occurrences": [
+        {
+          "message": "Some parsed pages have no indexed text chunks; see cached parsed data for blank/image-only pages.",
+          "occurrences": 1
+        },
+        {
+          "message": "12 parsed pages have no indexed text reference; see pages_without_indexed_text_references and missing_page_source_context.",
+          "occurrences": 1
+        },
+        {
+          "message": "5 detected tables have neither direct cell text nor text in explicit child/reference items.",
+          "occurrences": 1
+        },
+        {
+          "message": "Figures are retained by the existing parser, but the existing text-embedding workflow does not embed image pixels or apply OCR; captions/available extracted text are not a guarantee of complete diagram content.",
+          "occurrences": 1
+        },
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2947 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "trace_url": "https://cloud.langfuse.com/project/cmx97slok02sxad0kfqvjeedn/traces/e4f52e14f6c16a28d9942fb91d5706ee",
+      "observed_embedding_calls": 16,
+      "observed_embedding_errors": 0,
+      "observed_embedding_tokens": 44768,
+      "estimated_embedding_cost_usd": 0.00089536,
+      "cost_status": "Langfuse_builtin_estimate",
+      "direct_pdf_quality_observations": [
+        {
+          "volume": "4-13",
+          "physical_pdf_page": 74,
+          "observation": "The sample report table of contents is visible in an embedded page image. Native PDF text extraction returns only the outer header/footer; OCR remains disabled.",
+          "original_page_image": "quality-4-13-page-74.png",
+          "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+          "indexed_chunk_ids": [],
+          "indexed_text_excerpts": []
+        },
+        {
+          "volume": "4-13",
+          "physical_pdf_page": 75,
+          "observation": "The visible sample infrared inspection report contains an equipment table, conditions, measurement values, infrared image and recommendation. The PDF text layer contains only the outer header/footer, so substantial embedded report content is unavailable as native text.",
+          "original_page_image": "quality-4-13-page-75.png",
+          "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+          "indexed_chunk_ids": [],
+          "indexed_text_excerpts": []
+        }
+      ],
+      "observed_warning_events": [
+        {
+          "message": "[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2947 > 512). Running this sequence through the model will result in indexing errors",
+          "occurrences": 1
+        }
+      ],
+      "table_matching_warning_events": 0,
+      "table_matching_warnings": [],
+      "persistent_registered_pdf_hash_verified": true
+    }
+  ],
+  "status": "completed",
+  "estimated_api_cost_usd": 0.013743,
+  "existing_index_unchanged": true,
+  "existing_records_unchanged": true,
+  "application_code_unchanged": true,
+  "associated_document_count": 17,
+  "source_versions": [
+    {
+      "source_id": "3b96ae43-1ae0-45b5-83d6-0cdef96979c8",
+      "edition": "",
+      "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28"
+    },
+    {
+      "source_id": "fae20114-1f61-479f-8d21-378bc165e7d2",
+      "edition": "",
+      "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452"
+    },
+    {
+      "source_id": "81e6c372-8298-4ad2-bb26-723875070b2f",
+      "edition": "",
+      "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4"
+    },
+    {
+      "source_id": "23195352-256e-4c84-9759-7a386d1cf3bc",
+      "edition": "",
+      "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae"
+    },
+    {
+      "source_id": "001d1463-4204-416f-8997-28cc8bbbd3d0",
+      "edition": "",
+      "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17"
+    },
+    {
+      "source_id": "248912c0-469b-4e12-a37f-96c2dbec1220",
+      "edition": "",
+      "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b"
+    },
+    {
+      "source_id": "859ab8c0-c256-42cc-ada0-c92612ae9381",
+      "edition": "",
+      "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2"
+    },
+    {
+      "source_id": "61c8e55d-a574-487f-97bf-5f926a747634",
+      "edition": "",
+      "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53"
+    },
+    {
+      "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+      "edition": "",
+      "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975"
+    },
+    {
+      "source_id": "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d",
+      "edition": "",
+      "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be"
+    },
+    {
+      "source_id": "16110309-dadf-4dca-abdd-a5d3ea3db06e",
+      "edition": "",
+      "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621"
+    },
+    {
+      "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+      "edition": "",
+      "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5"
+    },
+    {
+      "source_id": "5f2b2fe6-6eb1-4280-a441-216aa8adad22",
+      "edition": "",
+      "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6"
+    },
+    {
+      "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+      "edition": "",
+      "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565"
+    },
+    {
+      "source_id": "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a",
+      "edition": "",
+      "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13"
+    },
+    {
+      "source_id": "59f4a6da-6eb5-4253-a702-f2a0774d3211",
+      "edition": "",
+      "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53"
+    },
+    {
+      "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+      "edition": "",
+      "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df"
+    }
+  ],
+  "source_resolution_verified": true,
+  "expected_total_pages": 1604,
+  "total_pages": 1604,
+  "processed_pages": 1604,
+  "total_chunks": 3305,
+  "indexed_chunks": 3305,
+  "embeddings_generated": 3266,
+  "indexed_embeddings": 3305,
+  "embedding_api_calls": 339,
+  "embedding_tokens": 687150,
+  "finished_at": "2026-12-19T22:34:22.981731+00:00",
+  "verified_source_versions": [
+    {
+      "source_id": "3b96ae43-1ae0-45b5-83d6-0cdef96979c8",
+      "edition": "",
+      "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28"
+    },
+    {
+      "source_id": "fae20114-1f61-479f-8d21-378bc165e7d2",
+      "edition": "",
+      "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452"
+    },
+    {
+      "source_id": "81e6c372-8298-4ad2-bb26-723875070b2f",
+      "edition": "",
+      "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4"
+    },
+    {
+      "source_id": "23195352-256e-4c84-9759-7a386d1cf3bc",
+      "edition": "",
+      "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae"
+    },
+    {
+      "source_id": "001d1463-4204-416f-8997-28cc8bbbd3d0",
+      "edition": "",
+      "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17"
+    },
+    {
+      "source_id": "248912c0-469b-4e12-a37f-96c2dbec1220",
+      "edition": "",
+      "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b"
+    },
+    {
+      "source_id": "859ab8c0-c256-42cc-ada0-c92612ae9381",
+      "edition": "",
+      "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2"
+    },
+    {
+      "source_id": "61c8e55d-a574-487f-97bf-5f926a747634",
+      "edition": "",
+      "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53"
+    },
+    {
+      "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+      "edition": "",
+      "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975"
+    },
+    {
+      "source_id": "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d",
+      "edition": "",
+      "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be"
+    },
+    {
+      "source_id": "16110309-dadf-4dca-abdd-a5d3ea3db06e",
+      "edition": "",
+      "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621"
+    },
+    {
+      "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+      "edition": "",
+      "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5"
+    },
+    {
+      "source_id": "5f2b2fe6-6eb1-4280-a441-216aa8adad22",
+      "edition": "",
+      "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6"
+    },
+    {
+      "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+      "edition": "",
+      "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565"
+    },
+    {
+      "source_id": "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a",
+      "edition": "",
+      "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13"
+    },
+    {
+      "source_id": "59f4a6da-6eb5-4253-a702-f2a0774d3211",
+      "edition": "",
+      "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53"
+    },
+    {
+      "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+      "edition": "",
+      "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df"
+    }
+  ],
+  "exported_chunks": 3305,
+  "exported_sources": 17,
+  "all_associated_sources_verified": true,
+  "total_processed_pages": 1604,
+  "total_detected_tables": 418,
+  "total_detected_pictures": 437,
+  "error_count": 0,
+  "warning_count": 71,
+  "quality_limitations": [
+    "Existing OCR is disabled. No OCR or picture-description models were added.",
+    "Text embeddings do not encode image pixels; diagram geometry, arrows, labels and relationships may be absent even when figures are preserved in the Docling cache.",
+    "Table parsing warnings can indicate dropped cells or degraded structure; retaining a number alone does not establish complete headers, units or footnote context.",
+    "Indexed PDF page references are physical 1-based PDF pages, not printed page labels.",
+    "This is a pipeline/export and extraction-anomaly check, not exhaustive factual verification of all 1,604 pages."
+  ],
+  "indexed_chunks_sha256": "f272ffa61ae16fad8c8f671508632a6280b49a360c7e93e15ed6fd8cfda43771",
+  "cost_basis": "Existing Langfuse built-in estimates from returned embedding usage, not an invoice; unavailable usage/prices remain null.",
+  "observed_embedding_calls": 339,
+  "observed_embedding_tokens": 687150,
+  "duplicate_index_check": [
+    {
+      "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6",
+      "source_ids": [
+        "5f2b2fe6-6eb1-4280-a441-216aa8adad22"
+      ],
+      "indexed_rows": 183,
+      "unique_chunk_ids": 183,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28",
+      "source_ids": [
+        "3b96ae43-1ae0-45b5-83d6-0cdef96979c8"
+      ],
+      "indexed_rows": 226,
+      "unique_chunk_ids": 226,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452",
+      "source_ids": [
+        "fae20114-1f61-479f-8d21-378bc165e7d2"
+      ],
+      "indexed_rows": 57,
+      "unique_chunk_ids": 57,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53",
+      "source_ids": [
+        "59f4a6da-6eb5-4253-a702-f2a0774d3211"
+      ],
+      "indexed_rows": 179,
+      "unique_chunk_ids": 179,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be",
+      "source_ids": [
+        "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d"
+      ],
+      "indexed_rows": 152,
+      "unique_chunk_ids": 152,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b",
+      "source_ids": [
+        "248912c0-469b-4e12-a37f-96c2dbec1220"
+      ],
+      "indexed_rows": 131,
+      "unique_chunk_ids": 131,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df",
+      "source_ids": [
+        "fc6396a0-cd7e-457f-9f60-f0e90ef759ff"
+      ],
+      "indexed_rows": 157,
+      "unique_chunk_ids": 157,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565",
+      "source_ids": [
+        "d803f76f-57cf-4634-8a49-8aee990be35f"
+      ],
+      "indexed_rows": 394,
+      "unique_chunk_ids": 394,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53",
+      "source_ids": [
+        "61c8e55d-a574-487f-97bf-5f926a747634"
+      ],
+      "indexed_rows": 299,
+      "unique_chunk_ids": 299,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5",
+      "source_ids": [
+        "7e2a7f01-4e59-43f9-af78-7c28eed31527"
+      ],
+      "indexed_rows": 142,
+      "unique_chunk_ids": 142,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13",
+      "source_ids": [
+        "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a"
+      ],
+      "indexed_rows": 237,
+      "unique_chunk_ids": 237,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975",
+      "source_ids": [
+        "6f49db6f-e553-4e71-9d8b-125e5cc9bc50"
+      ],
+      "indexed_rows": 202,
+      "unique_chunk_ids": 202,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2",
+      "source_ids": [
+        "859ab8c0-c256-42cc-ada0-c92612ae9381"
+      ],
+      "indexed_rows": 145,
+      "unique_chunk_ids": 145,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17",
+      "source_ids": [
+        "001d1463-4204-416f-8997-28cc8bbbd3d0"
+      ],
+      "indexed_rows": 156,
+      "unique_chunk_ids": 156,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621",
+      "source_ids": [
+        "16110309-dadf-4dca-abdd-a5d3ea3db06e"
+      ],
+      "indexed_rows": 283,
+      "unique_chunk_ids": 283,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae",
+      "source_ids": [
+        "23195352-256e-4c84-9759-7a386d1cf3bc"
+      ],
+      "indexed_rows": 147,
+      "unique_chunk_ids": 147,
+      "duplicate_index_rows": 0
+    },
+    {
+      "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4",
+      "source_ids": [
+        "81e6c372-8298-4ad2-bb26-723875070b2f"
+      ],
+      "indexed_rows": 215,
+      "unique_chunk_ids": 215,
+      "duplicate_index_rows": 0
+    }
+  ],
+  "duplicate_indexing_detected": false,
+  "source_manifest_sha256": "e7e1892815b315b601351ec199bc837ecde4bff43f830bb8ca762afa05078020",
+  "implementation_versions": {
+    "docling": "2.150.1",
+    "docling-core": "2.107.1",
+    "langchain-postgres": "0.0.19",
+    "openai": "2.54.0",
+    "pypdfium2": "5.15.2"
+  },
+  "successfully_indexed_documents": 17,
+  "failed_documents": 0,
+  "failures": [],
+  "actual_downloaded_pages": 1604,
+  "indexed_page_references": 1509,
+  "table_matching_warning_events": 2,
+  "pages_without_indexed_text_references": 95,
+  "verification": {
+    "preexisting_index_text_metadata_and_vectors_unchanged": true,
+    "preexisting_catalogs_versions_and_registrations_preserved": true,
+    "application_source_unchanged": true,
+    "export_contains_no_embedding_vectors": true,
+    "export_preserves_original_metadata_text_and_token_counts": true,
+    "unique_export_chunk_ids": 3305,
+    "all_documents_page_counts_match_manifest": true,
+    "total_expected_pages": 1604,
+    "total_actual_pages": 1604,
+    "all_successful_documents_associated": true,
+    "exact_source_versions_verified": true,
+    "retrieval_queries": 0,
+    "training_generation": 0,
+    "ci_changes": 0,
+    "commits_or_pushes": 0
+  },
+  "page_coverage_interpretation": {
+    "pages_without_indexed_text_references": 95,
+    "explicitly_marked_intentionally_blank": 46,
+    "reserved_pages_under_250_source_characters": 3,
+    "no_native_pdf_text": 10,
+    "under_200_source_text_characters": 80,
+    "warning": "Categories overlap. No native text does not distinguish blank pages from scanned/image-only content. Missing page references alone do not prove complete content loss."
+  },
+  "confirmed_quality_findings": [
+    {
+      "issue": "Dropped table cells",
+      "details": "Two matching warnings reported 2 dropped PDF cells in FIST 2-1 and 1 in FIST 2-4. The precise dropped cell contents are not identified by those warnings."
+    },
+    {
+      "issue": "Flattened document-index table",
+      "details": "FIST 4-1A physical PDF page 10 hit the table structure decode limit. Original list-of-figures entries remain in indexed text, but row/column layout was flattened and surrounding heading text repeats across fragments."
+    },
+    {
+      "issue": "Diagram body not captured as native text",
+      "details": "FIST 3-30 PDF page 47 graph is represented by caption/surrounding text, without searchable image geometry or internal labels. The existing pipeline embeds text, not image pixels."
+    },
+    {
+      "issue": "Image-based sample report content omitted from text index",
+      "details": "FIST 4-13 PDF pages 74 and 75 show embedded sample-report text/tables/annotations, but only outer header/footer text is extractable from the PDF text layer and no indexed chunks reference these pages. Existing OCR remains disabled."
+    }
+  ],
+  "existing_embedding_cache_hits": 36,
+  "within_batch_duplicate_vector_reuse": 3,
+  "total_reused_chunk_vectors": 39,
+  "embedding_reuse_note": "36 chunk-vector hits came from the existing text/model cache; 3 additional chunk vectors were reused by within-batch identical-text deduplication. New embeddings plus these reuses account for all 3305 indexed chunks.",
+  "tables_without_any_resolved_text": 10
+}
