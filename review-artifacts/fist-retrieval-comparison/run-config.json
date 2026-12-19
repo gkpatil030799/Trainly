@@ -1,0 +1,188 @@
+{
+  "started_at": "2026-12-19T22:58:21.013061+00:00",
+  "knowledge_base_id": "9f90b674-df82-40a9-949c-9fedf556adf7",
+  "knowledge_base_name": "FIST – Hydroelectric Equipment Maintenance",
+  "schema": "trainly_fda_2026_full",
+  "source_versions": [
+    {
+      "source_id": "3b96ae43-1ae0-45b5-83d6-0cdef96979c8",
+      "edition": "",
+      "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28"
+    },
+    {
+      "source_id": "fae20114-1f61-479f-8d21-378bc165e7d2",
+      "edition": "",
+      "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452"
+    },
+    {
+      "source_id": "81e6c372-8298-4ad2-bb26-723875070b2f",
+      "edition": "",
+      "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4"
+    },
+    {
+      "source_id": "23195352-256e-4c84-9759-7a386d1cf3bc",
+      "edition": "",
+      "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae"
+    },
+    {
+      "source_id": "001d1463-4204-416f-8997-28cc8bbbd3d0",
+      "edition": "",
+      "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17"
+    },
+    {
+      "source_id": "248912c0-469b-4e12-a37f-96c2dbec1220",
+      "edition": "",
+      "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b"
+    },
+    {
+      "source_id": "859ab8c0-c256-42cc-ada0-c92612ae9381",
+      "edition": "",
+      "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2"
+    },
+    {
+      "source_id": "61c8e55d-a574-487f-97bf-5f926a747634",
+      "edition": "",
+      "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53"
+    },
+    {
+      "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+      "edition": "",
+      "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975"
+    },
+    {
+      "source_id": "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d",
+      "edition": "",
+      "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be"
+    },
+    {
+      "source_id": "16110309-dadf-4dca-abdd-a5d3ea3db06e",
+      "edition": "",
+      "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621"
+    },
+    {
+      "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+      "edition": "",
+      "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5"
+    },
+    {
+      "source_id": "5f2b2fe6-6eb1-4280-a441-216aa8adad22",
+      "edition": "",
+      "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6"
+    },
+    {
+      "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+      "edition": "",
+      "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565"
+    },
+    {
+      "source_id": "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a",
+      "edition": "",
+      "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13"
+    },
+    {
+      "source_id": "59f4a6da-6eb5-4253-a702-f2a0774d3211",
+      "edition": "",
+      "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53"
+    },
+    {
+      "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+      "edition": "",
+      "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df"
+    }
+  ],
+  "corpus_chunks": 3305,
+  "corpus_sha256": "7bb9aadbcaaf46c661ea96c703975d36622e013ca30b157ad25e3bf5a974b38c",
+  "configurations": {
+    "semantic_100": [
+      1.0,
+      0.0
+    ],
+    "hybrid_50_50": [
+      0.5,
+      0.5
+    ],
+    "hybrid_80_20": [
+      0.8,
+      0.2
+    ]
+  },
+  "rrf_c": 60,
+  "candidate_counts": {
+    "semantic": 30,
+    "bm25": 30
+  },
+  "final_k": 12,
+  "deduplicate_by": "chunk_id",
+  "embedding_model": "text-embedding-3-small",
+  "embedding_dimensions": 1536,
+  "bm25_preprocessing": "LangChain default str.split",
+  "bm25_parameters": "BM25Okapi defaults, identical to previous experiment",
+  "semantic_baseline": "Direct semantic order and cosine relevance scores; no RRF",
+  "candidate_reuse": "One search per method; configuration ranking is local",
+  "latency_definition": "Candidate and ranking durations measured with perf_counter. Configuration latencies sum shared component durations; they are not independent end-to-end benchmark runs.",
+  "token_count_basis": "Stored BERT chunk tokens; provider embedding usage is separate",
+  "automatic_query_reruns": 0,
+  "provider_retry_policy": "Existing SDK defaults unchanged",
+  "input_sha256": "a494bc6f51aad82d55c069690b258f51150a0f489d1cdd4b1713b348313d10fd",
+  "versions": {
+    "langchain-classic": "1.1.0",
+    "langchain-community": "0.4.2",
+    "langchain-core": "1.8.2",
+    "rank-bm25": "0.2.2",
+    "langchain-postgres": "0.0.19",
+    "langchain-openai": "1.8.1",
+    "numpy": "2.5.5"
+  },
+  "protected_file_sha256": {
+    "/workspace/Trainly-retrieval-default-12/src/trainly/__init__.py": "c8c29dfd2b91049b7429132844c2a86afc2d0509c8866ae489b389d2ad325557",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/adaptation.py": "34944b8fea675c4071a32b776f5d5d1aa59c018034e96da901268ecb5a4fd463",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/api.py": "890fa30b0f7b5e56d8d38456998408ac3a7fd8e8b102951e713fcbd920bc3f76",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/api_client.py": "146401d6ed84b23acc2b1aa5731061d0d247b58de8203b4ed71e46c26c8063d9",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/api_models.py": "7580ce5964eeace50919d928ce2a922f3700944ff9c09ec5efef821cd7393644",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/backend.py": "0468f5e3969df47fbafbd7eab0d43ac796516ca603d934dbc0c58ee436fa5af9",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/chatbot.py": "a85fb6c2696216dacffafd22fbf45c1ac7d59d8e7efb60d9bbc48b2df2a8d1cd",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/chunking.py": "d015f85ba0703a213c611d96cdeba3daa799df92dad6ca7ad0fa56ba210b3241",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/ci_evaluations.py": "17c6869a5cbbeb22798a98526571238a4e8186296d5532bdce7b333bf33be465",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/config.py": "6f47ae62f0f967fe4569062c4fd69f855371e80207b97f755d4b5eb3cf550bca",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/database.py": "e727d611a3835506a28200ec8159e94797e0d389e3f77be5e01ce41364f6cc7e",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/document_upload.py": "b07c3150e430b3e50d4d7374dc5d7a376de70ce91c97d3fe2ab69e4c8276b6a6",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/embeddings.py": "659638f30936f19b4ba3920f397794a86c27d4b7a933dd72d57cea55db98dd73",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/generation.py": "2cad8f325ff33663482d09f1b9d0f593bc494c912f1e1a4377cd90bf650afa8b",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/home_ui.py": "0121e8ef574d49caacf2897933fc0fccf4389bc580d83ab581389343fcbb7abb",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/ingestion.py": "8f587604a1fad82796b5ec007301aced613db851f8cb0b58a07e10dd2bcfafab",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/knowledge_base_documents.py": "7661de89f04a70db9aa41f3ce8887d470140467f72094fcb6410383e75deb405",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/knowledge_bases.py": "dc90eb28e01e1874c5bf81286ba41c8eb5423211319958863dc5d81f01fb226b",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/learner_ui.py": "595d7d671f41ed5cebd0ab6529987e198257b5ad4ea21507dd463f0c655abd0b",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/lesson.py": "ae968a2d967e53f723334922171408c6be9876663887a4a86ef20f45fa457826",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/lesson_viewer.py": "9e5e60401b95acd5f5d20f653884b20f98b6f13142d2b7b7e7fefb898ba84e87",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/parsing.py": "2b32c3614eac06d785557dca3971cd0946bf58afd5abcedb2065c987c0fe0320",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/pipeline.py": "951f9b76004f990101bb5aab753bf21a4a220dbb268a345c39957f40154e7964",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/presentation.py": "2d8b6fa07f1211a775b60b5529b29141d497f9b35b5aacb525c0317631f09fc2",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/retrieval.py": "6a6d494fc5f3d067617d5fae3ec7c51ffbc98c7a5c7057f1e024bb6e49303269",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/retrieval_evaluation.py": "ad3be9a887bba2bee40b83890ddc194685e37e6cc95df318333de9fb5ed362ce",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/tracing.py": "d5a573dfff858f89299e7ee99d5057b08ba5aabec2270ab9715c31b5d906c5b8",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_agent.py": "b8670d0476e5938d6b0282f70a9c4e02bbdefd1d9bb9a27c456cf99715c19232",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_design.py": "bece513c2b141a6b05279f35d552b69afc38ac27175b9bc2133676fe9a851e4d",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_drafts.py": "9dd2a12ee02979674522c230e9b88a3ed47214b3f9a3d3c81732864d2a12a8e9",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_evaluation.py": "b518a350f357b4a0440a7cd7167df1541be0c185ff3cc3c0b8da5312c9236055",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_feedback.py": "b6e9bac5bccadf5f28a2a658e52a2408cdc59d9251a7e1909b50daf2edfba647",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_judge.py": "0ac1e18e8e2dfd2635c206b83d71c680f28133c0a1194a2ddd04f6d9883cefef",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_revision.py": "2ff9b4663252bd8083c32401d68129553f35b18e9a00c3ce54c8f7ac7868dd4b",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_tools.py": "8e0759f063edaa13278f9cb2a10925b5363ef94003bd4382649078bd306e8129",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_validation.py": "bc4bf455b8721dd1f35855d64371dde626a8a63cc4bb6ecd93c1dc0711330edb",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/training_workflow.py": "1245660b3e791c02bb87187f3924667312664680c47a37a3c450a3ee0385bee3",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/upload_ui.py": "8b42e85543b2622872d9b9556247c067dc05ca2b5bcbce6fe2e95e06d7b19e91",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/uploaded_sources.py": "affc3846d62487f55d7850c438083f5a54a4a73909058a0f14172de39a0bdcdd",
+    "/workspace/Trainly-retrieval-default-12/src/trainly/versioning.py": "0dec8ed1ddd666878d650178b428b7774eebed08d54a8da650479719b3c0ad7f",
+    "/workspace/Trainly-retrieval-default-12/pyproject.toml": "f2ad66a2744f22324140df4f24e0fc3b26b884bce1f2fe64333633d9b560fb55",
+    "/workspace/Trainly-retrieval-default-12/uv.lock": "1833eb436366afd6527ef731a2519696a078ce3f7e7d8d0475d040ece149c9b7",
+    "/workspace/Trainly-retrieval-default-12/.github/workflows/ci.yml": "7c6e92937796e3ed29bd0aa84e6ef20f75c7589eb9f92be7103b85c32d07bc42",
+    ".cache/trainly/knowledge_bases.json": "be2286306446593371db1725819d8850c2fe6b3430d26024d328816d146029d7",
+    ".cache/trainly/knowledge_base_documents.json": "32425be98801a15a3a17dbb2f8bcc59ee5d30b5183d01d3be65345840191bc53",
+    ".cache/trainly/documents/manifest.json": "d9171bad335c87bb19555b2e7e3b8e7d50886da2b69279182330ee6587c9066c",
+    "/workspace/Trainly/output/hybrid-search-experiment/hybrid_experiment.py": "8dcf39e87e5461fc551852d433dcc66c2408c3c5ff3d46be2c6112faf4803516",
+    "/workspace/attachments/069d9e24-6044-4371-8d5b-e7b4931eba26/FIST-Retrieval-Questions-30-v1.json": "a494bc6f51aad82d55c069690b258f51150a0f489d1cdd4b1713b348313d10fd",
+    "/workspace/Trainly/output/fist-indexing/indexed-chunks.json": "f272ffa61ae16fad8c8f671508632a6280b49a360c7e93e15ed6fd8cfda43771",
+    "/workspace/Trainly/output/fist-indexing/indexing-summary.json": "6a5736b7fcbdf6545fa349d331b95c5fc0e035788983d0767046ad86eace9a22"
+  }
+}

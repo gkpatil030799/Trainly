@@ -1,0 +1,855 @@
+{
+  "started_at": "2026-12-19T22:58:21.013061+00:00",
+  "finished_at": "2026-12-19T22:58:37.148936+00:00",
+  "knowledge_base_id": "9f90b674-df82-40a9-949c-9fedf556adf7",
+  "document_count": 17,
+  "corpus_chunks": 3305,
+  "question_count": 30,
+  "successful_queries": 30,
+  "failed_queries": 0,
+  "semantic_search_invocations": 30,
+  "bm25_search_invocations": 30,
+  "additional_searches_during_configuration_ranking": 0,
+  "configuration_count": 3,
+  "top_k_per_configuration": 12,
+  "configurations": {
+    "semantic_100": [
+      1.0,
+      0.0
+    ],
+    "hybrid_50_50": [
+      0.5,
+      0.5
+    ],
+    "hybrid_80_20": [
+      0.8,
+      0.2
+    ]
+  },
+  "rrf_c": 60,
+  "final_chunk_entries": 1080,
+  "failures": [],
+  "all_queries_unchanged": true,
+  "application_config_ci_and_source_files_unchanged": true,
+  "index_text_and_metadata_unchanged": true,
+  "source_version_filters_identical": true,
+  "bm25_preprocessing_unchanged": true,
+  "automatic_query_reruns": 0,
+  "answers_generated": 0,
+  "evaluation_metrics_calculated": false,
+  "total_observed_shared_execution_seconds": 12.322160625990364,
+  "latency_definition": "Candidate and ranking durations measured with perf_counter. Configuration latencies sum shared component durations; they are not independent end-to-end benchmark runs.",
+  "per_question": [
+    {
+      "id": "R01",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 1.5191340860037599,
+        "bm25_candidate_search": 0.0128871080087265,
+        "ranking_only": {
+          "semantic_100": 2.0150007912889123e-05,
+          "hybrid_50_50": 0.0005328910046955571,
+          "hybrid_80_20": 0.0003426449984544888
+        },
+        "total_observed_shared_execution": 1.5334276179928565
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 1.5191542360116728,
+        "hybrid_50_50": 1.532554085017182,
+        "hybrid_80_20": 1.5323638390109409
+      },
+      "trace_id": "a7d8cfda4ce3410ad23716879aef43a7",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 11,
+        "total": 11
+      },
+      "estimated_embedding_cost_usd": 2.2e-07
+    },
+    {
+      "id": "R02",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.6318561439984478,
+        "bm25_candidate_search": 0.01340391399571672,
+        "ranking_only": {
+          "semantic_100": 1.6234989743679762e-05,
+          "hybrid_50_50": 0.0007219560066005215,
+          "hybrid_80_20": 0.0002452079934300855
+        },
+        "total_observed_shared_execution": 0.6467137930012541
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.6318723789881915,
+        "hybrid_50_50": 0.645982014000765,
+        "hybrid_80_20": 0.6455052659875946
+      },
+      "trace_id": "8d81b5e746042bae5fa4085af0dc4484",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 22,
+        "total": 22
+      },
+      "estimated_embedding_cost_usd": 4.4e-07
+    },
+    {
+      "id": "R03",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.32979679899290204,
+        "bm25_candidate_search": 0.01837736899324227,
+        "ranking_only": {
+          "semantic_100": 1.5062003512866795e-05,
+          "hybrid_50_50": 0.00044386700028553605,
+          "hybrid_80_20": 0.00023121699632611126
+        },
+        "total_observed_shared_execution": 0.34929901800933294
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3298118609964149,
+        "hybrid_50_50": 0.34861803498642985,
+        "hybrid_80_20": 0.3484053849824704
+      },
+      "trace_id": "6348572eef1fe2be20ece568edaeee99",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 25,
+        "total": 25
+      },
+      "estimated_embedding_cost_usd": 5e-07
+    },
+    {
+      "id": "R04",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.38481769799545873,
+        "bm25_candidate_search": 0.014047321004909463,
+        "ranking_only": {
+          "semantic_100": 1.560300006531179e-05,
+          "hybrid_50_50": 0.00045422201219480485,
+          "hybrid_80_20": 0.00020429700089152902
+        },
+        "total_observed_shared_execution": 0.3999685779999709
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.38483330099552404,
+        "hybrid_50_50": 0.399319241012563,
+        "hybrid_80_20": 0.3990693160012597
+      },
+      "trace_id": "0d71c2908aadbd2c31b7e03fa4b19189",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 20,
+        "total": 20
+      },
+      "estimated_embedding_cost_usd": 4e-07
+    },
+    {
+      "id": "R05",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3412824850092875,
+        "bm25_candidate_search": 0.04005638799571898,
+        "ranking_only": {
+          "semantic_100": 4.4707005145028234e-05,
+          "hybrid_50_50": 0.0011304389918223023,
+          "hybrid_80_20": 0.00020719099848065525
+        },
+        "total_observed_shared_execution": 0.38348609099921305
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3413271920144325,
+        "hybrid_50_50": 0.38246931199682876,
+        "hybrid_80_20": 0.3815460640034871
+      },
+      "trace_id": "21172a63b93c24b9aaa9ebbf6ab19649",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 24,
+        "total": 24
+      },
+      "estimated_embedding_cost_usd": 4.8e-07
+    },
+    {
+      "id": "R06",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3306871179956943,
+        "bm25_candidate_search": 0.012251259002368897,
+        "ranking_only": {
+          "semantic_100": 3.473200195003301e-05,
+          "hybrid_50_50": 0.0004220949922455475,
+          "hybrid_80_20": 0.00019684599828906357
+        },
+        "total_observed_shared_execution": 0.34411131899105385
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3307218499976443,
+        "hybrid_50_50": 0.3433604719903087,
+        "hybrid_80_20": 0.34313522299635224
+      },
+      "trace_id": "0c6fd8d10a30356febcafd5652bbe197",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 18,
+        "total": 18
+      },
+      "estimated_embedding_cost_usd": 3.6e-07
+    },
+    {
+      "id": "R07",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3095479400071781,
+        "bm25_candidate_search": 0.01985646599496249,
+        "ranking_only": {
+          "semantic_100": 1.594399509485811e-05,
+          "hybrid_50_50": 0.0004494150052778423,
+          "hybrid_80_20": 0.00020467799913603812
+        },
+        "total_observed_shared_execution": 0.3306070329999784
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.30956388400227297,
+        "hybrid_50_50": 0.32985382100741845,
+        "hybrid_80_20": 0.32960908400127664
+      },
+      "trace_id": "5e5b62da8dccf86551565a0953a37d80",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 31,
+        "total": 31
+      },
+      "estimated_embedding_cost_usd": 6.2e-07
+    },
+    {
+      "id": "R08",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3223387539910618,
+        "bm25_candidate_search": 0.020024268989800476,
+        "ranking_only": {
+          "semantic_100": 1.6013989807106555e-05,
+          "hybrid_50_50": 0.0007372279942501336,
+          "hybrid_80_20": 0.0002389290020801127
+        },
+        "total_observed_shared_execution": 0.3441117399925133
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.32235476798086893,
+        "hybrid_50_50": 0.34310025097511243,
+        "hybrid_80_20": 0.3426019519829424
+      },
+      "trace_id": "aea3e94c74908698df5108298a1bbd4d",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 31,
+        "total": 31
+      },
+      "estimated_embedding_cost_usd": 6.2e-07
+    },
+    {
+      "id": "R09",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3601757139986148,
+        "bm25_candidate_search": 0.01561288999801036,
+        "ranking_only": {
+          "semantic_100": 2.025000867433846e-05,
+          "hybrid_50_50": 0.00219987599120941,
+          "hybrid_80_20": 0.00022701099805999547
+        },
+        "total_observed_shared_execution": 0.37894113099901006
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.36019596400728915,
+        "hybrid_50_50": 0.3779884799878346,
+        "hybrid_80_20": 0.37601561499468517
+      },
+      "trace_id": "6566b2b28488d84a2f01db710a04103a",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 26,
+        "total": 26
+      },
+      "estimated_embedding_cost_usd": 5.2e-07
+    },
+    {
+      "id": "R10",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3304347490047803,
+        "bm25_candidate_search": 0.02478071600489784,
+        "ranking_only": {
+          "semantic_100": 2.1803003619425e-05,
+          "hybrid_50_50": 0.0006096160068409517,
+          "hybrid_80_20": 0.0002101459976984188
+        },
+        "total_observed_shared_execution": 0.3567733870004304
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.33045655200839974,
+        "hybrid_50_50": 0.3558250810165191,
+        "hybrid_80_20": 0.3554256110073766
+      },
+      "trace_id": "071821567c15c7111f95f620d1faec19",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 35,
+        "total": 35
+      },
+      "estimated_embedding_cost_usd": 7e-07
+    },
+    {
+      "id": "R11",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3617897799995262,
+        "bm25_candidate_search": 0.01371378600015305,
+        "ranking_only": {
+          "semantic_100": 1.5533005353063345e-05,
+          "hybrid_50_50": 0.0004762359894812107,
+          "hybrid_80_20": 0.0001931000006152317
+        },
+        "total_observed_shared_execution": 0.37692672399862204
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3618053130048793,
+        "hybrid_50_50": 0.3759798019891605,
+        "hybrid_80_20": 0.3756966660002945
+      },
+      "trace_id": "1564026d2a25da786c529483b9bab010",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 24,
+        "total": 24
+      },
+      "estimated_embedding_cost_usd": 4.8e-07
+    },
+    {
+      "id": "R12",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.30910034201224335,
+        "bm25_candidate_search": 0.016449547998490743,
+        "ranking_only": {
+          "semantic_100": 1.650500053074211e-05,
+          "hybrid_50_50": 0.0004717089905170724,
+          "hybrid_80_20": 0.0001985179987968877
+        },
+        "total_observed_shared_execution": 0.32682853000005707
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3091168470127741,
+        "hybrid_50_50": 0.32602159900125116,
+        "hybrid_80_20": 0.325748408009531
+      },
+      "trace_id": "6f335c8ec404d6299616589bab04293d",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 28,
+        "total": 28
+      },
+      "estimated_embedding_cost_usd": 5.6e-07
+    },
+    {
+      "id": "R13",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.34085873200092465,
+        "bm25_candidate_search": 0.01651281298836693,
+        "ranking_only": {
+          "semantic_100": 2.0920997485518456e-05,
+          "hybrid_50_50": 0.0005534920055652037,
+          "hybrid_80_20": 0.00021272999583743513
+        },
+        "total_observed_shared_execution": 0.3588116099999752
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.34087965299841017,
+        "hybrid_50_50": 0.3579250369948568,
+        "hybrid_80_20": 0.357584274985129
+      },
+      "trace_id": "95c7bef36ede2061abc37815f092b065",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 27,
+        "total": 27
+      },
+      "estimated_embedding_cost_usd": 5.4e-07
+    },
+    {
+      "id": "R14",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3727925069979392,
+        "bm25_candidate_search": 0.020182035994366743,
+        "ranking_only": {
+          "semantic_100": 1.972999598365277e-05,
+          "hybrid_50_50": 0.00047792799887247384,
+          "hybrid_80_20": 0.0001997399958781898
+        },
+        "total_observed_shared_execution": 0.3943432300002314
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.37281223699392285,
+        "hybrid_50_50": 0.3934524709911784,
+        "hybrid_80_20": 0.39317428298818413
+      },
+      "trace_id": "eadc55bf7f37b28bc62863014c7a5370",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 39,
+        "total": 39
+      },
+      "estimated_embedding_cost_usd": 7.8e-07
+    },
+    {
+      "id": "R15",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3530073770089075,
+        "bm25_candidate_search": 0.015639019999071024,
+        "ranking_only": {
+          "semantic_100": 1.6014004359021783e-05,
+          "hybrid_50_50": 0.0004510480066528544,
+          "hybrid_80_20": 0.0003718880034284666
+        },
+        "total_observed_shared_execution": 0.37007510400144383
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3530233910132665,
+        "hybrid_50_50": 0.3690974450146314,
+        "hybrid_80_20": 0.369018285011407
+      },
+      "trace_id": "6f7f2711dfcfb53d2e5a8c86eaf284d0",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 22,
+        "total": 22
+      },
+      "estimated_embedding_cost_usd": 4.4e-07
+    },
+    {
+      "id": "R16",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.34820838599989656,
+        "bm25_candidate_search": 0.020882388998870738,
+        "ranking_only": {
+          "semantic_100": 1.5714002074673772e-05,
+          "hybrid_50_50": 0.00047023699153214693,
+          "hybrid_80_20": 0.0002051279880106449
+        },
+        "total_observed_shared_execution": 0.3703427159925923
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.34822410000197124,
+        "hybrid_50_50": 0.36956101199029945,
+        "hybrid_80_20": 0.36929590298677795
+      },
+      "trace_id": "a100424e5d0970538c3e2e2aef425e4c",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 41,
+        "total": 41
+      },
+      "estimated_embedding_cost_usd": 8.2e-07
+    },
+    {
+      "id": "R17",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.323180509993108,
+        "bm25_candidate_search": 0.02564887999324128,
+        "ranking_only": {
+          "semantic_100": 1.8498001736588776e-05,
+          "hybrid_50_50": 0.0006572580023203045,
+          "hybrid_80_20": 0.00020639000285882503
+        },
+        "total_observed_shared_execution": 0.35032687000057194
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3231990079948446,
+        "hybrid_50_50": 0.3494866479886696,
+        "hybrid_80_20": 0.3490357799892081
+      },
+      "trace_id": "5e796cf1180129f45a505a8918081224",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 46,
+        "total": 46
+      },
+      "estimated_embedding_cost_usd": 9.2e-07
+    },
+    {
+      "id": "R18",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3275045469927136,
+        "bm25_candidate_search": 0.01954158299486153,
+        "ranking_only": {
+          "semantic_100": 1.5162004274316132e-05,
+          "hybrid_50_50": 0.0004526999982772395,
+          "hybrid_80_20": 0.0002640169986989349
+        },
+        "total_observed_shared_execution": 0.3484508300025482
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3275197089969879,
+        "hybrid_50_50": 0.34749882998585235,
+        "hybrid_80_20": 0.34731014698627405
+      },
+      "trace_id": "69a7e3b368cd3d748f994c1ef088be31",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 31,
+        "total": 31
+      },
+      "estimated_embedding_cost_usd": 6.2e-07
+    },
+    {
+      "id": "R19",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3145685380004579,
+        "bm25_candidate_search": 0.010666066998965107,
+        "ranking_only": {
+          "semantic_100": 1.52120046550408e-05,
+          "hybrid_50_50": 0.00041244999738410115,
+          "hybrid_80_20": 0.00022325498866848648
+        },
+        "total_observed_shared_execution": 0.3265662869962398
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.31458375000511296,
+        "hybrid_50_50": 0.32564705499680713,
+        "hybrid_80_20": 0.3254578599880915
+      },
+      "trace_id": "4a213c85c08bf00c15f6d6bf0bdf9925",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 21,
+        "total": 21
+      },
+      "estimated_embedding_cost_usd": 4.2e-07
+    },
+    {
+      "id": "R20",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.31806748699455056,
+        "bm25_candidate_search": 0.0145375639986014,
+        "ranking_only": {
+          "semantic_100": 1.4973003999330103e-05,
+          "hybrid_50_50": 0.0004346630012150854,
+          "hybrid_80_20": 0.00020077200315427035
+        },
+        "total_observed_shared_execution": 0.33382220000203233
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3180824599985499,
+        "hybrid_50_50": 0.33303971399436705,
+        "hybrid_80_20": 0.33280582299630623
+      },
+      "trace_id": "3872f73c2a19017ffc2d6e56e20034f5",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 28,
+        "total": 28
+      },
+      "estimated_embedding_cost_usd": 5.6e-07
+    },
+    {
+      "id": "R21",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.36447656599921174,
+        "bm25_candidate_search": 0.012944333997438662,
+        "ranking_only": {
+          "semantic_100": 1.431099371984601e-05,
+          "hybrid_50_50": 0.0004254089872119948,
+          "hybrid_80_20": 0.00019728699408005923
+        },
+        "total_observed_shared_execution": 0.3786142630124232
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3644908769929316,
+        "hybrid_50_50": 0.3778463089838624,
+        "hybrid_80_20": 0.37761818699073046
+      },
+      "trace_id": "d0504839a80dd650e22e5c51598b6a9a",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 19,
+        "total": 19
+      },
+      "estimated_embedding_cost_usd": 3.8e-07
+    },
+    {
+      "id": "R22",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3313757600117242,
+        "bm25_candidate_search": 0.015919074008706957,
+        "ranking_only": {
+          "semantic_100": 1.8077000277116895e-05,
+          "hybrid_50_50": 0.00046633099555037916,
+          "hybrid_80_20": 0.0002008620067499578
+        },
+        "total_observed_shared_execution": 0.34859546800726093
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3313938370120013,
+        "hybrid_50_50": 0.34776116501598153,
+        "hybrid_80_20": 0.3474956960271811
+      },
+      "trace_id": "166e14d33107790a1283b9d549914828",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 31,
+        "total": 31
+      },
+      "estimated_embedding_cost_usd": 6.2e-07
+    },
+    {
+      "id": "R23",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3280619500001194,
+        "bm25_candidate_search": 0.016728229995351285,
+        "ranking_only": {
+          "semantic_100": 1.7355996533297002e-05,
+          "hybrid_50_50": 0.0004901970096398145,
+          "hybrid_80_20": 0.0004248490004101768
+        },
+        "total_observed_shared_execution": 0.34629370098991785
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3280793059966527,
+        "hybrid_50_50": 0.3452803770051105,
+        "hybrid_80_20": 0.34521502899588086
+      },
+      "trace_id": "365157f993859e9166a343394a2d8693",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 29,
+        "total": 29
+      },
+      "estimated_embedding_cost_usd": 5.8e-07
+    },
+    {
+      "id": "R24",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3408125080022728,
+        "bm25_candidate_search": 0.020762433006893843,
+        "ranking_only": {
+          "semantic_100": 1.973900361917913e-05,
+          "hybrid_50_50": 0.0004664709995267913,
+          "hybrid_80_20": 0.00020069099264219403
+        },
+        "total_observed_shared_execution": 0.36286083300365135
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.340832247005892,
+        "hybrid_50_50": 0.36204141200869344,
+        "hybrid_80_20": 0.36177563200180884
+      },
+      "trace_id": "ca105c68f70e155d535ca7e506d17655",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 31,
+        "total": 31
+      },
+      "estimated_embedding_cost_usd": 6.2e-07
+    },
+    {
+      "id": "R25",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.32528992000152357,
+        "bm25_candidate_search": 0.01571627899829764,
+        "ranking_only": {
+          "semantic_100": 1.5592988347634673e-05,
+          "hybrid_50_50": 0.0004261899885023013,
+          "hybrid_80_20": 0.00022236499353311956
+        },
+        "total_observed_shared_execution": 0.342270107998047
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3253055129898712,
+        "hybrid_50_50": 0.3414323889883235,
+        "hybrid_80_20": 0.34122856399335433
+      },
+      "trace_id": "dcca1ee0e790a4c274da1e68cf32efcc",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 29,
+        "total": 29
+      },
+      "estimated_embedding_cost_usd": 5.8e-07
+    },
+    {
+      "id": "R26",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.37575471999298315,
+        "bm25_candidate_search": 0.0195995079993736,
+        "ranking_only": {
+          "semantic_100": 1.641499693505466e-05,
+          "hybrid_50_50": 0.000702655001077801,
+          "hybrid_80_20": 0.0002322389918845147
+        },
+        "total_observed_shared_execution": 0.39692297400324605
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3757711349899182,
+        "hybrid_50_50": 0.39605688299343456,
+        "hybrid_80_20": 0.39558646698424127
+      },
+      "trace_id": "f29fe0500f21f5b0a3581ea4495f1c0d",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 31,
+        "total": 31
+      },
+      "estimated_embedding_cost_usd": 6.2e-07
+    },
+    {
+      "id": "R27",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3360212529951241,
+        "bm25_candidate_search": 0.017895960991154425,
+        "ranking_only": {
+          "semantic_100": 1.7266007489524782e-05,
+          "hybrid_50_50": 0.0004439769982127473,
+          "hybrid_80_20": 0.0002173060056520626
+        },
+        "total_observed_shared_execution": 0.355647971999133
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3360385190026136,
+        "hybrid_50_50": 0.35436119098449126,
+        "hybrid_80_20": 0.3541345199919306
+      },
+      "trace_id": "324b7c6e025f13876d67f5daac9c0734",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 35,
+        "total": 35
+      },
+      "estimated_embedding_cost_usd": 7e-07
+    },
+    {
+      "id": "R28",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.33370833499066066,
+        "bm25_candidate_search": 0.02157290099421516,
+        "ranking_only": {
+          "semantic_100": 2.0530002075247467e-05,
+          "hybrid_50_50": 0.00048474800132680684,
+          "hybrid_80_20": 0.00019636499928310513
+        },
+        "total_observed_shared_execution": 0.3565732650022255
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.3337288649927359,
+        "hybrid_50_50": 0.3557659839862026,
+        "hybrid_80_20": 0.3554776009841589
+      },
+      "trace_id": "c15ccbb7f8e6ca510841c2dd45ddb9e9",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 38,
+        "total": 38
+      },
+      "estimated_embedding_cost_usd": 7.6e-07
+    },
+    {
+      "id": "R29",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.3519031440082472,
+        "bm25_candidate_search": 0.0189168119977694,
+        "ranking_only": {
+          "semantic_100": 6.045099871698767e-05,
+          "hybrid_50_50": 0.00045238899474497885,
+          "hybrid_80_20": 0.0002068510075332597
+        },
+        "total_observed_shared_execution": 0.37221470099757425
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.35196359500696417,
+        "hybrid_50_50": 0.37127234500076156,
+        "hybrid_80_20": 0.37102680701354984
+      },
+      "trace_id": "a6610deef22a099d1bfc6c9a7072807c",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 30,
+        "total": 30
+      },
+      "estimated_embedding_cost_usd": 6e-07
+    },
+    {
+      "id": "R30",
+      "status": "ok",
+      "latency_seconds": {
+        "semantic_candidate_search": 0.4121650699962629,
+        "bm25_candidate_search": 0.024706135998712853,
+        "ranking_only": {
+          "semantic_100": 1.667501055635512e-05,
+          "hybrid_50_50": 0.0004942719970131293,
+          "hybrid_80_20": 0.00019515299936756492
+        },
+        "total_observed_shared_execution": 0.438233531996957
+      },
+      "configuration_latency_seconds": {
+        "semantic_100": 0.41218174500681926,
+        "hybrid_50_50": 0.4373654779919889,
+        "hybrid_80_20": 0.4370663589943433
+      },
+      "trace_id": "2d3f73441b9171ff6d833310c72b6452",
+      "embedding_model": "text-embedding-3-small",
+      "embedding_usage": {
+        "input": 40,
+        "total": 40
+      },
+      "estimated_embedding_cost_usd": 8e-07
+    }
+  ],
+  "embedding_calls": 30,
+  "embedding_tokens": 863,
+  "estimated_api_cost_usd": 1.726e-05,
+  "cost_status": "complete_Langfuse_builtin_estimate",
+  "results_sha256": "5f3e049f97731bb92e3e4183082d1df0b8c63926c799472b7f8b612247026afc",
+  "observed_embedding_calls": 30,
+  "embedding_models": [
+    "text-embedding-3-small"
+  ],
+  "cost_basis": "Existing Langfuse built-in estimate from returned embedding usage; not an invoice",
+  "wall_clock_execution_seconds": 16.135875,
+  "semantic_candidate_entries": 900,
+  "bm25_candidate_entries": 900,
+  "entries_per_configuration": {
+    "semantic_100": 360,
+    "hybrid_50_50": 360,
+    "hybrid_80_20": 360
+  },
+  "validation": {
+    "offline_tests_passed": 11,
+    "ruff": "passed experiment, tests and usage collector",
+    "mypy": "passed experiment script",
+    "all_queries_original": true,
+    "all_chunk_text_metadata_token_counts_match_index": true,
+    "all_final_chunk_ids_unique_per_configuration": true,
+    "fusion_scores_checked": true,
+    "semantic_order_preserved": true,
+    "identical_source_filters": true,
+    "no_repeat_candidate_searches": true,
+    "production_configuration_ci_and_index_unchanged": true
+  }
+}
