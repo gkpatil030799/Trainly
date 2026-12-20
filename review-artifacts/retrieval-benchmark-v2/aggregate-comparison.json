@@ -1,0 +1,1687 @@
+{
+  "benchmark_version": "trainly-retrieval-73-v2",
+  "review_status": "pending_human_review",
+  "configuration": {
+    "semantic_candidates": 30,
+    "bm25_candidates": 30,
+    "weights": [
+      0.8,
+      0.2
+    ],
+    "rrf_c": 60,
+    "top_k": 12,
+    "embedding_model": "text-embedding-3-small"
+  },
+  "fresh_retrievals": 3,
+  "reused_rankings": 70,
+  "retrieval_failures": 0,
+  "provider_calls": 3,
+  "query_embeddings": 3,
+  "prompt_tokens": 139,
+  "total_tokens": 139,
+  "estimated_api_cost_usd": 2.78e-06,
+  "cost_status": "complete_Langfuse_builtin_estimate",
+  "v1": {
+    "penguin": {
+      "questions": 20,
+      "complete_cases": 13,
+      "recall_at_12": 0.8191666666666667,
+      "precision_at_12": 0.25,
+      "essential_evidence_coverage_at_12": 0.8166666666666667,
+      "complete_evidence_rate": 0.65,
+      "mrr_at_12": 0.8371428571428572
+    },
+    "apple": {
+      "questions": 23,
+      "complete_cases": 14,
+      "recall_at_12": 0.7028985507246377,
+      "precision_at_12": 0.18115942028985507,
+      "essential_evidence_coverage_at_12": 0.7101449275362319,
+      "complete_evidence_rate": 0.6086956521739131,
+      "mrr_at_12": 0.48447204968944096
+    },
+    "fist": {
+      "questions": 30,
+      "complete_cases": 29,
+      "recall_at_12": 0.9777777777777777,
+      "precision_at_12": 0.1611111111111111,
+      "essential_evidence_coverage_at_12": 0.9666666666666667,
+      "complete_evidence_rate": 0.9666666666666667,
+      "mrr_at_12": 0.8217592592592593
+    },
+    "overall": {
+      "questions": 73,
+      "complete_cases": 56,
+      "recall_at_12": 0.847716894977169,
+      "precision_at_12": 0.1917808219178082,
+      "essential_evidence_coverage_at_12": 0.8447488584474886,
+      "complete_evidence_rate": 0.7671232876712328,
+      "mrr_at_12": 0.719705370732768
+    }
+  },
+  "v2": {
+    "penguin": {
+      "questions": 20,
+      "complete_cases": 16,
+      "recall_at_12": 0.8542857142857143,
+      "precision_at_12": 0.26666666666666666,
+      "essential_evidence_coverage_at_12": 0.8916666666666666,
+      "complete_evidence_rate": 0.8,
+      "mrr_at_12": 0.8371428571428572
+    },
+    "apple": {
+      "questions": 23,
+      "complete_cases": 14,
+      "recall_at_12": 0.7028985507246377,
+      "precision_at_12": 0.18115942028985507,
+      "essential_evidence_coverage_at_12": 0.7101449275362319,
+      "complete_evidence_rate": 0.6086956521739131,
+      "mrr_at_12": 0.48447204968944096
+    },
+    "fist": {
+      "questions": 30,
+      "complete_cases": 29,
+      "recall_at_12": 0.9777777777777777,
+      "precision_at_12": 0.1611111111111111,
+      "essential_evidence_coverage_at_12": 0.9666666666666667,
+      "complete_evidence_rate": 0.9666666666666667,
+      "mrr_at_12": 0.8217592592592593
+    },
+    "overall": {
+      "questions": 73,
+      "complete_cases": 59,
+      "recall_at_12": 0.8573385518590998,
+      "precision_at_12": 0.1963470319634703,
+      "essential_evidence_coverage_at_12": 0.865296803652968,
+      "complete_evidence_rate": 0.8082191780821918,
+      "mrr_at_12": 0.719705370732768
+    }
+  },
+  "delta": {
+    "penguin": {
+      "recall_at_12": 0.035119047619047605,
+      "precision_at_12": 0.016666666666666663,
+      "essential_evidence_coverage_at_12": 0.07499999999999996,
+      "complete_evidence_rate": 0.15000000000000002,
+      "mrr_at_12": 0.0
+    },
+    "apple": {
+      "recall_at_12": 0.0,
+      "precision_at_12": 0.0,
+      "essential_evidence_coverage_at_12": 0.0,
+      "complete_evidence_rate": 0.0,
+      "mrr_at_12": 0.0
+    },
+    "fist": {
+      "recall_at_12": 0.0,
+      "precision_at_12": 0.0,
+      "essential_evidence_coverage_at_12": 0.0,
+      "complete_evidence_rate": 0.0,
+      "mrr_at_12": 0.0
+    },
+    "overall": {
+      "recall_at_12": 0.00962165688193084,
+      "precision_at_12": 0.0045662100456621,
+      "essential_evidence_coverage_at_12": 0.020547945205479423,
+      "complete_evidence_rate": 0.04109589041095896,
+      "mrr_at_12": 0.0
+    }
+  },
+  "affected_questions": [
+    {
+      "dataset": "penguin",
+      "id": "R04",
+      "origin": "fresh_production_hybrid",
+      "v1": {
+        "dataset": "penguin",
+        "id": "R04",
+        "query": "An outage requires immediate travel to Mexico. Who can clear booking and what is still due?",
+        "ranked_chunk_ids": [
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:7",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:6",
+          "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:10",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7"
+        ],
+        "recall_at_12": 0.42857142857142855,
+        "precision_at_12": 0.25,
+        "essential_evidence_coverage_at_12": 0.6666666666666666,
+        "complete_evidence_rate": 0,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 0.6666666666666666,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": false,
+            "any_of_complete_sets": [
+              [
+                "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+              ]
+            ],
+            "missing_by_alternative": [
+              [
+                "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+              ]
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 3,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:5",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:4"
+        ],
+        "missing_strict_essential_ids": [
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+        ]
+      },
+      "v2": {
+        "dataset": "penguin",
+        "id": "R04",
+        "query": "An outage requires me to travel to Mexico immediately. How does the company classify this trip? Who can clear me to book, what do I need to file and by when, and which approvals are still required?",
+        "origin": "fresh_production_hybrid",
+        "ranked_chunk_ids": [
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:1",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:5",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+          "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:2"
+        ],
+        "recall_at_12": 0.7142857142857143,
+        "precision_at_12": 0.4166666666666667,
+        "essential_evidence_coverage_at_12": 0.6666666666666666,
+        "complete_evidence_rate": 0,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 0.6666666666666666,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": false,
+            "any_of_complete_sets": [
+              [
+                "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+              ]
+            ],
+            "missing_by_alternative": [
+              [
+                "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+              ]
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 3,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:4"
+        ],
+        "missing_strict_essential_ids": [
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+        ]
+      },
+      "delta": {
+        "recall_at_12": 0.28571428571428575,
+        "precision_at_12": 0.16666666666666669,
+        "essential_evidence_coverage_at_12": 0.0,
+        "complete_evidence_rate": 0,
+        "mrr_at_12": 0.0
+      }
+    },
+    {
+      "dataset": "penguin",
+      "id": "R09",
+      "origin": "fresh_production_hybrid",
+      "v1": {
+        "dataset": "penguin",
+        "id": "R09",
+        "query": "I am attending a business conference in Denver. The official conference hotel costs $215 per night before taxes. My manager has already approved the trip. What additional approvals and documentation do I need before booking the hotel?",
+        "ranked_chunk_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:5",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:4",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7",
+          "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:1"
+        ],
+        "recall_at_12": 0.6666666666666666,
+        "precision_at_12": 0.3333333333333333,
+        "essential_evidence_coverage_at_12": 0.5,
+        "complete_evidence_rate": 0,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 0.5,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": false,
+            "any_of_complete_sets": [
+              [
+                "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2"
+              ]
+            ],
+            "missing_by_alternative": [
+              [
+                "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2"
+              ]
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1"
+        ],
+        "missing_strict_essential_ids": [
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2"
+        ]
+      },
+      "v2": {
+        "dataset": "penguin",
+        "id": "R09",
+        "query": "My manager approved my trip to a conference in Denver. The official conference hotel costs $215 per night before taxes and fees. What nightly limit applies, how much would I pay myself without an exception, and what documents and approvals do I need before booking at that rate?",
+        "origin": "fresh_production_hybrid",
+        "ranked_chunk_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:4",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+          "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:2",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+          "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:5",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:1",
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+        ],
+        "recall_at_12": 0.8333333333333334,
+        "precision_at_12": 0.4166666666666667,
+        "essential_evidence_coverage_at_12": 1,
+        "complete_evidence_rate": 1,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 1.0,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1"
+        ],
+        "missing_strict_essential_ids": []
+      },
+      "delta": {
+        "recall_at_12": 0.16666666666666674,
+        "precision_at_12": 0.08333333333333337,
+        "essential_evidence_coverage_at_12": 0.5,
+        "complete_evidence_rate": 1,
+        "mrr_at_12": 0.0
+      }
+    },
+    {
+      "dataset": "penguin",
+      "id": "R12",
+      "origin": "reused_v1_replay",
+      "v1": {
+        "dataset": "penguin",
+        "id": "R12",
+        "query": "I drove 120 miles in my personal car for a customer visit, including 20 miles of my regular commute. I also paid $9 for business parking and $18 for fuel. How much can I claim?",
+        "ranked_chunk_ids": [
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:9",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:4",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+          "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:1",
+          "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5"
+        ],
+        "recall_at_12": 0.75,
+        "precision_at_12": 0.25,
+        "essential_evidence_coverage_at_12": 0.5,
+        "complete_evidence_rate": 0,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 0.5,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": false,
+            "any_of_complete_sets": [
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+              ]
+            ],
+            "missing_by_alternative": [
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+              ]
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+        ],
+        "missing_strict_essential_ids": [
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+        ]
+      },
+      "v2": {
+        "dataset": "penguin",
+        "id": "R12",
+        "query": "I drove 120 miles in my personal car for a customer visit, including 20 miles of my regular commute. I also paid $9 for business parking and $18 for fuel. How much can I claim?",
+        "origin": "reused_v1_replay",
+        "ranked_chunk_ids": [
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:9",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:4",
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+          "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+          "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+          "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:1",
+          "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5"
+        ],
+        "recall_at_12": 0.75,
+        "precision_at_12": 0.25,
+        "essential_evidence_coverage_at_12": 1,
+        "complete_evidence_rate": 1,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 0.5,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+              ],
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6"
+              ]
+            ],
+            "missing_by_alternative": [
+              [
+                "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+              ],
+              []
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+        ],
+        "missing_strict_essential_ids": [
+          "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+        ]
+      },
+      "delta": {
+        "recall_at_12": 0.0,
+        "precision_at_12": 0.0,
+        "essential_evidence_coverage_at_12": 0.5,
+        "complete_evidence_rate": 1,
+        "mrr_at_12": 0.0
+      }
+    },
+    {
+      "dataset": "penguin",
+      "id": "R19",
+      "origin": "fresh_production_hybrid",
+      "v1": {
+        "dataset": "penguin",
+        "id": "R19",
+        "query": "My expense report was returned for correction, while my colleague’s expense claim was denied. What steps should each of us follow, and what are the applicable deadlines?",
+        "ranked_chunk_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:8",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+          "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:10",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:8",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1"
+        ],
+        "recall_at_12": 0.75,
+        "precision_at_12": 0.25,
+        "essential_evidence_coverage_at_12": 0.5,
+        "complete_evidence_rate": 0,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 0.5,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": false,
+            "any_of_complete_sets": [
+              [
+                "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+              ]
+            ],
+            "missing_by_alternative": [
+              [
+                "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+              ]
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+        ],
+        "missing_strict_essential_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+        ]
+      },
+      "v2": {
+        "dataset": "penguin",
+        "id": "R19",
+        "query": "My expense report was returned for correction, and my colleague’s claim was denied. What should each of us do and by when? If my colleague appeals, who makes the final decision and how soon must they respond?",
+        "origin": "fresh_production_hybrid",
+        "ranked_chunk_ids": [
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:6",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:8",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:8",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+          "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:5",
+          "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+          "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:10"
+        ],
+        "recall_at_12": 1.0,
+        "precision_at_12": 0.3333333333333333,
+        "essential_evidence_coverage_at_12": 1,
+        "complete_evidence_rate": 1,
+        "mrr_at_12": 1.0,
+        "strict_essential_id_recall_at_12": 1.0,
+        "requirements": [
+          {
+            "requirement": 1,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          },
+          {
+            "requirement": 2,
+            "satisfied": true,
+            "any_of_complete_sets": [
+              [
+                "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+              ]
+            ],
+            "missing_by_alternative": [
+              []
+            ]
+          }
+        ],
+        "missing_relevant_chunk_ids": [],
+        "missing_strict_essential_ids": []
+      },
+      "delta": {
+        "recall_at_12": 0.25,
+        "precision_at_12": 0.08333333333333331,
+        "essential_evidence_coverage_at_12": 0.5,
+        "complete_evidence_rate": 1,
+        "mrr_at_12": 0.0
+      }
+    }
+  ],
+  "incomplete_cases": [
+    {
+      "dataset": "penguin",
+      "id": "R03",
+      "query": "A domestic trip costs $2,150 plus $350 prepaid. No exceptions. Whose sign-off is required?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+        "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6",
+        "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:2",
+        "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+        "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:9",
+        "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:4",
+        "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+        "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:4",
+        "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2"
+      ],
+      "recall_at_12": 0.5,
+      "precision_at_12": 0.16666666666666666,
+      "essential_evidence_coverage_at_12": 0,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 1.0,
+      "strict_essential_id_recall_at_12": 0.0,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:2"
+      ],
+      "missing_strict_essential_ids": [
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+      ]
+    },
+    {
+      "dataset": "penguin",
+      "id": "R04",
+      "query": "An outage requires me to travel to Mexico immediately. How does the company classify this trip? Who can clear me to book, what do I need to file and by when, and which approvals are still required?",
+      "origin": "fresh_production_hybrid",
+      "ranked_chunk_ids": [
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:1",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:5",
+        "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6",
+        "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+        "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:2"
+      ],
+      "recall_at_12": 0.7142857142857143,
+      "precision_at_12": 0.4166666666666667,
+      "essential_evidence_coverage_at_12": 0.6666666666666666,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 1.0,
+      "strict_essential_id_recall_at_12": 0.6666666666666666,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+            ]
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 3,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:4"
+      ],
+      "missing_strict_essential_ids": [
+        "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+      ]
+    },
+    {
+      "dataset": "penguin",
+      "id": "R10",
+      "query": "I am returning home today after an overnight business trip to New York City. My hotel provided complimentary breakfast this morning. What meal allowance can I claim for today?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:1",
+        "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:9",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:6",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:10",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:4",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+        "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:8",
+        "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+        "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:1",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:9"
+      ],
+      "recall_at_12": 0.5714285714285714,
+      "precision_at_12": 0.3333333333333333,
+      "essential_evidence_coverage_at_12": 0.5,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.5,
+      "strict_essential_id_recall_at_12": 0.5,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:8",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:9"
+      ],
+      "missing_strict_essential_ids": [
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7"
+      ]
+    },
+    {
+      "dataset": "penguin",
+      "id": "R18",
+      "query": "I paid $36 for a business-related taxi ride but lost the receipt. I also missed the expense report submission deadline. What steps should I follow to resolve both issues and receive reimbursement?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+        "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:4",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6",
+        "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:10",
+        "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+        "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:7",
+        "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+        "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:10",
+        "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:10",
+        "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:5"
+      ],
+      "recall_at_12": 0.6666666666666666,
+      "precision_at_12": 0.3333333333333333,
+      "essential_evidence_coverage_at_12": 0.6666666666666666,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 1.0,
+      "strict_essential_id_recall_at_12": 0.6666666666666666,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1"
+            ]
+          ]
+        },
+        {
+          "requirement": 3,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5"
+      ],
+      "missing_strict_essential_ids": [
+        "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R06",
+      "query": "For Q2 FY2026 alone, how much operating income did Apple report for its Europe and Japan segments?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0051-0075:21",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0051-0075:23",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:65",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:66",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:116",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:118",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:65",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:114",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0051-0075:20",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:68",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0101-0123:40",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0051-0075:18"
+      ],
+      "recall_at_12": 0.0,
+      "precision_at_12": 0.0,
+      "essential_evidence_coverage_at_12": 0,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.0,
+      "strict_essential_id_recall_at_12": 0.0,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+      ],
+      "missing_strict_essential_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R07",
+      "query": "At the end of Q3 FY2026, how much of Apple’s inventory was components and how much was finished goods?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:77",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:67",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:52",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:100",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:9",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:9",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:31",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:31",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:30",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:30",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+      ],
+      "recall_at_12": 0.5,
+      "precision_at_12": 0.08333333333333333,
+      "essential_evidence_coverage_at_12": 0,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.3333333333333333,
+      "strict_essential_id_recall_at_12": 0.5,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51",
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:52"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51"
+      ],
+      "missing_strict_essential_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R11",
+      "query": "How much cash did Apple generate from operations in the first nine months of FY2026 and in the same period of FY2025?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0051-0075:3",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0051-0075:26",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:78",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:28",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:28",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:53",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:62",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:86",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:87",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:9",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:77"
+      ],
+      "recall_at_12": 0.0,
+      "precision_at_12": 0.0,
+      "essential_evidence_coverage_at_12": 0,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.0,
+      "strict_essential_id_recall_at_12": 0.0,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+      ],
+      "missing_strict_essential_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R15",
+      "query": "How much did Apple declare in dividends and dividend equivalents in Q2 FY2026 alone, and what quarterly cash dividend per share did it announce for payment starting in Q3?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:30",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:107",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:20",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:106",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:9",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:9",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:83",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:82",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:1",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:29",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:30",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:57"
+      ],
+      "recall_at_12": 0.3333333333333333,
+      "precision_at_12": 0.08333333333333333,
+      "essential_evidence_coverage_at_12": 0.5,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.25,
+      "strict_essential_id_recall_at_12": 0.3333333333333333,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20"
+            ]
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:106"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20"
+      ],
+      "missing_strict_essential_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R16",
+      "query": "In its Q3 FY2026 report, which three types of components did Apple flag for supply and demand imbalances? How much of its manufacturing purchase obligations was payable within 12 months?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:28",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:17",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:103",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:81",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0051-0075:16",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:111",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:24",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:24",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:67",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:31"
+      ],
+      "recall_at_12": 0.3333333333333333,
+      "precision_at_12": 0.08333333333333333,
+      "essential_evidence_coverage_at_12": 0.5,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.3333333333333333,
+      "strict_essential_id_recall_at_12": 0.5,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73"
+            ],
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:120"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73"
+            ],
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:120"
+            ]
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:120"
+      ],
+      "missing_strict_essential_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R17",
+      "query": "How much did Apple report in Greater China net sales for Q1 and Q2 FY2026 separately, and which quarter was higher?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:64",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:79",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:80",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:91",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:77",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:82",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:81",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:67",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:77",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:31"
+      ],
+      "recall_at_12": 0.0,
+      "precision_at_12": 0.0,
+      "essential_evidence_coverage_at_12": 0,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.0,
+      "strict_essential_id_recall_at_12": 0.0,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61"
+            ],
+            [
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:52",
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:53"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61"
+            ],
+            [
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:52",
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:53"
+            ]
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75"
+            ],
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:62"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75"
+            ],
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:62"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:52",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:53",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:62"
+      ],
+      "missing_strict_essential_ids": [
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R19",
+      "query": "How did Apple’s Mac net sales change year over year in each of the first three quarters of FY2026? Give the percentage change for each quarter.",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:69",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:86",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:87",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:58",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:3",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:72",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:71",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:14",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:78",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:1"
+      ],
+      "recall_at_12": 0.5555555555555556,
+      "precision_at_12": 0.4166666666666667,
+      "essential_evidence_coverage_at_12": 0.3333333333333333,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 1.0,
+      "strict_essential_id_recall_at_12": 0.3333333333333333,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83"
+            ]
+          ]
+        },
+        {
+          "requirement": 3,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:30",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:30"
+      ],
+      "missing_strict_essential_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R21",
+      "query": "How did Apple’s iPad net sales change year over year in Q1, Q2 and Q3 of FY2026? Give each quarter’s percentage change, compare Q3 with the first nine months, and identify the models Apple cited as the main drivers of the Q3 change.",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:88",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:70",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:87",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:86",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:58",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:71",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:78",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:79",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:72",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:4",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:87",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+      ],
+      "recall_at_12": 0.4444444444444444,
+      "precision_at_12": 0.3333333333333333,
+      "essential_evidence_coverage_at_12": 0.4,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 1.0,
+      "strict_essential_id_recall_at_12": 0.5,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83"
+            ]
+          ]
+        },
+        {
+          "requirement": 3,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+            ]
+          ]
+        },
+        {
+          "requirement": 4,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+            ]
+          ]
+        },
+        {
+          "requirement": 5,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:88"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:30",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:30"
+      ],
+      "missing_strict_essential_ids": [
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+      ]
+    },
+    {
+      "dataset": "apple",
+      "id": "R22",
+      "query": "How did Apple’s Greater China net sales change year over year in FY2025 and FY2026? Give both percentage changes, explain the roles of iPhone and Mac in each year, and describe the currency effect Apple reported for FY2026.",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9",
+        "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:79",
+        "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:80",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:77",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:67",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:91",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:64",
+        "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67",
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:1",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:12",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:11"
+      ],
+      "recall_at_12": 0.5,
+      "precision_at_12": 0.16666666666666666,
+      "essential_evidence_coverage_at_12": 0.6,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 1.0,
+      "strict_essential_id_recall_at_12": 0.5,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88"
+            ],
+            [
+              "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88"
+            ],
+            [
+              "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+            ]
+          ]
+        },
+        {
+          "requirement": 2,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:91"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 3,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+            ]
+          ]
+        },
+        {
+          "requirement": 4,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        },
+        {
+          "requirement": 5,
+          "satisfied": true,
+          "any_of_complete_sets": [
+            [
+              "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9"
+            ]
+          ],
+          "missing_by_alternative": [
+            []
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+      ],
+      "missing_strict_essential_ids": [
+        "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88",
+        "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+      ]
+    },
+    {
+      "dataset": "fist",
+      "id": "R03",
+      "query": "What is the purpose of an acceptance test on a new station battery, and what other name does the manual use for it?",
+      "origin": "reused_v1_replay",
+      "ranked_chunk_ids": [
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0076-0100:31",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0001-0025:103",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:11",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:12",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:52",
+        "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:3",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:54",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:5",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0001-0025:43",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0001-0025:49",
+        "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:4",
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:21"
+      ],
+      "recall_at_12": 0.6666666666666666,
+      "precision_at_12": 0.16666666666666666,
+      "essential_evidence_coverage_at_12": 0,
+      "complete_evidence_rate": 0,
+      "mrr_at_12": 0.3333333333333333,
+      "strict_essential_id_recall_at_12": 0.0,
+      "requirements": [
+        {
+          "requirement": 1,
+          "satisfied": false,
+          "any_of_complete_sets": [
+            [
+              "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15"
+            ]
+          ],
+          "missing_by_alternative": [
+            [
+              "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15"
+            ]
+          ]
+        }
+      ],
+      "missing_relevant_chunk_ids": [
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15"
+      ],
+      "missing_strict_essential_ids": [
+        "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15"
+      ]
+    }
+  ],
+  "metric_conventions": {
+    "recall_precision_mrr": "Unchanged trainly.retrieval_evaluation primitives; relevant IDs are the supplied candidate_relevant_chunk_ids; Precision denominator is 12.",
+    "essential_coverage": "Fraction of requirements satisfied. Each requirement needs ALL IDs in ANY ONE valid alternative set; incomplete sets receive no credit.",
+    "complete_evidence_rate": "Fraction of questions satisfying EVERY requirement; not answer accuracy.",
+    "aggregation": "Per-question macro averages; overall is the mean over all 73 questions, not an unweighted mean of the three datasets.",
+    "strict_essential_ids": "Reported separately for transparency; alternative sets govern essential coverage and completeness.",
+    "baseline": "v1 benchmark labels scored against its original saved 80/20 rankings, not rerun."
+  },
+  "code_commit": "e442d2f5d2aa503fa2152e91e854fffa88c03e19",
+  "cost_basis": "Langfuse built-in estimate from returned provider usage; not an invoice.",
+  "original_artifacts_unchanged": true,
+  "indexed_corpus_unchanged": true,
+  "production_checkout_unchanged": true,
+  "offline_tests": {
+    "passed": 32,
+    "scope": "Evidence-set adapter and existing retrieval metric tests"
+  },
+  "ranking_replay_verified": 73,
+  "incomplete_case_ids": {
+    "penguin": [
+      "R03",
+      "R04",
+      "R10",
+      "R18"
+    ],
+    "apple": [
+      "R06",
+      "R07",
+      "R11",
+      "R15",
+      "R16",
+      "R17",
+      "R19",
+      "R21",
+      "R22"
+    ],
+    "fist": [
+      "R03"
+    ]
+  }
+}
