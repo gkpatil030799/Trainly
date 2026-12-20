@@ -211,6 +211,46 @@ See [HTTP API and workflow usage](docs/api.md) and
 
 ---
 
+## Retrieval configuration
+
+`retrieve_chunks()` defaults to hybrid retrieval: up to 30 PGVector semantic
+candidates and 30 LangChain BM25 candidates, combined by `EnsembleRetriever`
+with semantic/BM25 weights **0.8/0.2**, RRF constant **60**, and **12 unique
+chunk IDs** returned. Explicit `top_k` values expand the candidate pool as needed.
+BM25 keeps the experiment's default whitespace (`str.split`) preprocessing.
+
+Use `TRAINLY_RETRIEVAL_MODE=semantic` before starting the backend to retain
+semantic-only retrieval. The default is `hybrid`. Both paths enforce the existing
+embedding-model, edition and exact source-version restrictions. Knowledge-base
+selection remains the resolved `source_versions` supplied by the existing callers.
+The response shape is unchanged: `similarity` remains an actual cosine relevance
+score, even when RRF changes the result order. Exact citation lookup, continuation
+retrieval and agent call limits are unchanged.
+
+The first hybrid search lazily builds BM25 from its filtered PostgreSQL corpus.
+A process-local LRU holds at most eight corpora, keyed by the actual database
+connection/index scope and normalized effective filters. New store handles for
+the same scope can reuse the cache. Concurrent requests share a protected build;
+their candidate limits and returned metadata do not mutate the cached index.
+
+Each search checks a compact fingerprint of matching PostgreSQL row identities
+and MVCC tuple versions. Additions, removals, replacements and upserts invalidate
+the entry, including committed changes made outside this process. A cold load uses
+one read-only repeatable-read snapshot. A final signature check prevents returning
+a mixture if indexing changes during the search; that request fails clearly,
+without automatically repeating its paid query embedding.
+
+There is one query embedding per nonempty hybrid search. Candidate expansion and
+keyword-only result scoring reuse that vector. Cache hits fetch no corpus text,
+but still scan matching row-version information twice for freshness. Cache capacity
+is bounded by corpus count, not a fixed byte budget; cold builds serialize under a
+process-local lock. Each backend process has its own cache. Create stores through
+`create_vector_store()` so their actual engine/schema are registered. The small
+snapshot adapter uses the pinned `langchain-postgres==0.0.19` engine pool; BM25,
+fusion and vector searches use the official LangChain implementations.
+
+---
+
 ## Testing & Reliability
 
 Trainly uses automated testing to validate its core workflows, including document processing, training generation, content verification, presentation planning, draft persistence, and feedback-driven revision.

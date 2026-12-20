@@ -1,5 +1,6 @@
 """HTTP-only workflows: real Trainly services with external providers mocked."""
 
+import asyncio
 import json
 import socket
 import threading
@@ -23,8 +24,10 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_openai import ChatOpenAI
 from openai.types import CreateEmbeddingResponse
+from sqlalchemy import URL
 
 from trainly import api, backend, document_upload, knowledge_base_documents, parsing, pipeline
+from trainly import hybrid_retrieval as hybrid
 from trainly.adaptation import AdaptedContent, MeaningReview
 from trainly.presentation import PresentationPlan, ScreenPresentation, VisualBlock
 from trainly.training_design import SlideOutline, TrainingModule, TrainingPlan
@@ -99,6 +102,36 @@ def providers(monkeypatch):
     store.add_embeddings.side_effect = add
     store.get_by_ids.side_effect = lambda ids: [indexed[i] for i in ids if i in indexed]
     store.similarity_search_with_relevance_scores.side_effect = search
+    store.embeddings.embed_query.return_value = [0.1] * 1536
+    store.similarity_search_with_score_by_vector.side_effect = lambda vector, *, k, filter: [
+        (doc, 1.0 - score) for doc, score in search("", k=k, filter=filter)
+    ]
+    # Keep the actual hybrid/cache path; only the external PostgreSQL boundary is mocked.
+    engine._pool.url = URL.create("postgresql+psycopg", database="isolated-api")
+    engine._run_as_sync.side_effect = asyncio.run
+    hybrid.register_store(store, engine, "isolated-api", "trainly_vectors")
+
+    async def snapshot(scope, parameters, known):
+        base = json.loads(parameters["base"])
+        versions = json.loads(parameters["versions"]) if parameters["versions"] else None
+        docs = [
+            doc
+            for doc in indexed.values()
+            if all(doc.metadata.get(k) == v for k, v in base.items())
+            and (
+                versions is None
+                or any(all(doc.metadata.get(k) == v for k, v in s.items()) for s in versions)
+            )
+        ]
+        version = (len(docs), repr([(d.id, d.page_content, d.metadata) for d in docs]))
+        return version, None if version == known else docs
+
+    async def current_signature(scope, filters):
+        version, _ = await snapshot(scope, hybrid._filter_parameters(filters), None)
+        return version
+
+    monkeypatch.setattr(hybrid, "_snapshot", snapshot)
+    monkeypatch.setattr(hybrid, "_current_signature", current_signature)
     monkeypatch.setattr(document_upload, "create_engine", lambda: engine)
     monkeypatch.setattr(document_upload, "setup_vector_store", lambda *args: store)
     sdk = MagicMock()

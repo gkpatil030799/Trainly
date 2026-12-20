@@ -12,8 +12,9 @@ from langchain_postgres import PGEngine, PGVectorStore
 from langchain_postgres.v2.indexes import DistanceStrategy
 from sqlalchemy import URL
 
-from trainly.config import DEFAULT_CONTINUATION_TOP_K, DEFAULT_SEMANTIC_TOP_K
+from trainly.config import DEFAULT_CONTINUATION_TOP_K, DEFAULT_SEMANTIC_TOP_K, retrieval_mode
 from trainly.embeddings import DIMENSIONS, MODEL, AsyncTracedEmbeddingClient, TracedEmbeddingClient
+from trainly.hybrid_retrieval import register_store, retrieve_hybrid
 from trainly.tracing import trace_operation
 from trainly.training_design import SourceCitation
 from trainly.training_validation import citation_key, source_citation
@@ -51,13 +52,15 @@ def create_vector_store(
         embedding_service = OpenAIEmbeddings(model=MODEL, dimensions=DIMENSIONS)
         embedding_service.client = TracedEmbeddingClient(embedding_service.client)
         embedding_service.async_client = AsyncTracedEmbeddingClient(embedding_service.async_client)
-    return PGVectorStore.create_sync(
+    store = PGVectorStore.create_sync(
         engine=engine,
         table_name=TABLE_NAME,
         schema_name=schema_name,
         embedding_service=embedding_service,
         distance_strategy=DistanceStrategy.COSINE_DISTANCE,
     )
+    register_store(store, engine, schema_name, TABLE_NAME)
+    return store
 
 
 @trace_operation("document.index")
@@ -152,7 +155,7 @@ def retrieve_chunks(
     *,
     source_versions: list[dict[str, str]] | None = None,
 ) -> list[dict[str, object]]:
-    """Search with optional exact source/edition/PDF-hash restrictions before Top-K."""
+    """Search with exact source restrictions using the configured retrieval mode."""
     if not isinstance(top_k, int) or isinstance(top_k, bool) or top_k < 1:
         raise ValueError("Top-K must be a positive integer")
     if not question.strip():
@@ -172,6 +175,8 @@ def retrieve_chunks(
             for version in source_versions
         ]
         filters = {"$and": [filters, {"$or": selected}]}
+    if retrieval_mode() == "hybrid":
+        return retrieve_hybrid(question, store, top_k, filters)
     matches = store.similarity_search_with_relevance_scores(question, k=top_k, filter=filters)
     return [
         {**document.metadata, "text": document.page_content, "similarity": score}

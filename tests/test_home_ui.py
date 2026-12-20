@@ -927,6 +927,8 @@ def test_training_progress_closes_reopens_and_prevents_duplicate_runs(
             assert progress["title"] == plan.title
             assert all(progress[stage] == "Completed" for stage in home_ui.TRAINING_STAGES)
             user.find(marker="training-close").click()
+            # Refreshable cards are rebuilt on the next event-loop turn.
+            await user.should_see(marker="current-run-preview", retries=10)
             user.find(marker="current-run-preview").click()
             await user.should_see("Screen 1 of 1")
             await user.should_see("DRAFT")
@@ -1100,12 +1102,23 @@ def test_repeated_generation_after_parent_removes_preview(generation_setup):
     assert graph.stream.call_count == 3
 
 
-def test_preview_can_replace_an_already_removed_dialog(generation_setup):
+@pytest.mark.parametrize("generation_delay", [0, 0.35])
+def test_preview_can_replace_an_already_removed_dialog(generation_setup, generation_delay):
+    *_, graph, _ = generation_setup
+    original_stream = graph.stream.side_effect
+
+    def delayed_stream(*args, **kwargs):
+        threading.Event().wait(generation_delay)
+        yield from original_stream(*args, **kwargs)
+
+    graph.stream.side_effect = delayed_stream
+
     async def scenario():
         async with user_simulation(root=show_homepage) as user:
             await user.open("/")
             complete_training_form(user)
             user.find(marker="training-submit").click()
+            await user.should_see("Your training draft is ready!", retries=10)
             await user.should_see("Edit details")
             user.find(marker="preview-training").click()
             previous = user.client.storage["training_preview"]
