@@ -7,6 +7,7 @@ Use the [root README](../README.md) for the product overview, architecture image
 - [Codebase guide](CODEBASE_GUIDE.md) — repository layout, module map, main workflow and testing.
 - [NiceGUI application](learner-ui.md) — app startup, uploads, training preview, saved drafts and feedback UI.
 - [Training workflow](training-workflow.md) — LangGraph stages and runtime dependencies.
+- [CI and evaluation architecture](ci-evaluation-architecture.md) — implementation, benchmark history, metrics, thresholds, tradeoffs and interview preparation.
 
 ## Ingestion and knowledge bases
 
