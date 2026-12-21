@@ -299,7 +299,55 @@ and their dedicated tests are excluded from these scoped checks, without deletin
 them. Quality checks need no database, API credentials, or cached datasets; the
 chunking tests use a small in-memory tokenizer and CI disables Hugging Face downloads.
 
-One additional job runs **all three AI gates**, after quality checks succeed, only
+The standard checks also run an **offline retrieval regression gate**:
+
+```bash
+uv run python -m trainly.retrieval_regression
+```
+
+It replays 73 frozen semantic/BM25 candidate lists through the current production
+fusion function and configuration. It uses no database, embeddings, model calls,
+document text, cached datasets outside the repository, or telemetry exports.
+The fixtures preserve the supplied v2 benchmark labels and source identities;
+the replay contains candidate IDs and query hashes, with no saved final rankings.
+The frozen baseline metrics live separately in `retrieval_baseline_v2.json`, so
+live evaluations do not need to load saved candidate rankings.
+Fixture identity, all three datasets and all 73 cases must validate before scoring.
+
+Overall blocking minimums live in `OFFLINE_RETRIEVAL_THRESHOLDS` in
+[config.py](src/trainly/config.py). Recall, precision and MRR reuse the existing
+evaluation functions. Essential coverage counts a requirement only when every
+chunk in at least one valid alternative set is present. Complete evidence requires
+all requirements. Each question has equal weight in dataset and overall averages.
+Precision and MRR are monitoring only; dataset declines against the frozen v2
+baseline produce warnings. The baseline and labels are never updated automatically,
+and the labels remain `pending_human_review`.
+
+The CLI writes metrics, thresholds, pass/fail and incomplete question IDs to
+`GITHUB_STEP_SUMMARY`. Use `--output path.json` or `--summary path.md` locally.
+Invalid fixtures, failed/missing cases or missed blocking minimums return a nonzero
+exit code. The `ci-status` job requires the standard checks, including this gate,
+to succeed independently of the paid evaluations. This is a deterministic fusion
+and scoring regression check; it does not measure fresh semantic/BM25 retrieval,
+parsing, index quality, or factual grounding.
+
+Retrieval-related PRs additionally require a separate **live retrieval quality
+gate** after the standard checks pass. It uses fresh query embeddings and the
+existing indexed corpus through production retrieval, with the same scorer,
+alternative evidence rules, thresholds and baseline warnings as offline replay.
+The always-running `ci-status` requires live success for those PRs; an unexpected
+skip, trust/configuration failure, cancellation or failed evaluation blocks it.
+Unrelated PRs and pushes to main keep standard/offline checks without paid queries.
+
+Live execution requires a protected `retrieval-evaluation` environment, reviewed
+same-repository code, operator activation, a reachable read-only evaluation database,
+an existing catalog snapshot and evaluation credentials. Missing prerequisites fail
+a required evaluation; they do not silently pass. See
+[live retrieval CI setup](docs/live-retrieval-ci.md) for exact trigger patterns,
+secrets/variables, environment/branch protection, metadata export and cost controls.
+No remote settings or successful live CI execution are implied by this local work.
+
+The existing separate job is prepared to run **all three AI gates**, after quality checks succeed, only
 for AI-related PRs from the same repository by an owner, member, or collaborator.
 The changed-file check covers the core ingestion/retrieval/training/adaptation/
 presentation modules, their evaluation tests, the two approved case files, and
@@ -309,10 +357,11 @@ UI-only, documentation-only, and legacy-module changes do not trigger paid gates
 Forks cannot use the evaluation credentials. The workflow uses `pull_request`, not
 `pull_request_target`, and exposes credentials only to the evaluation step.
 
-**Only non-paid CI is active:** the AI job has an explicit `false` guard, so none
+**Training/LLM evaluation remains paused:** that AI job has an explicit `false` guard, so none
 of its three gates can run, even if `TRAINLY_AI_EVAL_ENABLED` is set. Re-enabling
 any gate requires a separately reviewed workflow change. A skipped job means
 **not evaluated**, not a passing AI evaluation.
+The live retrieval job above has separate protected configuration and activation.
 Before enabling it, maintainers must provide:
 
 - Human-approved Recall@5 and essential-coverage@5 thresholds, plus a grounding

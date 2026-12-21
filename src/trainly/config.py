@@ -10,6 +10,11 @@ HYBRID_CANDIDATES = 30
 HYBRID_WEIGHTS = (0.8, 0.2)
 HYBRID_RRF_C = 60
 BM25_CACHE_MAX_ENTRIES = 8
+OFFLINE_RETRIEVAL_THRESHOLDS = {
+    "recall_at_12": 0.80,
+    "essential_evidence_coverage_at_12": 0.80,
+    "complete_evidence_rate": 0.75,
+}
 MAX_PDF_SIZE = 25 * 1024 * 1024
 KNOWLEDGE_BASE_CATALOG_PATH = Path(".cache/trainly/knowledge_bases.json")
 KNOWLEDGE_BASE_DOCUMENTS_PATH = Path(".cache/trainly/knowledge_base_documents.json")
