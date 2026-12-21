@@ -23,6 +23,12 @@ from trainly.training_design import SourceVersion
 from trainly.training_validation import source_citation
 
 
+@pytest.fixture(autouse=True)
+def semantic_mode(monkeypatch):
+    """These existing contract checks cover the retained semantic-only path."""
+    monkeypatch.setenv("TRAINLY_RETRIEVAL_MODE", "semantic")
+
+
 @pytest.fixture
 def records():
     return [

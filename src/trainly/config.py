@@ -1,16 +1,27 @@
 """Shared application settings and configured source documents."""
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_SEMANTIC_TOP_K = 12
 DEFAULT_CONTINUATION_TOP_K = 5
-
+HYBRID_CANDIDATES = 30
+HYBRID_WEIGHTS = (0.8, 0.2)
+HYBRID_RRF_C = 60
+BM25_CACHE_MAX_ENTRIES = 8
 MAX_PDF_SIZE = 25 * 1024 * 1024
 KNOWLEDGE_BASE_CATALOG_PATH = Path(".cache/trainly/knowledge_bases.json")
 KNOWLEDGE_BASE_DOCUMENTS_PATH = Path(".cache/trainly/knowledge_base_documents.json")
 DOCUMENT_MANIFEST_PATH = Path(".cache/trainly/documents/manifest.json")
 UPLOADED_SOURCES_DIRECTORY = Path(".cache/trainly/uploaded_sources")
+
+
+def retrieval_mode() -> str:
+    mode = os.getenv("TRAINLY_RETRIEVAL_MODE", "hybrid").strip().lower()
+    if mode not in {"hybrid", "semantic"}:
+        raise ValueError("TRAINLY_RETRIEVAL_MODE must be hybrid or semantic")
+    return mode
 
 
 @dataclass(frozen=True)

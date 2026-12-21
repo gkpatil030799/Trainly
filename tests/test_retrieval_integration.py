@@ -25,6 +25,12 @@ from trainly.retrieval import (
 pytestmark = [pytest.mark.integration, pytest.mark.database]
 
 
+@pytest.fixture(autouse=True)
+def semantic_mode(monkeypatch):
+    """The cosine ordering assertions exercise the semantic-only configuration."""
+    monkeypatch.setenv("TRAINLY_RETRIEVAL_MODE", "semantic")
+
+
 @pytest.fixture(scope="module")
 def migrated_store():
     if os.getenv("TRAINLY_RUN_LANGCHAIN_DATABASE") != "1":

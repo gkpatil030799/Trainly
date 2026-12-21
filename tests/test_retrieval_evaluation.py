@@ -4,7 +4,6 @@ import json
 from unittest.mock import MagicMock, patch
 
 import pytest
-from langchain_core.documents import Document
 from pydantic import ValidationError
 
 from trainly import retrieval_evaluation as evaluation
@@ -62,11 +61,12 @@ def test_invalid_cutoffs(k):
 def test_case_reuses_retrieval_with_exact_source_version_filter(case):
     store = MagicMock()
     version = evaluation.source_version(case)
-    store.similarity_search_with_relevance_scores.return_value = [
-        (Document(page_content="Evidence", metadata={**version, "chunk_id": chunk_id}), 0.9)
+    chunks = [
+        {**version, "chunk_id": chunk_id, "text": "Evidence", "similarity": 0.9}
         for chunk_id in ("other", "chunk-3", "chunk-1", "chunk-1")
     ]
-    result = evaluation.evaluate_case(case, store)
+    with patch.object(evaluation, "retrieve_chunks", return_value=chunks) as retrieve:
+        result = evaluation.evaluate_case(case, store)
 
     assert result["ranked_chunk_ids"] == ["other", "chunk-3", "chunk-1", "chunk-1"]
     assert result["recall_at_k"] == pytest.approx(2 / 3)
@@ -74,10 +74,7 @@ def test_case_reuses_retrieval_with_exact_source_version_filter(case):
     assert result["reciprocal_rank"] == 0.5
     assert result["essential_evidence_coverage_at_k"] == 0.5
     assert result["missing_essential_chunk_ids"] == ["chunk-2"]
-    arguments = store.similarity_search_with_relevance_scores.call_args
-    assert arguments.args == (case.question,)
-    assert arguments.kwargs["k"] == 5
-    assert arguments.kwargs["filter"]["$and"][1] == {"$or": [version]}
+    retrieve.assert_called_once_with(case.question, store, top_k=5, source_versions=[version])
 
 
 @pytest.mark.parametrize("field", ["source_id", "edition", "pdf_sha256"])
