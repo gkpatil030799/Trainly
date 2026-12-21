@@ -12,6 +12,8 @@ jobs:
   checks:
     outputs:
       ai_changed: ${{ steps.changes.outputs.ai_changed }}
+      retrieval_changed: ${{ steps.retrieval.outputs.retrieval_changed }}
+      retrieval_reason: ${{ steps.retrieval.outputs.retrieval_reason }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -39,6 +41,14 @@ jobs:
             echo "ai_changed=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Detect retrieval-related changes
+        id: retrieval
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python src/trainly/retrieval_ci.py detect
+
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@v10.4.1
         with:
@@ -60,11 +70,94 @@ jobs:
       - name: Type check
         run: uv run mypy --exclude '(^|/)(chatbot|generation|lesson_viewer)\.py$'
 
+      - name: Offline retrieval regression gate
+        env:
+          LANGFUSE_TRACING_ENABLED: "false"
+        run: uv run python -m trainly.retrieval_regression
+
       - name: Run offline tests
         run: >-
           uv run pytest -q -m "not integration"
           --ignore=tests/test_chatbot.py --ignore=tests/test_generation.py
           --ignore=tests/test_lesson_viewer.py
+
+  live-retrieval:
+    needs: checks
+    if: >-
+      github.event_name == 'pull_request' &&
+      needs.checks.result == 'success' &&
+      needs.checks.outputs.retrieval_changed == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+    environment: retrieval-evaluation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HF_HUB_OFFLINE: "1"
+      LANGSMITH_TRACING: "false"
+      LANGFUSE_TRACING_ENABLED: "false"
+    steps:
+      - name: Require operator activation
+        env:
+          ENABLED: ${{ vars.TRAINLY_LIVE_RETRIEVAL_ENABLED }}
+          TRIGGER_REASON: ${{ needs.checks.outputs.retrieval_reason }}
+        run: |
+          if [ "$ENABLED" != true ]; then
+            echo '::error::Live retrieval is required; configure the protected evaluation environment and enable it.'
+            echo '## Live retrieval quality gate' >> "$GITHUB_STEP_SUMMARY"
+            printf 'Trigger: %s\n' "$TRIGGER_REASON" >> "$GITHUB_STEP_SUMMARY"
+            echo 'FAILED: required evaluation has not been enabled.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Check out reviewed PR snapshot
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.12"
+
+      - name: Install locked dependencies without evaluation secrets
+        run: uv sync --locked
+
+      - name: Run live retrieval quality gate
+        env:
+          TRAINLY_LIVE_RETRIEVAL_ENABLED: ${{ vars.TRAINLY_LIVE_RETRIEVAL_ENABLED }}
+          TRAINLY_RETRIEVAL_TRIGGER_REASON: ${{ needs.checks.outputs.retrieval_reason }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+          POSTGRES_PORT: ${{ secrets.POSTGRES_PORT || '5432' }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          PGSSLMODE: ${{ vars.TRAINLY_EVAL_PGSSLMODE || 'require' }}
+          TRAINLY_VECTOR_SCHEMA: ${{ vars.TRAINLY_VECTOR_SCHEMA }}
+          TRAINLY_EVAL_CATALOG_JSON: ${{ secrets.TRAINLY_EVAL_CATALOG_JSON }}
+          TRAINLY_QUERY_EMBEDDING_USD_PER_MILLION: ${{ vars.TRAINLY_QUERY_EMBEDDING_USD_PER_MILLION }}
+        run: uv run python -m trainly.retrieval_live
+
+  ci-status:
+    if: always()
+    needs: [checks, live-retrieval]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out status logic
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require standard and applicable live checks
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          RETRIEVAL_CHANGED: ${{ needs.checks.outputs.retrieval_changed }}
+          RETRIEVAL_REASON: ${{ needs.checks.outputs.retrieval_reason }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          LIVE_RESULT: ${{ needs.live-retrieval.result }}
+        run: python src/trainly/retrieval_ci.py status
 
   ai-evaluations:
     needs: checks

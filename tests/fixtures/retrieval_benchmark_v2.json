@@ -1,0 +1,2139 @@
+{
+  "version": "trainly-retrieval-73-v2",
+  "review_status": "pending_human_review",
+  "k": 12,
+  "embedding_model": "text-embedding-3-small",
+  "document_scope": "Use every source version listed for the dataset. Only query text is search input. The IDs in a requirement set must all be present. Any one such set satisfies that requirement. All requirements are needed for a complete case.",
+  "datasets": [
+    {
+      "dataset": "penguin",
+      "knowledge_base_id": "a962c988-3fe2-40cd-b308-5f01dde67495",
+      "chunk_count": 98,
+      "source_versions": [
+        {
+          "source_id": "0455ceff-013d-4341-9334-081d6810e9d1",
+          "edition": "1.0",
+          "pdf_sha256": "12b1cdc270fd64e7c8462b96721ec380d82a69fc59c6df8983ae661486bb00f3"
+        },
+        {
+          "source_id": "15132579-0ae3-4ee9-a3f6-867b88128351",
+          "edition": "1.0",
+          "pdf_sha256": "99006e590d3513ab472c2c4c2394e46fa58e8e4dc245432a65d543a90ca4892c"
+        },
+        {
+          "source_id": "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8",
+          "edition": "1.0",
+          "pdf_sha256": "c6ab17ee621a17172a03cb3b55b8314c1a185cc9c4488c925232b0ee44d0a6a1"
+        },
+        {
+          "source_id": "6d8dd79c-1ddc-428d-82c5-818758c0223d",
+          "edition": "1.0",
+          "pdf_sha256": "3b4e48a4f465a041858aa02a55784e57787287de5396540406aad8a82a38b003"
+        },
+        {
+          "source_id": "710e25fa-a8a3-401f-8744-008f1f873149",
+          "edition": "1.0",
+          "pdf_sha256": "8f8c8d0ba644af103c7ca45f2468b1316da08effbc829ae01536494b69869eaf"
+        },
+        {
+          "source_id": "79edd83d-d7ab-4a19-b2db-d978f6928f65",
+          "edition": "1.0",
+          "pdf_sha256": "6baf68e234171ebc0255e19773a2e5a9578f121d9300d385a6f3c9edc5e7233d"
+        },
+        {
+          "source_id": "d30deb3a-e73e-4f35-b604-59c32e7fe272",
+          "edition": "1.0",
+          "pdf_sha256": "d0448fe3b29342e60e5f17d67a24432dbb30fabd3c104e6b9637cde78217d39f"
+        },
+        {
+          "source_id": "ebdc22fe-09ed-46b3-961d-af46c06af8b8",
+          "edition": "1.0",
+          "pdf_sha256": "a0b50b500cf6bd0d022fb3211dd3cb4f41982be374a26f2200088fb8f2529b55"
+        },
+        {
+          "source_id": "ee57b69e-b066-4cef-9a66-88136102ac45",
+          "edition": "1.0",
+          "pdf_sha256": "0b0e138794bb1a085bac1bbd6b3bcb334ea235008f59d584f50601d841dce266"
+        },
+        {
+          "source_id": "efccc1d0-4737-40d5-ae51-729a6b785891",
+          "edition": "1.0",
+          "pdf_sha256": "ea61f41730c0d3994b470a9facff1da159ab35b1052eb10279da92297574b5b8"
+        }
+      ],
+      "cases": [
+        {
+          "id": "R01",
+          "query": "My personal stop adds $92 to the round trip. What evidence should I keep and who pays?",
+          "candidate_relevant_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:4"
+          ],
+          "essential_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R02",
+          "query": "After a canceled client meeting the hotel returned $115 to me after Finance had paid me. What are my deadlines?",
+          "candidate_relevant_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:8",
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:9",
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:10"
+          ],
+          "essential_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:8"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:8"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R03",
+          "query": "A domestic trip costs $2,150 plus $350 prepaid. No exceptions. Whose sign-off is required?",
+          "candidate_relevant_chunk_ids": [
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:1",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:2"
+          ],
+          "essential_chunk_ids": [
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R04",
+          "query": "An outage requires me to travel to Mexico immediately. How does the company classify this trip? Who can clear me to book, what do I need to file and by when, and which approvals are still required?",
+          "candidate_relevant_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:5",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:8",
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:4"
+          ],
+          "essential_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R05",
+          "query": "My domestic request was approved at $2,400. Adding a $180 fee increases the estimate. Can I book now?",
+          "candidate_relevant_chunk_ids": [
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:4",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6"
+          ],
+          "essential_chunk_ids": [
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2",
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:6"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R06",
+          "query": "Do consecutive flights of 8 hours and 3 hours qualify for a premium cabin if the layover is 2 hours?",
+          "candidate_relevant_chunk_ids": [
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:2",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:3",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:4"
+          ],
+          "essential_chunk_ids": [
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:2",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:3"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:3"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R07",
+          "query": "The airline gave me a company-funded voucher in my name. What fields do I record and how can I use it?",
+          "candidate_relevant_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:10",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:6",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:7",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:8",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:9"
+          ],
+          "essential_chunk_ids": [
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:7",
+            "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:8"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:7"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ee57b69e-b066-4cef-9a66-88136102ac45:pages-0001-0002:8"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R08",
+          "query": "I stayed in the same hotel room in Boston for two nights. The first night cost $255 and the second night cost $295, excluding mandatory taxes of $40 for the entire stay. I have no approved exception. How much can I claim?",
+          "candidate_relevant_chunk_ids": [
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:3",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:4"
+          ],
+          "essential_chunk_ids": [
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:3"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:3"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R09",
+          "query": "My manager approved my trip to a conference in Denver. The official conference hotel costs $215 per night before taxes and fees. What nightly limit applies, how much would I pay myself without an exception, and what documents and approvals do I need before booking at that rate?",
+          "candidate_relevant_chunk_ids": [
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:3",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:6",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:2"
+          ],
+          "essential_chunk_ids": [
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2",
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R10",
+          "query": "I am returning home today after an overnight business trip to New York City. My hotel provided complimentary breakfast this morning. What meal allowance can I claim for today?",
+          "candidate_relevant_chunk_ids": [
+            "6d8dd79c-1ddc-428d-82c5-818758c0223d:pages-0001-0002:9",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:6",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:8",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:9"
+          ],
+          "essential_chunk_ids": [
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R11",
+          "query": "I travelled to a customer site for a business meeting and returned home the same evening without an overnight stay. Am I eligible for a meal allowance?",
+          "candidate_relevant_chunk_ids": [
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:1",
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3"
+          ],
+          "essential_chunk_ids": [
+            "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "d30deb3a-e73e-4f35-b604-59c32e7fe272:pages-0001-0002:3"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R12",
+          "query": "I drove 120 miles in my personal car for a customer visit, including 20 miles of my regular commute. I also paid $9 for business parking and $18 for fuel. How much can I claim?",
+          "candidate_relevant_chunk_ids": [
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6",
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7",
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8",
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:9"
+          ],
+          "essential_chunk_ids": [
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7",
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:7"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:8"
+                ],
+                [
+                  "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:6"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R13",
+          "query": "I want to rent a compact car for a business trip. The total rental cost is only $19. Do I need prior approval, and am I required to submit a receipt for reimbursement?",
+          "candidate_relevant_chunk_ids": [
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:3",
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:4",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2"
+          ],
+          "essential_chunk_ids": [
+            "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "710e25fa-a8a3-401f-8744-008f1f873149:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R14",
+          "query": "While reviewing my corporate credit card statement, I noticed a transaction from a merchant I don't recognize. Who should I notify, and how quickly should I report it?",
+          "candidate_relevant_chunk_ids": [
+            "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7"
+          ],
+          "essential_chunk_ids": [
+            "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R15",
+          "query": "I accidentally used my corporate credit card to purchase groceries on Tuesday but discovered the mistake on Thursday. When should I report the transaction and repay the company? Assume there are no company holidays.",
+          "candidate_relevant_chunk_ids": [
+            "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6",
+            "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:8"
+          ],
+          "essential_chunk_ids": [
+            "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "15132579-0ae3-4ee9-a3f6-867b88128351:pages-0001-0002:6"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R16",
+          "query": "During an international business trip, I paid 50 units of local currency in cash for a taxi. I have the taxi receipt but lost the currency exchange receipt. The Finance portal has no exchange rate for the purchase date, and the most recent earlier rate is $0.50 per unit. How much can I claim, and what documentation should I submit?",
+          "candidate_relevant_chunk_ids": [
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:7",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:8",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:9",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:10"
+          ],
+          "essential_chunk_ids": [
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:7"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R17",
+          "query": "My business trip ended on May 3, but I stayed at the destination for a personal vacation and returned home on May 7. What is the deadline for submitting my expense report?",
+          "candidate_relevant_chunk_ids": [
+            "efccc1d0-4737-40d5-ae51-729a6b785891:pages-0001-0002:3",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1"
+          ],
+          "essential_chunk_ids": [
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:1"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R18",
+          "query": "I paid $36 for a business-related taxi ride but lost the receipt. I also missed the expense report submission deadline. What steps should I follow to resolve both issues and receive reimbursement?",
+          "candidate_relevant_chunk_ids": [
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:3",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:4",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:5"
+          ],
+          "essential_chunk_ids": [
+            "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "0455ceff-013d-4341-9334-081d6810e9d1:pages-0001-0002:2"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:1"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:3"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R19",
+          "query": "My expense report was returned for correction, and my colleague’s claim was denied. What should each of us do and by when? If my colleague appeals, who makes the final decision and how soon must they respond?",
+          "candidate_relevant_chunk_ids": [
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:8",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10",
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:8"
+          ],
+          "essential_chunk_ids": [
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7",
+            "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:7"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ebdc22fe-09ed-46b3-961d-af46c06af8b8:pages-0001-0002:10"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R20",
+          "query": "I submitted my expense report, but my manager is on leave and did not assign a delegate before leaving. Who is responsible for assigning a replacement reviewer, and does the usual review deadline still apply?",
+          "candidate_relevant_chunk_ids": [
+            "79edd83d-d7ab-4a19-b2db-d978f6928f65:pages-0001-0002:9",
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6"
+          ],
+          "essential_chunk_ids": [
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3",
+            "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:3"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "69b9ccef-1dee-454d-92b2-e8eb5d0b3ea8:pages-0001-0002:6"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "apple",
+      "knowledge_base_id": "c5651adb-9e9e-4564-b24e-00d83b54add4",
+      "chunk_count": 1116,
+      "source_versions": [
+        {
+          "source_id": "39b20000-5105-467c-9ebd-c7a07f91e0aa",
+          "edition": "",
+          "pdf_sha256": "96a4d78691c494703634ad1c135cc6bae1fd039edcaa5faae048c68aff3da720"
+        },
+        {
+          "source_id": "42375f87-13d2-48b2-bc73-1728dc713f6c",
+          "edition": "",
+          "pdf_sha256": "3eb270b22acb7d8d8e9c32a43dc221dec3345f8e4bca02755fdbc1ee16c823de"
+        },
+        {
+          "source_id": "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b",
+          "edition": "",
+          "pdf_sha256": "f9a3e5b32cb7cbf2c44dc2faadc0edc9946ff0189499a2a543e6eaec2158bf5e"
+        },
+        {
+          "source_id": "c62d2712-3cbf-4b4a-8618-741c239790a6",
+          "edition": "",
+          "pdf_sha256": "77cafe2f46ac20e0d77cea05e8b095e6f0a2cbd2daef898ca454f3dce3945cb0"
+        },
+        {
+          "source_id": "ff934b90-3b69-4721-87bd-3815c92fc740",
+          "edition": "",
+          "pdf_sha256": "24edb098ae87b47047eb8bf9b10b8d3d43afdad432051f9911dc510e6a3b78a6"
+        }
+      ],
+      "cases": [
+        {
+          "id": "R01",
+          "query": "In fiscal 2025, what share of Apple’s total net sales came through direct channels and what share came through indirect channels?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:21"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:21"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:21"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R02",
+          "query": "What seasonal factor does Apple’s FY2025 annual report give for typically higher first-quarter sales?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:27"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:27"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:27"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R03",
+          "query": "What did Apple say drove the year-over-year increase in research and development spending in Q2 FY2026?",
+          "candidate_relevant_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:98"
+          ],
+          "essential_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:98"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:98"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R04",
+          "query": "According to Apple’s FY2026 annual report, which board committee helps oversee cybersecurity, and who reports its discussions to the board?",
+          "candidate_relevant_chunk_ids": [
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:80"
+          ],
+          "essential_chunk_ids": [
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:80"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:80"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R05",
+          "query": "What were Apple’s iPhone net sales in Q1 FY2026? Give the amount in millions of dollars.",
+          "candidate_relevant_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+          ],
+          "essential_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24"
+                ],
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R06",
+          "query": "For Q2 FY2026 alone, how much operating income did Apple report for its Europe and Japan segments?",
+          "candidate_relevant_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+          ],
+          "essential_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:63"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R07",
+          "query": "At the end of Q3 FY2026, how much of Apple’s inventory was components and how much was finished goods?",
+          "candidate_relevant_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:52"
+          ],
+          "essential_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:52"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:51",
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:52"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R08",
+          "query": "In the country table in Apple’s FY2025 annual report, what were U.S. and China net sales, and which territories did Apple include in China?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0051-0075:1"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0051-0075:1"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0051-0075:1"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0051-0075:1"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R09",
+          "query": "Apple’s Q2 FY2026 report shows two periods ending March 28. What was diluted earnings per share for the quarter alone and for the first six months?",
+          "candidate_relevant_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:9",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:10",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:34"
+          ],
+          "essential_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:34"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:9",
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:10"
+                ],
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:34"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R10",
+          "query": "Did Apple’s Services gross margin percentage change year over year in Q3 FY2026? How did the first nine months compare? Give both years’ percentages.",
+          "candidate_relevant_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:92",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:95"
+          ],
+          "essential_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:92"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:92"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R11",
+          "query": "How much cash did Apple generate from operations in the first nine months of FY2026 and in the same period of FY2025?",
+          "candidate_relevant_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+          ],
+          "essential_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:23",
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:25"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R12",
+          "query": "A colleague is comparing Apple’s fiscal 2023, 2024 and 2025 results. Which of those fiscal years had an extra week, and how long was each year?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:85",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:53",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:62",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:23",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:28",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:28"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:85"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:85"
+                ],
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:53"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R13",
+          "query": "At FY2025 year-end, where were the vendors behind Apple’s concentrated non-trade receivables mainly located, and what share did each of the two largest vendors account for?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:66",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:83",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:42",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:50",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:50",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:93"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:66",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:83"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:66"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:83"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R14",
+          "query": "In Q1 FY2026, which products drove Apple’s sales growth in Japan? Across Apple worldwide, which iPad model held back growth in the iPad category?",
+          "candidate_relevant_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:65",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:70"
+          ],
+          "essential_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:65",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:70"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:65"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:70"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R15",
+          "query": "How much did Apple declare in dividends and dividend equivalents in Q2 FY2026 alone, and what quarterly cash dividend per share did it announce for payment starting in Q3?",
+          "candidate_relevant_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:106"
+          ],
+          "essential_chunk_ids": [
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:106"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:18",
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:20"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:106"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R16",
+          "query": "In its Q3 FY2026 report, which three types of components did Apple flag for supply and demand imbalances? How much of its manufacturing purchase obligations was payable within 12 months?",
+          "candidate_relevant_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:120",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104"
+          ],
+          "essential_chunk_ids": [
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:73"
+                ],
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:120"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R17",
+          "query": "How much did Apple report in Greater China net sales for Q1 and Q2 FY2026 separately, and which quarter was higher?",
+          "candidate_relevant_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:52",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:53",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:62"
+          ],
+          "essential_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:61"
+                ],
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:52",
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:53"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:74",
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:75"
+                ],
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:61",
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:62"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R18",
+          "query": "How many full-time equivalent employees did Apple report at each of its FY2025 and FY2026 year-ends?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:28",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:29"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:28",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:29"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:28"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0001-0025:29"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R19",
+          "query": "How did Apple’s Mac net sales change year over year in each of the first three quarters of FY2026? Give the percentage change for each quarter.",
+          "candidate_relevant_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:69",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:86",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:87",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:30",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:30"
+          ],
+          "essential_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R20",
+          "query": "How did Apple describe the effect of tariffs on its Products gross margin percentage in FY2025 versus FY2026? What percentage did it report for each year?",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:7",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:8",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:18",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:19"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:7",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:8",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:18",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:19"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:7",
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:8"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:18",
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:19"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R21",
+          "query": "How did Apple’s iPad net sales change year over year in Q1, Q2 and Q3 of FY2026? Give each quarter’s percentage change, compare Q3 with the first nine months, and identify the models Apple cited as the main drivers of the Q3 change.",
+          "candidate_relevant_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:88",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:70",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:87",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:24",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:30",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:30"
+          ],
+          "essential_chunk_ids": [
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:88"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:67"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:83"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:84"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:88"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R22",
+          "query": "How did Apple’s Greater China net sales change year over year in FY2025 and FY2026? Give both percentage changes, explain the roles of iPhone and Mac in each year, and describe the currency effect Apple reported for FY2026.",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:91",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88",
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:91",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:88"
+                ],
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0001-0025:91"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:6"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:9"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R23",
+          "query": "At FY2025 year-end and at the end of each of the four quarters of FY2026, how much did Apple owe under manufacturing purchase obligations? For each of the five reporting dates, give the total and the amount payable within 12 months, in billions of dollars.",
+          "candidate_relevant_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:17",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:81",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:103",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:28"
+          ],
+          "essential_chunk_ids": [
+            "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:17",
+            "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:81",
+            "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:103",
+            "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104",
+            "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:28"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "42375f87-13d2-48b2-bc73-1728dc713f6c:pages-0026-0050:17"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "c62d2712-3cbf-4b4a-8618-741c239790a6:pages-0001-0025:81"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "39b20000-5105-467c-9ebd-c7a07f91e0aa:pages-0001-0025:103"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "ff934b90-3b69-4721-87bd-3815c92fc740:pages-0001-0025:104"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "4b9f21dd-9e0e-40af-9d42-5022b5c6f48b:pages-0026-0050:28"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dataset": "fist",
+      "knowledge_base_id": "9f90b674-df82-40a9-949c-9fedf556adf7",
+      "chunk_count": 3305,
+      "source_versions": [
+        {
+          "source_id": "001d1463-4204-416f-8997-28cc8bbbd3d0",
+          "edition": "",
+          "pdf_sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17"
+        },
+        {
+          "source_id": "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a",
+          "edition": "",
+          "pdf_sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13"
+        },
+        {
+          "source_id": "16110309-dadf-4dca-abdd-a5d3ea3db06e",
+          "edition": "",
+          "pdf_sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621"
+        },
+        {
+          "source_id": "23195352-256e-4c84-9759-7a386d1cf3bc",
+          "edition": "",
+          "pdf_sha256": "dd33a55fbb1d5f9f5c96664d962fceaaf1532cc9bba4a78e3b82f915ca5cf8ae"
+        },
+        {
+          "source_id": "248912c0-469b-4e12-a37f-96c2dbec1220",
+          "edition": "",
+          "pdf_sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b"
+        },
+        {
+          "source_id": "3b96ae43-1ae0-45b5-83d6-0cdef96979c8",
+          "edition": "",
+          "pdf_sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28"
+        },
+        {
+          "source_id": "59f4a6da-6eb5-4253-a702-f2a0774d3211",
+          "edition": "",
+          "pdf_sha256": "5519363fc8297b149b42e2e446d7ba893b7119d64a72afa497350c6d6fcd1a53"
+        },
+        {
+          "source_id": "5f2b2fe6-6eb1-4280-a441-216aa8adad22",
+          "edition": "",
+          "pdf_sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6"
+        },
+        {
+          "source_id": "61c8e55d-a574-487f-97bf-5f926a747634",
+          "edition": "",
+          "pdf_sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53"
+        },
+        {
+          "source_id": "6f49db6f-e553-4e71-9d8b-125e5cc9bc50",
+          "edition": "",
+          "pdf_sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975"
+        },
+        {
+          "source_id": "7e2a7f01-4e59-43f9-af78-7c28eed31527",
+          "edition": "",
+          "pdf_sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5"
+        },
+        {
+          "source_id": "81e6c372-8298-4ad2-bb26-723875070b2f",
+          "edition": "",
+          "pdf_sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4"
+        },
+        {
+          "source_id": "859ab8c0-c256-42cc-ada0-c92612ae9381",
+          "edition": "",
+          "pdf_sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2"
+        },
+        {
+          "source_id": "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d",
+          "edition": "",
+          "pdf_sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be"
+        },
+        {
+          "source_id": "d803f76f-57cf-4634-8a49-8aee990be35f",
+          "edition": "",
+          "pdf_sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565"
+        },
+        {
+          "source_id": "fae20114-1f61-479f-8d21-378bc165e7d2",
+          "edition": "",
+          "pdf_sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452"
+        },
+        {
+          "source_id": "fc6396a0-cd7e-457f-9f60-f0e90ef759ff",
+          "edition": "",
+          "pdf_sha256": "66300e9678112164abd85cc559f5a3219824e743e0a6d69789feae51211c94df"
+        }
+      ],
+      "cases": [
+        {
+          "id": "R01",
+          "query": "Which ISO viscosity grades are most common for turbine oils?",
+          "candidate_relevant_chunk_ids": [
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:49",
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:47",
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:48"
+          ],
+          "essential_chunk_ids": [
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:49"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:49"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R02",
+          "query": "What does an automatic voltage regulator (AVR) compare to decide whether to raise or lower exciter output?",
+          "candidate_relevant_chunk_ids": [
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0001-0025:63"
+          ],
+          "essential_chunk_ids": [
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0001-0025:63"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0001-0025:63"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R03",
+          "query": "What is the purpose of an acceptance test on a new station battery, and what other name does the manual use for it?",
+          "candidate_relevant_chunk_ids": [
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15",
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:11",
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:52"
+          ],
+          "essential_chunk_ids": [
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "61c8e55d-a574-487f-97bf-5f926a747634:pages-0101-0115:15"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R04",
+          "query": "During rotor balancing, which guide bearing readings are used for balancing and which are monitored for unwanted effects?",
+          "candidate_relevant_chunk_ids": [
+            "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:24",
+            "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:23"
+          ],
+          "essential_chunk_ids": [
+            "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:24"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:24"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R05",
+          "query": "What does an RPVOT tell us about a lubricant, and is it part of the regular laboratory testing schedule?",
+          "candidate_relevant_chunk_ids": [
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:20",
+            "81e6c372-8298-4ad2-bb26-723875070b2f:pages-0051-0066:44"
+          ],
+          "essential_chunk_ids": [
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:20"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:20"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R06",
+          "query": "Why does the thermal analysis manual favor nighttime infrared inspections of bushings and surge arresters?",
+          "candidate_relevant_chunk_ids": [
+            "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0051-0075:17"
+          ],
+          "essential_chunk_ids": [
+            "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0051-0075:17"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0051-0075:17"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R07",
+          "query": "After a quarter-turn of the shaft, an apparent bend still shows up in the same plane on the laser plots. What does that suggest about the measurement?",
+          "candidate_relevant_chunk_ids": [
+            "3b96ae43-1ae0-45b5-83d6-0cdef96979c8:pages-0051-0075:20"
+          ],
+          "essential_chunk_ids": [
+            "3b96ae43-1ae0-45b5-83d6-0cdef96979c8:pages-0051-0075:20"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "3b96ae43-1ae0-45b5-83d6-0cdef96979c8:pages-0051-0075:20"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R08",
+          "query": "The same vibration data give a different imbalance angle after someone applies a DASYLab filter. Why might that happen, and which data does the manual prefer?",
+          "candidate_relevant_chunk_ids": [
+            "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:25"
+          ],
+          "essential_chunk_ids": [
+            "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:25"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "fae20114-1f61-479f-8d21-378bc165e7d2:pages-0001-0025:25"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R09",
+          "query": "A plant has very long hydraulic governor control lines and low operating temperatures. Why might its usual turbine bearing oil be a poor fit?",
+          "candidate_relevant_chunk_ids": [
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:51"
+          ],
+          "essential_chunk_ids": [
+            "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:51"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "23195352-256e-4c84-9759-7a386d1cf3bc:pages-0026-0048:51"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R10",
+          "query": "A new crew is planning an overhaul on a unit that another crew overhauled before. What can past overhaul reports and maintenance files tell them about avoiding delays and sourcing parts?",
+          "candidate_relevant_chunk_ids": [
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:40"
+          ],
+          "essential_chunk_ids": [
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:40"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:40"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R11",
+          "query": "A VRLA battery bank’s float current has been climbing over several readings. What possible explanations does the manual list?",
+          "candidate_relevant_chunk_ids": [
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:49"
+          ],
+          "essential_chunk_ids": [
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:49"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:49"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R12",
+          "query": "A technician wants to reuse an automated microprocessor relay test from another team. What advantages does automation offer, and what validation is still required?",
+          "candidate_relevant_chunk_ids": [
+            "6f49db6f-e553-4e71-9d8b-125e5cc9bc50:pages-0026-0050:26"
+          ],
+          "essential_chunk_ids": [
+            "6f49db6f-e553-4e71-9d8b-125e5cc9bc50:pages-0026-0050:26"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "6f49db6f-e553-4e71-9d8b-125e5cc9bc50:pages-0026-0050:26"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R13",
+          "query": "For a major unit overhaul, how far in advance does the manual recommend a thorough inspection? Give both the minimum and preferred lead times.",
+          "candidate_relevant_chunk_ids": [
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:41"
+          ],
+          "essential_chunk_ids": [
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:41"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:41"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R14",
+          "query": "A governor oil sump holds 200 gallons. In the manual’s kidney-loop example, how many gallons does the pump move to achieve the stated filtration level, and how is that total calculated?",
+          "candidate_relevant_chunk_ids": [
+            "81e6c372-8298-4ad2-bb26-723875070b2f:pages-0051-0066:47"
+          ],
+          "essential_chunk_ids": [
+            "81e6c372-8298-4ad2-bb26-723875070b2f:pages-0051-0066:47"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "81e6c372-8298-4ad2-bb26-723875070b2f:pages-0051-0066:47"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R15",
+          "query": "What is the usual total indicated shaft runout limit at a pump packing box, and what instrument measures it?",
+          "candidate_relevant_chunk_ids": [
+            "001d1463-4204-416f-8997-28cc8bbbd3d0:pages-0076-0086:2"
+          ],
+          "essential_chunk_ids": [
+            "001d1463-4204-416f-8997-28cc8bbbd3d0:pages-0076-0086:2"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "001d1463-4204-416f-8997-28cc8bbbd3d0:pages-0076-0086:2"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R16",
+          "query": "An annual capacity test puts an unmonitored VRLA battery at 87% of its original rated capacity. What retest interval applies, and has it crossed the manual’s capacity-based replacement threshold?",
+          "candidate_relevant_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:8",
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:56",
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:7"
+          ],
+          "essential_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:8"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:8"
+                ],
+                [
+                  "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:56"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R17",
+          "query": "Two infrared reports show the same 45°F temperature rise under otherwise identical conditions. One was taken at 50% load and the other at 90%. Which does the manual consider more severe, and why must load be recorded?",
+          "candidate_relevant_chunk_ids": [
+            "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0026-0050:41",
+            "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0026-0050:40",
+            "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0026-0050:43"
+          ],
+          "essential_chunk_ids": [
+            "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0026-0050:41"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "fc6396a0-cd7e-457f-9f60-f0e90ef759ff:pages-0026-0050:41"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R18",
+          "query": "What degree of polymerization (DP) range is typical for new transformer paper, and what approximate DP marks the end of its life in the diagnostic manual?",
+          "candidate_relevant_chunk_ids": [
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:64",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:65"
+          ],
+          "essential_chunk_ids": [
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:64"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:64"
+                ],
+                [
+                  "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:65"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R19",
+          "query": "How do sacrificial-anode and impressed-current cathodic protection differ in where the protective current comes from?",
+          "candidate_relevant_chunk_ids": [
+            "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:48",
+            "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:9",
+            "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:14",
+            "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:16",
+            "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:19"
+          ],
+          "essential_chunk_ids": [
+            "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:48"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "59f4a6da-6eb5-4253-a702-f2a0774d3211:pages-0051-0075:48"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R20",
+          "query": "How does a diaphragm pump differ from gear and screw pumps in its pumping action, and what drawback can that cause in its output?",
+          "candidate_relevant_chunk_ids": [
+            "001d1463-4204-416f-8997-28cc8bbbd3d0:pages-0051-0075:26"
+          ],
+          "essential_chunk_ids": [
+            "001d1463-4204-416f-8997-28cc8bbbd3d0:pages-0051-0075:26"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "001d1463-4204-416f-8997-28cc8bbbd3d0:pages-0051-0075:26"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R21",
+          "query": "For protective relay test records, how does the minimum retention rule differ from the preferred retention period?",
+          "candidate_relevant_chunk_ids": [
+            "6f49db6f-e553-4e71-9d8b-125e5cc9bc50:pages-0026-0050:30"
+          ],
+          "essential_chunk_ids": [
+            "6f49db6f-e553-4e71-9d8b-125e5cc9bc50:pages-0026-0050:30"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "6f49db6f-e553-4e71-9d8b-125e5cc9bc50:pages-0026-0050:30"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R22",
+          "query": "A referenced equipment manual and the electrical scheduling manual give conflicting periodic service intervals. Which source takes precedence, and does the scheduling manual also cover commissioning tasks?",
+          "candidate_relevant_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0001-0025:56"
+          ],
+          "essential_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0001-0025:56"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0001-0025:56"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R23",
+          "query": "What do replaceable seal rings do in a large pump, and should a spare set be on hand for an overhaul if replacement is not planned?",
+          "candidate_relevant_chunk_ids": [
+            "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0001-0025:64",
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0026-0050:41",
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:55"
+          ],
+          "essential_chunk_ids": [
+            "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0001-0025:64",
+            "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:55"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0001-0025:64"
+                ],
+                [
+                  "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0026-0050:41"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "248912c0-469b-4e12-a37f-96c2dbec1220:pages-0001-0025:55"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R24",
+          "query": "How often does the mechanical schedule call for checking a wicket gate’s automatic greasing system, and which two operating measurements are recorded during a complete cycle?",
+          "candidate_relevant_chunk_ids": [
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0051-0075:3",
+            "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0026-0050:24"
+          ],
+          "essential_chunk_ids": [
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0051-0075:3",
+            "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0026-0050:24"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0051-0075:3"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0026-0050:24"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R25",
+          "query": "For an excitation cabinet, what is the standard air-filter inspection interval, and what signs distinguish a clogged filter from one with damaged mesh?",
+          "candidate_relevant_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:27",
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0026-0050:33"
+          ],
+          "essential_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:27",
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0026-0050:33"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:27"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0026-0050:33"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R26",
+          "query": "For VRLA batteries, how much maintenance history should stay in the battery room, and how long should the maintenance and connection resistance reports be retained overall?",
+          "candidate_relevant_chunk_ids": [
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:34",
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:8"
+          ],
+          "essential_chunk_ids": [
+            "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:34",
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:8"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "61c8e55d-a574-487f-97bf-5f926a747634:pages-0051-0075:34"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0026-0050:8"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R27",
+          "query": "For a medium- or high-voltage oil circuit breaker, how often is the insulating oil scheduled for inspection and testing, and what can a rising total metals result indicate?",
+          "candidate_relevant_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:4",
+            "16110309-dadf-4dca-abdd-a5d3ea3db06e:pages-0051-0075:29"
+          ],
+          "essential_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:4",
+            "16110309-dadf-4dca-abdd-a5d3ea3db06e:pages-0051-0075:29"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:4"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "16110309-dadf-4dca-abdd-a5d3ea3db06e:pages-0051-0075:29"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R28",
+          "query": "A transformer oil sample contains 270 ppb of furans. What type of deterioration can this indicate, and what condition indicator score does the diagnostics table assign for the furan level alone?",
+          "candidate_relevant_chunk_ids": [
+            "7e2a7f01-4e59-43f9-af78-7c28eed31527:pages-0051-0075:32",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0001-0025:58",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:58",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0051-0071:17",
+            "7e2a7f01-4e59-43f9-af78-7c28eed31527:pages-0051-0075:19",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:59",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0051-0071:16"
+          ],
+          "essential_chunk_ids": [
+            "7e2a7f01-4e59-43f9-af78-7c28eed31527:pages-0051-0075:32",
+            "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0051-0071:17"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "7e2a7f01-4e59-43f9-af78-7c28eed31527:pages-0051-0075:32"
+                ],
+                [
+                  "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0001-0025:58"
+                ],
+                [
+                  "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0026-0050:58"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "5f2b2fe6-6eb1-4280-a441-216aa8adad22:pages-0051-0071:17"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R29",
+          "query": "How often are wearing-ring clearances verified on a hydro unit, and how should the measurement positions and comparison readings be chosen so the trend is meaningful?",
+          "candidate_relevant_chunk_ids": [
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0051-0075:3",
+            "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0001-0025:66"
+          ],
+          "essential_chunk_ids": [
+            "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0051-0075:3",
+            "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0001-0025:66"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "d803f76f-57cf-4634-8a49-8aee990be35f:pages-0051-0075:3"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "859ab8c0-c256-42cc-ada0-c92612ae9381:pages-0001-0025:66"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R30",
+          "query": "For a large industrial fan cooling an excitation system, how does monitoring change the scheduled noise and vibration check, and what shaft problems does the manual identify if vibration persists after basic maintenance and bearing checks?",
+          "candidate_relevant_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:27",
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0051-0075:1",
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0026-0050:36"
+          ],
+          "essential_chunk_ids": [
+            "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:27",
+            "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0051-0075:1"
+          ],
+          "requirements": [
+            {
+              "any_of_complete_sets": [
+                [
+                  "011dd0a7-68ad-4ac6-9fb6-37a0f33cd74a:pages-0051-0075:27"
+                ]
+              ]
+            },
+            {
+              "any_of_complete_sets": [
+                [
+                  "d6ccc1bf-3b49-4694-8ee0-885ba3b9198d:pages-0051-0075:1"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
